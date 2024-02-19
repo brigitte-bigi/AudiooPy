@@ -1,0 +1,61 @@
+# makedoc.py
+# Summary: Create the documentation of AudiooPy, using Clamming library.
+# Usage: python makedoc.py
+#
+# This file is part of AudiooPy tool.
+# (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage,
+# Aix-en-Provence, France.
+#
+# Use of this software is governed by the GNU Public License, version 3.
+#
+# AudiooPy is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# AudiooPy is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with AudiooPy. If not, see <http://www.gnu.org/licenses/>.
+#
+# This banner notice must not be removed.
+#
+# ---------------------------------------------------------------------------
+
+import audioopy
+import tests
+from clamming import ClamsPack
+from clamming import HTMLDocExport
+
+
+# List of modules to be documented.
+packages = list()
+# Automatically create the documentation of all known classes of 'AudiooPy'.
+packages.append(ClamsPack(AudiooPy))
+# The attribute __all__ is missing in 'tests' package, then no documentation
+# is to be generated for it!
+packages.append(ClamsPack(tests))
+
+# Options for HTML exportation
+html_export = HTMLDocExport()
+html_export.software = 'AudiooPy ' + AudiooPy.__version__
+html_export.copyright = AudiooPy.__copyright__
+html_export.title = 'AudiooPy doc'
+# ... statics is the relative path to a folder with the CSS, JS, etc.
+html_export.statics = './statics'
+# ... the theme must correspond to a statics/<theme>.css file
+html_export.theme = 'light'
+# ... the favicon and icon are files in the statics folder
+html_export.favicon = 'AudiooPy32x32.ico'
+html_export.icon = 'AudiooPy.png'
+
+# Export documentation into HTML files.
+# One .html file = one documented class.
+ClamsPack.html_export_packages(packages, "docs", html_export)
+
+# Export documentation into a Markdown file.
+# One .md file = one documented module.
+ClamsPack.markdown_export_packages(packages, "docs", html_export)

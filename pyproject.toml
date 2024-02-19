@@ -1,0 +1,45 @@
+# Tom's Obvious Minimal Language - for Clamming library
+# https://toml.io/en/
+# Allows to create the Clamming distribution with:
+# python -m build
+# ---------------------------------------------------------------------------
+
+[project]
+    name = "AudiooPy"
+    version = "0.1"
+    authors = [
+      { name="Brigitte Bigi", email="contact@sppas.org" },
+    ]
+    description = "Audio manager in Python Object-Oriented Programming"
+    readme = "README.md"
+    requires-python = ">=2.7"
+    license = {file = "LICENSE"}
+    keywords = ["python", "class", "module", "audio", "mixer", "wav", "channel", "frames", "extract"]
+    classifiers = [
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+        "Operating System :: OS Independent",
+        "Topic :: Documentation",
+        "Topic :: Software Development :: Documentation",
+        "Intended Audience :: Developers",
+        "Development Status :: 5 - Production/Stable"
+    ]
+
+[project.urls]
+    "Homepage" = "https://audioopy.sf.net/"
+
+[project.optional-dependencies]
+    dev = [
+        "pylint ~=2.14.0",
+        "toml ~=0.10.2"]
+    tests = [
+        "coverage ~=7.3.0",
+        "selenium ~=4.13.0",
+        "python-dotenv ~=1.0.0"]
+
+[build-system]
+    requires = ["setuptools", "wheel"]
+    build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+    packages = ["audioopy"]
