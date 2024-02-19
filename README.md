@@ -3,15 +3,15 @@
 
 ## Overview
 
-AudiooPy ontains some useful operations on sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
+AudiooPy contains some useful operations on sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
 
 Among others, it allows the followings:
 - Audio reader/writer for wav -- based on Python standard library
 - Manipulate raw audio data
 - Audio mixer
-- Automated calculation of statistical descriptors for audio data
 - Channels extractor
 - Channels mixer
+- Automated calculation of statistical descriptors for audio data
 
 AudiooPy is self-implemented, **it does not require any other external library**.
 
