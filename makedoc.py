@@ -27,6 +27,7 @@
 
 import audioopy
 import tests
+import sys
 try:
     import clamming
 except ImportError:
@@ -39,20 +40,20 @@ except ImportError:
 # List of modules to be documented.
 packages = list()
 # Automatically create the documentation of all known classes of 'AudiooPy'.
-packages.append(clamming.ClamsPack(audiopy))
+packages.append(clamming.ClamsPack(audioopy))
 
 # Options for HTML exportation
 html_export = clamming.HTMLDocExport()
-html_export.software = 'AudiooPy ' + AudiooPy.__version__
-html_export.copyright = AudiooPy.__copyright__
+html_export.software = 'AudiooPy ' + audioopy.__version__
+html_export.copyright = audioopy.__copyright__
 html_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
 html_export.statics = './statics'
 # ... the theme must correspond to a statics/<theme>.css file
 html_export.theme = 'light'
 # ... the favicon and icon are files in the statics folder
-html_export.favicon = 'AudiooPy32x32.ico'
-html_export.icon = 'AudiooPy.png'
+html_export.favicon = 'audioopy32x32.ico'
+html_export.icon = 'audioopy.png'
 
 # Export documentation into HTML files.
 # One .html file = one documented class.
