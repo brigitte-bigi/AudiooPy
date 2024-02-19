@@ -89,7 +89,7 @@ class sppasChannelFrames(object):
         if nframes <= 0:
             return False
 
-        self._frames += b(" \x00") * nframes
+        self._frames += b" \x00" * nframes
         return True
 
     # ----------------------------------------------------------------------------
@@ -104,7 +104,7 @@ class sppasChannelFrames(object):
         if nframes <= 0:
             return False
 
-        self._frames = b(" \x00") * nframes + self._frames
+        self._frames = b" \x00" * nframes + self._frames
         return True
 
     # ----------------------------------------------------------------------------

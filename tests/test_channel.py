@@ -51,9 +51,10 @@ from audioopy.audio import sppasAudioPCM
 
 # ---------------------------------------------------------------------------
 
+TEMP = "tmp"
 sample_1 = os.path.join("samples", "oriana1.wav")
 sample_2 = os.path.join("samples", "oriana3.wave")  # stereo
-sample_3 = os.path.join("samples", "F_F_B003_P9.wav")
+sample_3 = os.path.join("samples", "F_F_B003_P8.wav")
 
 # ---------------------------------------------------------------------------
 
