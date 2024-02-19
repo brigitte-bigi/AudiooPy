@@ -27,20 +27,22 @@
 
 import audioopy
 import tests
-from clamming import ClamsPack
-from clamming import HTMLDocExport
+try:
+    import clamming
+except ImportError:
+    print("This program requires `Clamming` documentation generator.")
+    print("It can be installed with: pip install Clamming.")
+    print("See <https://pypi.org/project/Clamming/> for details.")
+    sys.exit(-1)
 
 
 # List of modules to be documented.
 packages = list()
 # Automatically create the documentation of all known classes of 'AudiooPy'.
-packages.append(ClamsPack(AudiooPy))
-# The attribute __all__ is missing in 'tests' package, then no documentation
-# is to be generated for it!
-packages.append(ClamsPack(tests))
+packages.append(clamming.ClamsPack(audiopy))
 
 # Options for HTML exportation
-html_export = HTMLDocExport()
+html_export = clamming.HTMLDocExport()
 html_export.software = 'AudiooPy ' + AudiooPy.__version__
 html_export.copyright = AudiooPy.__copyright__
 html_export.title = 'AudiooPy doc'
@@ -54,8 +56,8 @@ html_export.icon = 'AudiooPy.png'
 
 # Export documentation into HTML files.
 # One .html file = one documented class.
-ClamsPack.html_export_packages(packages, "docs", html_export)
+clamming.ClamsPack.html_export_packages(packages, "docs", html_export)
 
 # Export documentation into a Markdown file.
 # One .md file = one documented module.
-ClamsPack.markdown_export_packages(packages, "docs", html_export)
+clamming.ClamsPack.markdown_export_packages(packages, "docs", html_export)
