@@ -43,12 +43,12 @@
 
 import wave
 
-from ..audio import sppasAudioPCM
+from ..audio import AudioPCM
 
 # ---------------------------------------------------------------------------
 
 
-class WaveIO(sppasAudioPCM):
+class WaveIO(AudioPCM):
     """A wave file open/save sppasAudioPCM class.
 
     Waveform Audio File Format is a Microsoft and IBM audio file format

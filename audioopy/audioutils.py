@@ -1,39 +1,31 @@
 # -*- coding: UTF-8 -*-
 """
 :filename: audioopy.audioutils.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Utilities for manipulating audio.
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Utilities for manipulating audio.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file is part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
 
-    SPPAS is free software: you can redistribute it and/or modify
+    AudiooPy is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    SPPAS is distributed in the hope that it will be useful,
+    AudiooPy is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with SPPAS. If not, see <https://www.gnu.org/licenses/>.
+    along with AudiooPy. If not, see <https://www.gnu.org/licenses/>.
 
     This banner notice must not be removed.
 
@@ -44,10 +36,10 @@
 from .aio import open as audio_open
 from .aio import save as audio_save
 
-from .audio import sppasAudioPCM
+from .audio import AudioPCM
 from .channel import sppasChannel
 from .channelframes import sppasChannelFrames
-from .channelformatter import sppasChannelFormatter
+from .channelformatter import ChannelFormatter
 
 # ------------------------------------------------------------------------
 
@@ -56,6 +48,7 @@ def frames2times(frames, framerate):
     """Convert a list of frames into a list of time values.
 
     :param frames: (list) tuples (from_pos,to_pos)
+    :param framerate: (int)
     :return: a list of tuples (from_time,to_time)
 
     """
@@ -75,7 +68,8 @@ def frames2times(frames, framerate):
 def times2frames(times, framerate):
     """Convert a list of time' into a list of frame' values.
 
-    :param listframes: (list) tuples (from_time,to_time)
+    :param times: (list)
+    :param framerate: (int)
     :return: a list of tuples (from_pos,to_pos)
 
     """
@@ -94,7 +88,7 @@ def times2frames(times, framerate):
 def extract_audio_channel(input_audio, idx):
     """Return the channel of a specific index from an audio file name.
 
-    :param inputaudio: (str) Audio file name.
+    :param input_audio: (str) Audio file name.
     :param idx: (int) Channel index
 
     """
@@ -140,18 +134,20 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
 # ------------------------------------------------------------------------
 
 
-def format_channel(channel, framerate, sampwith):
+def format_channel(channel, framerate, sampwidth):
     """Return a channel with the requested framerate and sampwidth.
 
     :param channel: (sppasChannel)
+    :param framerate: (int)
+    :param sampwidth: (int) Either 1, 2 or 4
 
     """
     fm = channel.get_framerate()
     sp = channel.get_sampwidth()
-    if fm != framerate or sp != sampwith:
-        formatter = sppasChannelFormatter(channel)
+    if fm != framerate or sp != sampwidth:
+        formatter = ChannelFormatter(channel)
         formatter.set_framerate(framerate)
-        formatter.set_sampwidth(sampwith)
+        formatter.set_sampwidth(sampwidth)
         formatter.convert()
         return formatter.get_channel()
 
@@ -167,6 +163,6 @@ def write_channel(audioname, channel):
     :param channel: (sppasChannel) Channel to be saved
 
     """
-    audio_out = sppasAudioPCM()
+    audio_out = AudioPCM()
     audio_out.append_channel(channel)
     audio_save(audioname, audio_out)

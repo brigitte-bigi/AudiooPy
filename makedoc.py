@@ -26,7 +26,6 @@
 # ---------------------------------------------------------------------------
 
 import audioopy
-import tests
 import sys
 try:
     import clamming

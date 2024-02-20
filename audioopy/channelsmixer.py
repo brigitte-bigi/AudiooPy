@@ -1,38 +1,30 @@
 """
-:filename: channelmixer.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  A channel utility class to mix several channels in one.
+:filename: audioopy.channelmixer.py
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: A channel utility class to mix several channels in one.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file is part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
 
-    SPPAS is free software: you can redistribute it and/or modify
+    AudiooPy is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    SPPAS is distributed in the hope that it will be useful,
+    AudiooPy is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with SPPAS. If not, see <https://www.gnu.org/licenses/>.
+    along with AudiooPy. If not, see <https://www.gnu.org/licenses/>.
 
     This banner notice must not be removed.
 
@@ -44,8 +36,8 @@ import struct
 
 from .channel import sppasChannel
 from .channelframes import sppasChannelFrames
-from .audiodataexc import MixChannelError
-from .audioconvert import sppasAudioConverter
+from .audioopyexc import MixChannelError
+from .audioconvert import AudioConverter
 
 # ---------------------------------------------------------------------------
 
@@ -129,7 +121,7 @@ class sppasChannelMixer(object):
         sampsum = 0
         for factor, channel in zip(factors, channels):
             data = channel.get_frames()[pos:pos+sampwidth]
-            data = sppasAudioConverter().unpack_data(data, sampwidth, 1)
+            data = AudioConverter().unpack_data(data, sampwidth, 1)
             data = data[0]
             # without a cast, sum is a float!
             sampsum += (data[0] * factor * attenuator)

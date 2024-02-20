@@ -45,8 +45,8 @@ import audioop
 import struct
 import math
 
-from .audiodataexc import SampleWidthError
-from .audiodataexc import ChannelIndexError
+from .audioopyexc import SampleWidthError
+from .audioopyexc import ChannelIndexError
 
 # ---------------------------------------------------------------------------
 

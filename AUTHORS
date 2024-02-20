@@ -1,8 +1,8 @@
 
 -------------------------------------------------------------------------
 
-Clamming
-Copyright (C) 2023-2024  Brigitte Bigi
+AudiooPy
+Copyright (C) 2024 Brigitte Bigi
 Laboratoire Parole et Langage, Aix-en-Provence, France
 
 -------------------------------------------------------------------------
@@ -10,7 +10,7 @@ Laboratoire Parole et Langage, Aix-en-Provence, France
 See the accompanying LICENSE file for details.
 
 A contributing author is a person or company who contributed code that
-is now part of Clamming.
+is *now* part of AudiooPy.
 
 For the purpose of copyright and licensing, this is the official list
 of contributing authors.
@@ -19,8 +19,9 @@ of contributing authors.
 
 Main author, contributor, maintainer, developer:
 
-    * 2023-: Brigitte Bigi - https://sppas.org/bigi/
+    * Brigitte Bigi - https://sppas.org/bigi/
 
 Contributors:
 
+    * April 2015-June 2015: Nicolas Chazeau
     * any help or constructive comment is welcome

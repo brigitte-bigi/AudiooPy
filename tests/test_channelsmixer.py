@@ -44,7 +44,7 @@ import unittest
 import os.path
 
 from audioopy.aio import open as audio_open
-from audioopy.channelformatter import sppasChannelFormatter
+from audioopy.channelformatter import ChannelFormatter
 from audioopy.channelsmixer import sppasChannelMixer
 
 # ---------------------------------------------------------------------------
@@ -69,12 +69,12 @@ class TestChannelsMixer(unittest.TestCase):
         self._sample_1.extract_channel(0)
         self._sample_2.extract_channel(0)
 
-        formatter1 = sppasChannelFormatter(self._sample_1.get_channel(0))
+        formatter1 = ChannelFormatter(self._sample_1.get_channel(0))
         formatter1.set_framerate(16000)
         formatter1.set_sampwidth(2)
         formatter1.convert()
 
-        formatter2 = sppasChannelFormatter(self._sample_2.get_channel(0))
+        formatter2 = ChannelFormatter(self._sample_2.get_channel(0))
         formatter2.set_framerate(16000)
         formatter2.set_sampwidth(2)
         formatter2.convert()

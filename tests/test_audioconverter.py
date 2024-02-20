@@ -44,7 +44,7 @@ import unittest
 import os
 
 from audioopy.aio import open as audio_open
-from audioopy.audioconvert import sppasAudioConverter
+from audioopy.audioconvert import AudioConverter
 
 sample_1 = os.path.join("samples", "oriana1.wav")
 sample_2 = os.path.join("samples", "F_F_B003_P8.wav")
@@ -72,9 +72,9 @@ class TestAudioUtils(unittest.TestCase):
         self._sample_1.rewind()
         self._sample_2.rewind()
         self._sample_3.rewind()
-        f1 = sppasAudioConverter().samples2frames(s1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
-        f2 = sppasAudioConverter().samples2frames(s2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
-        f3 = sppasAudioConverter().samples2frames(s3, self._sample_3.get_sampwidth(), self._sample_3.get_nchannels())
+        f1 = AudioConverter().samples2frames(s1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
+        f2 = AudioConverter().samples2frames(s2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
+        f3 = AudioConverter().samples2frames(s3, self._sample_3.get_sampwidth(), self._sample_3.get_nchannels())
 
         self.assertEqual(self._sample_1.read_frames(10), f1)
         self.assertEqual(self._sample_2.read_frames(10), f2)
@@ -91,9 +91,9 @@ class TestAudioUtils(unittest.TestCase):
         self._sample_2.rewind()
         f3 = self._sample_3.read_frames(10)
         self._sample_3.rewind()
-        s1 = sppasAudioConverter().unpack_data(f1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
-        s2 = sppasAudioConverter().unpack_data(f2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
-        s3 = sppasAudioConverter().unpack_data(f3, self._sample_2.get_sampwidth(), self._sample_3.get_nchannels())
+        s1 = AudioConverter().unpack_data(f1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
+        s2 = AudioConverter().unpack_data(f2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
+        s3 = AudioConverter().unpack_data(f3, self._sample_2.get_sampwidth(), self._sample_3.get_nchannels())
 
         self.assertEqual(s1, [[1, -1, 1, 1, 0, 0, -1, 1, -1, 1]])
         self.assertEqual(s2, [[82, 72, 51, 64, 57, 47, 53, 39, 6, 51]])
@@ -107,12 +107,12 @@ class TestAudioUtils(unittest.TestCase):
         f3 = self._sample_3.read_frames(10)
         self._sample_3.rewind()
 
-        s1 = sppasAudioConverter().unpack_data(f1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
-        s2 = sppasAudioConverter().unpack_data(f2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
-        s3 = sppasAudioConverter().unpack_data(f3, self._sample_2.get_sampwidth(), self._sample_3.get_nchannels())
-        f1c = sppasAudioConverter().samples2frames(s1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
-        f2c = sppasAudioConverter().samples2frames(s2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
-        f3c = sppasAudioConverter().samples2frames(s3, self._sample_3.get_sampwidth(), self._sample_3.get_nchannels())
+        s1 = AudioConverter().unpack_data(f1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
+        s2 = AudioConverter().unpack_data(f2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
+        s3 = AudioConverter().unpack_data(f3, self._sample_2.get_sampwidth(), self._sample_3.get_nchannels())
+        f1c = AudioConverter().samples2frames(s1, self._sample_1.get_sampwidth(), self._sample_1.get_nchannels())
+        f2c = AudioConverter().samples2frames(s2, self._sample_2.get_sampwidth(), self._sample_2.get_nchannels())
+        f3c = AudioConverter().samples2frames(s3, self._sample_3.get_sampwidth(), self._sample_3.get_nchannels())
 
         self.assertEqual(f1, f1c)
         self.assertEqual(f2, f2c)
@@ -120,16 +120,16 @@ class TestAudioUtils(unittest.TestCase):
 
     def test_db(self):
         """Test amp2db."""
-        self.assertEqual(70, sppasAudioConverter().amp2db(3162))
-        self.assertEqual(46.02, sppasAudioConverter().amp2db(200))
-        self.assertEqual(40, sppasAudioConverter().amp2db(100))
-        self.assertEqual(10, sppasAudioConverter().amp2db(3.162))
-        self.assertEqual(9.54, sppasAudioConverter().amp2db(3))
-        self.assertEqual(0., sppasAudioConverter().amp2db(2))
+        self.assertEqual(70, AudioConverter().amp2db(3162))
+        self.assertEqual(46.02, AudioConverter().amp2db(200))
+        self.assertEqual(40, AudioConverter().amp2db(100))
+        self.assertEqual(10, AudioConverter().amp2db(3.162))
+        self.assertEqual(9.54, AudioConverter().amp2db(3))
+        self.assertEqual(0., AudioConverter().amp2db(2))
 
     def test_mel(self):
         """Test hz2mel/mel2hz."""
         hz = 200
-        mel = sppasAudioConverter().hz2mel(hz)
-        rehz = sppasAudioConverter().mel2hz(mel)
+        mel = AudioConverter().hz2mel(hz)
+        rehz = AudioConverter().mel2hz(mel)
         self.assertEqual(hz, rehz)

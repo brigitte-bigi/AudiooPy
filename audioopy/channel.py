@@ -1,38 +1,30 @@
 """
-:filename: channel.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Represent a channel (frames) of an audio file.
+:filename: audioopy.channel.py
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Represent a channel (frames) of an audio file.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file is part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
 
-    SPPAS is free software: you can redistribute it and/or modify
+    AudiooPy is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    SPPAS is distributed in the hope that it will be useful,
+    AudiooPy is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with SPPAS. If not, see <https://www.gnu.org/licenses/>.
+    along with AudiooPy. If not, see <https://www.gnu.org/licenses/>.
 
     This banner notice must not be removed.
 
@@ -41,9 +33,9 @@
 """
 
 from .audioframes import sppasAudioFrames
-from .audiodataexc import IntervalError
-from .audiodataexc import SampleWidthError
-from .audiodataexc import FrameRateError
+from .audioopyexc import IntervalError
+from .audioopyexc import SampleWidthError
+from .audioopyexc import FrameRateError
 
 # ----------------------------------------------------------------------------
 
@@ -52,17 +44,17 @@ class sppasChannel(object):
     """Manage data and information of a channel.
 
     """
-    def __init__(self, framerate=16000, sampwidth=2, frames=""):
+    def __init__(self, framerate=16000, sampwidth=2, frames=b""):
         """Create a sppasChannel instance.
 
         :param framerate: (int) The frame rate of this channel, in Hertz.
         :param sampwidth: (int) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.
-        :param frames: (str) The frames represented by a string.
+        :param frames: (bytes) The frames represented by a string.
 
         """
         self._framerate = 16000
         self._sampwidth = 2
-        self._frames = ""
+        self._frames = b""
         self._position = 0
 
         self.set_framerate(framerate)
@@ -150,7 +142,7 @@ class sppasChannel(object):
         :return: (int) the total number of frames
 
         """
-        return len(self._frames)/self._sampwidth
+        return len(self._frames) / self._sampwidth
 
     # -----------------------------------------------------------------------
 
@@ -216,7 +208,7 @@ class sppasChannel(object):
         :return: (float) the duration of the channel
 
         """
-        return float(self.get_nframes())/float(self.get_framerate())
+        return float(self.get_nframes()) / float(self.get_framerate())
 
     # -----------------------------------------------------------------------
 

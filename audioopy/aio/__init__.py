@@ -43,7 +43,7 @@
 
 from os.path import splitext
 
-from ..audiodataexc import AudioIOError
+from ..audioopyexc import AudioIOError
 from .audiofactory import sppasAudioFactory
 
 # ----------------------------------------------------------------------------

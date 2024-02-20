@@ -47,7 +47,7 @@ import shutil
 
 from audioopy.aio import open as audio_open
 from audioopy.aio import save as audio_save
-from audioopy.audio import sppasAudioPCM
+from audioopy.audio import AudioPCM
 
 # ---------------------------------------------------------------------------
 
@@ -112,7 +112,7 @@ class TestChannel(unittest.TestCase):
     def test_Save(self):
         cidx = self._sample_1.extract_channel(0)
         channel = self._sample_1.get_channel(cidx)
-        audio = sppasAudioPCM()
+        audio = AudioPCM()
         audio.append_channel(channel)
         sample_new = os.path.join(TEMP, "converted.wav")
         audio_save(sample_new, audio)

@@ -1,9 +1,9 @@
-from .audio import sppasAudioPCM
+from .audio import AudioPCM
 from .audioframes import sppasAudioFrames
-from .audioconvert import sppasAudioConverter
+from .audioconvert import AudioConverter
 from .channel import sppasChannel
 from .channelframes import sppasChannelFrames
-from .channelformatter import sppasChannelFormatter
+from .channelformatter import ChannelFormatter
 from .channelsmixer import sppasChannelMixer
 from .basevolume import BaseVolume
 from .audiovolume import AudioVolume
@@ -13,12 +13,12 @@ __author__ = "Brigitte Bigi"
 __copyright__ = "Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France"
 __version__ = "0.1"
 __all__ = [
-    "sppasAudioPCM",
+    "AudioPCM",
     "sppasAudioFrames",
-    "sppasAudioConverter",
+    "AudioConverter",
     "sppasChannel",
     "sppasChannelFrames",
-    "sppasChannelFormatter",
+    "ChannelFormatter",
     "sppasChannelMixer",
     "BaseVolume",
     "AudioVolume",

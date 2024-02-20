@@ -43,7 +43,7 @@
 
 from .waveio import WaveIO
 
-from ..audiodataexc import AudioTypeError
+from ..audioopyexc import AudioTypeError
 
 # ----------------------------------------------------------------------------
 

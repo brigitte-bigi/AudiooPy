@@ -44,7 +44,7 @@ import unittest
 import os.path
 
 from audioopy.aio import open as audio_open
-from audioopy.channelformatter import sppasChannelFormatter
+from audioopy.channelformatter import ChannelFormatter
 
 # ---------------------------------------------------------------------------
 
@@ -70,7 +70,7 @@ class TestChannelFormatter(unittest.TestCase):
 
         channel = self._sample_1.get_channel(0)
 
-        formatter = sppasChannelFormatter(self._sample_2.get_channel(0))
+        formatter = ChannelFormatter(self._sample_2.get_channel(0))
         formatter.sync(channel)
 
         self.assertEqual(channel.get_framerate(), formatter.get_channel().get_framerate())

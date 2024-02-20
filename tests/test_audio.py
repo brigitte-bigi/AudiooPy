@@ -45,9 +45,9 @@ import unittest
 import os.path
 
 from audioopy.aio import open as audio_open
-from audioopy.audio import sppasAudioPCM
-from audioopy.audiodataexc import ChannelIndexError
-from audioopy.audiodataexc import AudioError
+from audioopy.audio import AudioPCM
+from audioopy.audioopyexc import ChannelIndexError
+from audioopy.audioopyexc import AudioError
 
 sample_1 = os.path.join("samples", "oriana1.wav")
 sample_3 = os.path.join("samples", "oriana3.wave")
@@ -61,7 +61,7 @@ class TestAudioPCM(unittest.TestCase):
         """Test open/close get_channels/get_audiofp."""
 
         a1 = audio_open(sample_1)
-        a3 = sppasAudioPCM()
+        a3 = AudioPCM()
         a3.set(a1)
         x = a1.get_channels()
         y = a1.get_audiofp()
@@ -79,7 +79,7 @@ class TestAudioPCM(unittest.TestCase):
     def test_channels(self):
         """Test extract_channel/get_channel/append_channel/verify_channels/pop_channel/remove_channel."""
         a1 = audio_open(sample_1)
-        a2 = sppasAudioPCM()
+        a2 = AudioPCM()
         a3 = audio_open(sample_3)
 
         with self.assertRaises(AudioError):

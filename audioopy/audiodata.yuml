@@ -1,0 +1,30 @@
+// Copyright (C) 2024  Brigitte Bigi
+// Laboratoire Parole et Langage, Aix-en-Provence, France
+// This file is part of AudiooPy: https://audioopy.sf.net
+// Use of this software is governed by the GNU Public License, version 3.
+// --------------------------------------
+// AudiooPy Class Diagram, NOT UP-TO-DATE
+// --------------------------------------
+
+// Nodes
+[AudioPCM|+audiofp;+channels;{bg:orange}]
+[Channel|+framerate;+sampwidth;+frames;+position;{bg:lightblue}]
+[BaseVolume|-rms;-volumes;]
+[AudioVolume|-audio;]
+[ChannelVolume|-channel;]
+
+[ChannelFormatter|+channel;+framerate;+sampwidth;]
+[ChannelFrames|+frames;]
+[ChannelsMixer|+channels;]
+
+// Edges
+[AudioPCM]++-0..*>[Channel],
+[AudioPCM]<1-[AudioVolume]
+[Channel]<1-[ChannelVolume]
+[Channel]<1-[ChannelFormatter]
+[Channel]<1-[ChannelFrames]
+[Channel]<1..*-[ChannelsMixer]
+
+// Inheritance
+[AudioVolume]-[BaseVolume]
+[ChannelVolume]-[BaseVolume]

@@ -1,38 +1,30 @@
 """
-:filename: audio.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Main class to work with a recorded audio file.
+:filename: audioopy.audio.py
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Main class to work with a recorded audio file.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file is part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
 
-    SPPAS is free software: you can redistribute it and/or modify
+    AudiooPy is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    SPPAS is distributed in the hope that it will be useful,
+    AudiooPy is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with SPPAS. If not, see <https://www.gnu.org/licenses/>.
+    along with AudiooPy. If not, see <https://www.gnu.org/licenses/>.
 
     This banner notice must not be removed.
 
@@ -40,19 +32,19 @@
 
 """
 
-from .audiodataexc import AudioError
-from .audiodataexc import AudioDataError
-from .audiodataexc import ChannelIndexError
-from .audiodataexc import MixChannelError
+from .audioopyexc import AudioError
+from .audioopyexc import AudioDataError
+from .audioopyexc import ChannelIndexError
+from .audioopyexc import MixChannelError
 from .audioframes import sppasAudioFrames
-from .audioconvert import sppasAudioConverter
+from .audioconvert import AudioConverter
 from .channel import sppasChannel
 from .channelsmixer import sppasChannelMixer
 
 # ---------------------------------------------------------------------------
 
 
-class sppasAudioPCM(object):
+class AudioPCM(object):
     """An audio manager.
 
     Pulse-code modulation (PCM) is a method used to digitally represent 
@@ -97,7 +89,7 @@ class sppasAudioPCM(object):
 
     def __init__(self):
         """Create a new sppasAudioPCM instance."""
-        super(sppasAudioPCM, self).__init__()
+        super(AudioPCM, self).__init__()
 
         # The audio file pointer
         self._audio_fp = None
@@ -313,9 +305,9 @@ class sppasAudioPCM(object):
             raise AudioError
 
         nframes = int(nframes)
-        return sppasAudioConverter().unpack_data(self.read_frames(nframes),
-                                                 self.get_sampwidth(),
-                                                 self.get_nchannels())
+        return AudioConverter().unpack_data(self.read_frames(nframes),
+                                            self.get_sampwidth(),
+                                            self.get_nchannels())
 
     # ----------------------------------------------------------------------
     # Getters, for audiofp
