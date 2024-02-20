@@ -1,7 +1,7 @@
 # -*- coding:utf-8 -*-
 """
 :filename: tests.test_po.py
-:author:  Brigitte Bigi
+:author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: Test the translation system.
 
