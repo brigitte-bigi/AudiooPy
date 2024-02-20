@@ -12,6 +12,7 @@ Among others, it allows the followings:
 - Channels extractor
 - Channels mixer
 - Automated calculation of statistical descriptors for audio data
+- High-fidelity automatic detection of sounding segments. See: <https://hal.archives-ouvertes.fr/hal-03697808>
 
 AudiooPy is self-implemented, **it does not require any other external library**.
 
@@ -61,7 +62,39 @@ AudiooPy package includes the following folders and files:
 
 ## Quick Start
 
-...
+Open an audio file and get some information:
+```python
+import audioopy.aio
+audio = audioopy.aio.open("samples/oriana1.wav")
+audio.get_sampwidth()
+audio.get_framerate()
+audio.get_duration()
+audio.get_nchannels()
+audio.get_nframes()
+audio.rms()
+audio.clipping_rate(0.4)
+```
+
+
+## Advanced usage
+
+Automatic detection of sounding segments:
+
+```python
+import audioopy
+import audioopy.aio
+import audioopy.audioutils
+
+audio = audioopy.aio.open("samples/oriana1.wav")
+channel = audio.extract_channel(0)
+chansil = audioopy.ChannelSilence(channel, winlenght=0.01)
+chansil.search_silences(threshold=0, mintrackdur=0.04)
+chansil.filter_silences(minsildur=0.250)
+tracks = chansil.extract_tracks(mintrackdur=0.300, shiftdurstart=0.010, shiftdurend=0.010)
+tracks.append((channel.get_nframes(), channel.get_nframes()))
+tracks_times = audioopy.audioutils.frames2times(tracks, channel.get_framerate())
+
+```
 
 
 ## Projects using AudiooPy
