@@ -49,7 +49,7 @@ from audioopy.channelframes import sppasChannelFrames
 # ---------------------------------------------------------------------------
 
 sample_1 = os.path.join("samples", "oriana1.wav")      # mono; 16000Hz; 16bits
-sample_2 = os.path.join("samples", "F_F_B003_P9.wav")  # mono; 44100Hz; 32bits
+sample_2 = os.path.join("samples", "F_F_B003_P8.wav")  # mono; 44100Hz; 32bits
 
 # ---------------------------------------------------------------------------
 
