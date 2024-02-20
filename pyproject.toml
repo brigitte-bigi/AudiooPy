@@ -6,7 +6,7 @@
 
 [project]
     name = "AudiooPy"
-    version = "0.1"
+    version = "0.2"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
@@ -45,8 +45,9 @@
     requires = ["setuptools", "wheel"]
     build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-    packages = ["audioopy"]
+[tool.setuptools.packages.find]
+    where = ["."]
+    exclude = ["tests*", "samples", "docs"]
 
 # -------------------
 # Code tests
