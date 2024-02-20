@@ -32,7 +32,7 @@
 
 """
 
-from .audioframes import sppasAudioFrames
+from .audioframes import AudioFrames
 from .audioopyexc import IntervalError
 from .audioopyexc import SampleWidthError
 from .audioopyexc import FrameRateError
@@ -40,7 +40,7 @@ from .audioopyexc import FrameRateError
 # ----------------------------------------------------------------------------
 
 
-class sppasChannel(object):
+class Channel(object):
     """Manage data and information of a channel.
 
     """
@@ -172,7 +172,7 @@ class sppasChannel(object):
         :return: (int) number of zero crossing
 
         """
-        a = sppasAudioFrames(self._frames, self._sampwidth, 1)
+        a = AudioFrames(self._frames, self._sampwidth, 1)
         return a.cross()
 
     # -----------------------------------------------------------------------
@@ -183,7 +183,7 @@ class sppasChannel(object):
         :return: (float) the root-mean-square of the channel
 
         """
-        a = sppasAudioFrames(self._frames, self._sampwidth, 1)
+        a = AudioFrames(self._frames, self._sampwidth, 1)
         return a.rms()
 
     # -----------------------------------------------------------------------
@@ -197,7 +197,7 @@ class sppasChannel(object):
         :return: (float) the clipping rate
 
         """
-        a = sppasAudioFrames(self._frames, self._sampwidth, 1)
+        a = AudioFrames(self._frames, self._sampwidth, 1)
         return a.clipping_rate(factor)
 
     # -----------------------------------------------------------------------
@@ -233,12 +233,12 @@ class sppasChannel(object):
             end = nframes
 
         if begin > nframes:
-            return sppasChannel(self._framerate, self._sampwidth, b"")
+            return Channel(self._framerate, self._sampwidth, b"")
         if begin < 0:
             begin = 0
 
         if begin == 0 and end == nframes:
-            return sppasChannel(self._framerate, self._sampwidth, self._frames)
+            return Channel(self._framerate, self._sampwidth, self._frames)
 
         if begin > end:
             raise IntervalError(begin, end)
@@ -250,7 +250,7 @@ class sppasChannel(object):
             pos_end = int(end*self._sampwidth)
             frames = self._frames[pos_begin:pos_end]
 
-        return sppasChannel(self._framerate, self._sampwidth, frames)
+        return Channel(self._framerate, self._sampwidth, frames)
 
     # -----------------------------------------------------------------------
     # Manage position

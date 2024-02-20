@@ -36,7 +36,7 @@
 import unittest
 import os.path
 
-from audioopy.audioframes import sppasAudioFrames
+from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
 
 sample_1 = os.path.join("samples", "oriana1.wav")      # mono
@@ -67,7 +67,7 @@ class TestAudioFrames(unittest.TestCase):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
         # 8bits mono
-        audio = sppasAudioFrames(frames, sampwidth=1, nchannels=1)
+        audio = AudioFrames(frames, sampwidth=1, nchannels=1)
         for i in range(len(frames)):
             if i % 2 == 0:
                 self.assertEqual((i//2) + 1, audio.get_sample(i))
@@ -75,17 +75,17 @@ class TestAudioFrames(unittest.TestCase):
                 self.assertEqual(0, audio.get_sample(i))
 
         # 16bits mono: the most frequent format in corpus recordings
-        audio = sppasAudioFrames(frames, sampwidth=2, nchannels=1)
+        audio = AudioFrames(frames, sampwidth=2, nchannels=1)
         for i in range(len(frames) // 2):
             self.assertEqual(i + 1, audio.get_sample(i))
 
         # 16bits stereo
-        audio = sppasAudioFrames(frames, sampwidth=2, nchannels=2)
+        audio = AudioFrames(frames, sampwidth=2, nchannels=2)
         for i in range(len(frames) // 2):
             self.assertEqual(i + 1, audio.get_sample(i))
 
         # empty frames
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         with self.assertRaises(Exception):
             self.assertEqual(0., audio.get_sample(2))
 
@@ -94,30 +94,30 @@ class TestAudioFrames(unittest.TestCase):
     def test_minmax(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual((1, 5), audio.minmax())
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual((0, 5), audio.minmax())
 
-        audio = sppasAudioFrames(frames, 2, 2)
+        audio = AudioFrames(frames, 2, 2)
         self.assertEqual((1, 5), audio.minmax())
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual((0, 0), audio.minmax())
 
         # Real audios files
-        self.assertEqual((-8613, 9405), sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).minmax())
-        self.assertEqual((-9340, 9401), sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).minmax())
-        self.assertEqual((-32768, 26789), sppasAudioFrames(self.frames_3, self._sample_3.get_sampwidth()).minmax())
+        self.assertEqual((-8613, 9405), AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).minmax())
+        self.assertEqual((-9340, 9401), AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).minmax())
+        self.assertEqual((-32768, 26789), AudioFrames(self.frames_3, self._sample_3.get_sampwidth()).minmax())
 
     # -----------------------------------------------------------------------
 
     def test_avg(self):
         # Real audios files
-        self.assertEqual(-0.55, sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).avg())
-        self.assertEqual(-0.54, sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).avg())
-        self.assertEqual(-0.03, sppasAudioFrames(self.frames_3, self._sample_3.get_sampwidth()).avg())
+        self.assertEqual(-0.55, AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).avg())
+        self.assertEqual(-0.54, AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).avg())
+        self.assertEqual(-0.03, AudioFrames(self.frames_3, self._sample_3.get_sampwidth()).avg())
 
         # With audioop (a 'long' was returned):
         #self.assertEqual(-1, sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).avg())
@@ -126,19 +126,19 @@ class TestAudioFrames(unittest.TestCase):
 
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(3.0, audio.avg())
 
         # different_sample_widths
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(1.5, audio.avg())
 
         # different_number_of_channels
-        audio = sppasAudioFrames(frames, 2, 2)
+        audio = AudioFrames(frames, 2, 2)
         self.assertEqual(3., audio.avg())
 
         # empty frames
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(0., audio.avg())
 
     # -----------------------------------------------------------------------
@@ -146,45 +146,45 @@ class TestAudioFrames(unittest.TestCase):
     def test_rms(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(3.32, audio.rms())
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(2.35, audio.rms())
 
         # Two channels
-        audio = sppasAudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
         self.assertEqual(audio.rms(), 2.74)
 
         # empty frames
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(0, audio.rms())
 
         # Real audios files
-        self.assertEqual(696.02, sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).rms())
-        self.assertEqual(708.98, sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).rms())
-        self.assertEqual(2863.16, sppasAudioFrames(self.frames_3, self._sample_3.get_sampwidth()).rms())
+        self.assertEqual(696.02, AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).rms())
+        self.assertEqual(708.98, AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).rms())
+        self.assertEqual(2863.16, AudioFrames(self.frames_3, self._sample_3.get_sampwidth()).rms())
 
     # -----------------------------------------------------------------------
 
     def test_cross(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(0, audio.cross())
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(0, audio.cross())
 
-        audio = sppasAudioFrames(frames, 2, 2)
+        audio = AudioFrames(frames, 2, 2)
         self.assertEqual(0, audio.cross())
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(-1, audio.cross())
 
         # Real audios files
-        self.assertEqual(49827, sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).cross())
-        self.assertEqual(283794, sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).cross())
+        self.assertEqual(49827, AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).cross())
+        self.assertEqual(283794, AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).cross())
 
     # -----------------------------------------------------------------------
     # Tests functions that return frames
@@ -193,22 +193,22 @@ class TestAudioFrames(unittest.TestCase):
     def test_mul(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x02\x00\x04\x00\x06\x00\x08\x00\n\x00', audio.mul(2.0))
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x04\x00\x08\x00\x0c\x00\x10\x00\x14\x00', audio.mul(4.))
 
-        audio = sppasAudioFrames(frames, 2, 2)
+        audio = AudioFrames(frames, 2, 2)
         self.assertEqual(b'\x02\x00\x04\x00\x06\x00\x08\x00\n\x00', audio.mul(2.))
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.mul(2.2))
 
         # Real audios files
-        mul_1 = sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).mul(2.0)
+        mul_1 = AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).mul(2.0)
         self.assertTrue(mul_1.startswith(b'\x02\x00\xfe\xff\x02\x00\x02\x00\x00\x00\x00\x00\xfe\xff\x02\x00\xfe\xff\x02\x00'))
-        mul_2 = sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).mul(2.0)
+        mul_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).mul(2.0)
         self.assertTrue(mul_2.startswith(b'\x00\x00\x00\x00\x02\x00\x02\x00\x02\x00\xf6\xff\x00\x00\n\x00\x02\x00\xf0\xff'))
 
     # -----------------------------------------------------------------------
@@ -216,22 +216,22 @@ class TestAudioFrames(unittest.TestCase):
     def test_bias(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x03\x00\x04\x00\x05\x00\x06\x00\x07\x00', audio.bias(2))
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x05\x04\x06\x04\x07\x04\x08\x04\t\x04', audio.bias(4))
 
-        audio = sppasAudioFrames(frames, 2, 2)
+        audio = AudioFrames(frames, 2, 2)
         self.assertEqual(b'\x03\x00\x04\x00\x05\x00\x06\x00\x07\x00', audio.bias(2))
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.bias(2))
 
         # Real audios files
-        mul_1 = sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).bias(2)
+        mul_1 = AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).bias(2)
         self.assertTrue(mul_1.startswith(b'\x03\x00\x01\x00\x03\x00\x03\x00\x02\x00\x02\x00\x01\x00\x03\x00\x01\x00\x03\x00'))
-        mul_2 = sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).bias(2)
+        mul_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).bias(2)
         self.assertTrue(mul_2.startswith(b'\x02\x00\x02\x00\x03\x00\x03\x00\x03\x00\xfd\xff\x02\x00\x07\x00\x03\x00\xfa\xff'))
 
     # -----------------------------------------------------------------------
@@ -239,22 +239,22 @@ class TestAudioFrames(unittest.TestCase):
     def test_resample(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x01\x00\x02\x03', audio.resample(44100, 16000))
 
-        audio = sppasAudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
         self.assertEqual(b'\x01\x00\x02\x00', audio.resample(44100, 16000))
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.resample(44100, 16000))
 
         # Real audios files
-        res_1 = sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).resample(self._sample_1.get_framerate(), 44100)
+        res_1 = AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).resample(self._sample_1.get_framerate(), 44100)
         self.assertTrue(res_1.startswith(b'\x01\x00\x00\x00\xff\xff\xff\xff\xff\xff\x00\x00\x01\x00\x01\x00\x01\x00\x00\x00'))
-        res_2 = sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).resample(self._sample_2.get_framerate(), 44100)
+        res_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).resample(self._sample_2.get_framerate(), 44100)
         self.assertTrue(res_2.startswith(b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x01\x00\x01\x00\x01\x00'))
 
     # -----------------------------------------------------------------------
@@ -262,20 +262,20 @@ class TestAudioFrames(unittest.TestCase):
     def test_sampwidth(self):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
-        audio = sppasAudioFrames(frames, 2, 1)
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x00\x00\x00\x00\x00', audio.change_sampwidth(1))
 
-        audio = sppasAudioFrames(frames, 1, 1)
+        audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x00\x01\x00\x00\x00\x02\x00\x00\x00\x03\x00\x00\x00\x04\x00\x00\x00\x05\x00\x00', audio.change_sampwidth(2))
 
-        audio = sppasAudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
         self.assertEqual(b'\x00\x00\x00\x00', audio.change_sampwidth(1))
 
-        audio = sppasAudioFrames(b'', 2, 2)
+        audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.change_sampwidth(1))
 
         # Real audios files
-        res_1 = sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).change_sampwidth(1)
+        res_1 = AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).change_sampwidth(1)
         self.assertTrue(res_1.startswith(b'\x00\xff\x00\x00\x00\x00\xff\x00\xff\x00\xff\x00\x00\x00\xff\x00\xff\xff\x00\xff'))
-        res_2 = sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).change_sampwidth(4)
+        res_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).change_sampwidth(4)
         self.assertTrue(res_2.startswith(b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x01\x00'))

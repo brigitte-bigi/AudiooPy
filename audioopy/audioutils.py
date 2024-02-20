@@ -37,8 +37,8 @@ from .aio import open as audio_open
 from .aio import save as audio_save
 
 from .audio import AudioPCM
-from .channel import sppasChannel
-from .channelframes import sppasChannelFrames
+from .channel import Channel
+from .channelframes import ChannelFrames
 from .channelformatter import ChannelFormatter
 
 # ------------------------------------------------------------------------
@@ -122,7 +122,7 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
 
     # Get all the frames of this fragment
     nbframes = fragmentchannel.get_nframes()
-    cf = sppasChannelFrames(fragmentchannel.get_frames(nbframes))
+    cf = ChannelFrames(fragmentchannel.get_frames(nbframes))
 
     # surround by silences
     if silence > 0.:

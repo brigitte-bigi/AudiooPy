@@ -32,9 +32,9 @@
 
 """
 
-from .channelframes import sppasChannelFrames
-from .channel import sppasChannel
-from .audioframes import sppasAudioFrames
+from .channelframes import ChannelFrames
+from .channel import Channel
+from .audioframes import AudioFrames
 
 # ---------------------------------------------------------------------------
 
@@ -44,9 +44,9 @@ class ChannelFormatter(object):
 
     """
     def __init__(self, channel):
-        """Create a sppasChannelFormatter instance.
+        """Create a ChannelFormatter instance.
 
-        :param channel: (sppasChannel) The channel to work on.
+        :param channel: (Channel) The channel to work on.
 
         """
         self._channel = channel
@@ -58,7 +58,7 @@ class ChannelFormatter(object):
     # -----------------------------------------------------------------------
 
     def get_channel(self):
-        """Return the sppasChannel."""
+        """Return the Channel."""
         return self._channel
 
     # -----------------------------------------------------------------------
@@ -123,7 +123,7 @@ class ChannelFormatter(object):
         Convert to the expected (already) given sample width and frame rate.
 
         """
-        new_channel = sppasChannel()
+        new_channel = Channel()
         new_channel.set_frames(self.__convert_frames(self._channel.get_frames()))
         new_channel.set_sampwidth(self._sampwidth)
         new_channel.set_framerate(self._framerate)
@@ -144,10 +144,10 @@ class ChannelFormatter(object):
         """
         if bias_value == 0:
             return
-        new_channel = sppasChannel()
+        new_channel = Channel()
         new_channel.set_sampwidth(self._sampwidth)
         new_channel.set_framerate(self._framerate)
-        a = sppasAudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
+        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
         new_channel.set_frames(a.bias(bias_value))
 
         self._channel = new_channel
@@ -166,10 +166,10 @@ class ChannelFormatter(object):
         """
         if factor == 1.:
             return
-        new_channel = sppasChannel()
+        new_channel = Channel()
         new_channel.set_sampwidth(self._sampwidth)
         new_channel.set_framerate(self._framerate)
-        a = sppasAudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
+        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
         new_channel.set_frames(a.mul(factor))
 
         self._channel = new_channel
@@ -178,10 +178,10 @@ class ChannelFormatter(object):
 
     def remove_offset(self):
         """Convert the channel by removing the offset in the channel."""
-        new_channel = sppasChannel()
+        new_channel = Channel()
         new_channel.set_sampwidth(self._sampwidth)
         new_channel.set_framerate(self._framerate)
-        a = sppasAudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
+        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
         avg = round(a.avg(), 0)
         new_channel.set_frames(a.bias(- avg))
 
@@ -192,10 +192,10 @@ class ChannelFormatter(object):
     def sync(self, channel):
         """Convert the channel with the parameters from the channel put in input.
 
-        :param channel: (sppasChannel) the channel used as a model
+        :param channel: (Channel) the channel used as a model
 
         """
-        if isinstance(channel, sppasChannel) is not True:
+        if isinstance(channel, Channel) is not True:
             raise TypeError("Expected a channel, got %s" % type(channel))
 
         self._sampwidth = channel.get_sampwidth()
@@ -215,7 +215,7 @@ class ChannelFormatter(object):
             return
         if end < begin:
             raise ValueError
-        new_channel = sppasChannel()
+        new_channel = Channel()
         f = self._channel.get_frames()
         new_channel.set_frames(f[:begin*self._sampwidth] + f[end*self._sampwidth:])
         new_channel.set_sampwidth(self._sampwidth)
@@ -233,7 +233,7 @@ class ChannelFormatter(object):
         """
         if len(frames) == 0:
             return
-        new_channel = sppasChannel()
+        new_channel = Channel()
         f = self._channel.get_frames()
         new_channel.set_frames(f[:position*self._sampwidth] + frames + f[position*self._sampwidth:])
         new_channel.set_sampwidth(self._sampwidth)
@@ -250,7 +250,7 @@ class ChannelFormatter(object):
         """
         if len(frames) == 0:
             return
-        new_channel = sppasChannel()
+        new_channel = Channel()
         new_channel.set_frames(self._channel.get_frames() + frames)
         new_channel.set_sampwidth(self._sampwidth)
         new_channel.set_framerate(self._framerate)
@@ -267,7 +267,7 @@ class ChannelFormatter(object):
 
         """
         f = frames
-        fragment = sppasChannelFrames(f)
+        fragment = ChannelFrames(f)
 
         # Convert the sample width if it needs to
         if self._channel.get_sampwidth() != self._sampwidth:

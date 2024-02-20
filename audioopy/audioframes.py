@@ -51,7 +51,7 @@ from .audioopyexc import ChannelIndexError
 # ---------------------------------------------------------------------------
 
 
-class sppasAudioFrames(object):
+class AudioFrames(object):
     """A utility class for audio frames.
 
     Initially based on audioop (2011-2023), this class is self-implemented
@@ -60,7 +60,7 @@ class sppasAudioFrames(object):
 
     :Example:
     >>> frames = b'\x01\x00\x02\x00\x03\x00\x04\x00'
-    >>> a = sppasAudioFrames(frames, sampwidth=2, nchannels=1)
+    >>> a = AudioFrames(frames, sampwidth=2, nchannels=1)
     >>> a.rms()
     3
     >>> a.minmax()
@@ -290,8 +290,8 @@ class sppasAudioFrames(object):
             data = struct.unpack("%uB" % len(self._frames), self._frames)
             data = [s - 128 for s in data]
 
-        max_val = int(sppasAudioFrames.get_maxval(self._sampwidth) * float(factor))
-        min_val = int(sppasAudioFrames.get_minval(self._sampwidth) * float(factor))
+        max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
+        min_val = int(AudioFrames.get_minval(self._sampwidth) * float(factor))
 
         nb_clipping = 0
         for d in data:

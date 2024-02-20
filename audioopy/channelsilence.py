@@ -33,7 +33,7 @@
 
 """
 
-from .channel import sppasChannel
+from .channel import Channel
 from .channelvolume import ChannelVolume
 
 # ----------------------------------------------------------------------------
@@ -52,9 +52,9 @@ class ChannelSilence(object):
 
     """
     def __init__(self, channel, win_len=0.01):
-        """Create a sppasChannelSilence instance.
+        """Create a ChannelSilence instance.
 
-        :param channel (sppasChannel) the input channel object
+        :param channel (Channel) the input channel object
         :param win_len (float) duration of a window for the estimation of the volume
 
         """
@@ -113,7 +113,7 @@ class ChannelSilence(object):
         from_pos = max(pos-delta, 0)
         self._channel.seek(from_pos)
         frames = self._channel.get_frames(delta*2)
-        c = sppasChannel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
+        c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
         vol_stats = ChannelVolume(c, win_length)
 
         if direction == 1:

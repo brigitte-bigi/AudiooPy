@@ -33,7 +33,7 @@
 
 """
 
-from .audioframes import sppasAudioFrames
+from .audioframes import AudioFrames
 from .basevolume import BaseVolume
 
 # ----------------------------------------------------------------------------
@@ -68,7 +68,7 @@ class AudioVolume(BaseVolume):
         i = 0
         while audio.tell() < audio.get_nframes():
             frames = audio.read_frames(nb_frames)
-            a = sppasAudioFrames(frames, audio.get_sampwidth(), audio.get_nchannels())
+            a = AudioFrames(frames, audio.get_sampwidth(), audio.get_nchannels())
             self._volumes[i] = a.rms()
             i += 1
 

@@ -32,17 +32,17 @@
 
 """
 
-from .audioframes import sppasAudioFrames
+from .audioframes import AudioFrames
 
 # ---------------------------------------------------------------------------
 
 
-class sppasChannelFrames(object):
+class ChannelFrames(object):
     """Data structure to deal with the frames of a channel.
 
     """
     def __init__(self, frames=b""):
-        """Create a sppasChannelFrames instance.
+        """Create a ChannelFrames instance.
 
         :param frames: (str) Frames that must be MONO ONLY.
 
@@ -109,7 +109,7 @@ class sppasChannelFrames(object):
         :param newrate: (int) new frame rate of the frames
 
         """
-        a = sppasAudioFrames(self._frames, sampwidth, 1)
+        a = AudioFrames(self._frames, sampwidth, 1)
         self._frames = a.resample(rate, newrate)
 
     # ----------------------------------------------------------------------------
@@ -123,17 +123,17 @@ class sppasChannelFrames(object):
         (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 
         """
-        a = sppasAudioFrames(self._frames, sampwidth, 1)
+        a = AudioFrames(self._frames, sampwidth, 1)
         self._frames = a.change_sampwidth(newsampwidth)
 
     # ----------------------------------------------------------------------------
 
     @staticmethod
     def get_minval(size, signed=True):
-        return sppasAudioFrames().get_minval(size, signed)
+        return AudioFrames().get_minval(size, signed)
 
     # ----------------------------------------------------------------------------
 
     @staticmethod
     def get_maxval(size, signed=True):
-        return sppasAudioFrames().get_maxval(size, signed)
+        return AudioFrames().get_maxval(size, signed)

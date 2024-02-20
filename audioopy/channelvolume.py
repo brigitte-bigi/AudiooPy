@@ -35,7 +35,7 @@
 
 import logging
 
-from .audioframes import sppasAudioFrames
+from .audioframes import AudioFrames
 from .basevolume import BaseVolume
 
 # ----------------------------------------------------------------------------
@@ -72,7 +72,7 @@ class ChannelVolume(BaseVolume):
         previous_rms = 0.
         for i in range(nb_vols):
             frames = channel.get_frames(nb_frames)
-            a = sppasAudioFrames(frames, channel.get_sampwidth(), 1)
+            a = AudioFrames(frames, channel.get_sampwidth(), 1)
             rms = a.rms()
             if rms > 0.:  # provide negative values of corrupted audio files
                 self._volumes[i] = rms
@@ -110,7 +110,7 @@ class ChannelVolume(BaseVolume):
         previous_rms = 0
         for i in range(nb_vols):
             frames = self._channel.get_frames(nb_frames)
-            a = sppasAudioFrames(frames, self._channel.get_sampwidth(), 1)
+            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)
             rms = a.rms()
             if rms > 0:  # provide negative values of corrupted audio files
                 self._volumes[i] = rms

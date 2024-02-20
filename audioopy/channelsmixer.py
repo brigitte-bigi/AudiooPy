@@ -34,15 +34,15 @@
 
 import struct
 
-from .channel import sppasChannel
-from .channelframes import sppasChannelFrames
+from .channel import Channel
+from .channelframes import ChannelFrames
 from .audioopyexc import MixChannelError
 from .audioconvert import AudioConverter
 
 # ---------------------------------------------------------------------------
 
 
-class sppasChannelMixer(object):
+class ChannelMixer(object):
     """A channel utility class to mix several channels in one.
 
     """
@@ -58,7 +58,7 @@ class sppasChannelMixer(object):
         """Return the channel of a given index.
 
         :param idx: (int) the index of the channel to return
-        :returns: (sppasChannel)
+        :returns: (Channel)
 
         """
         return self._channels[idx]
@@ -114,8 +114,8 @@ class sppasChannelMixer(object):
 
         """
         # variables to compare the value of the result sample to avoid clipping
-        minval = float(sppasChannelFrames().get_minval(sampwidth))
-        maxval = float(sppasChannelFrames().get_maxval(sampwidth))
+        minval = float(ChannelFrames().get_minval(sampwidth))
+        maxval = float(ChannelFrames().get_maxval(sampwidth))
 
         # the result sample is the sum of each sample with the application of the factors
         sampsum = 0
@@ -152,7 +152,7 @@ class sppasChannelMixer(object):
         frames = b""
         if sampwidth == 4:
             for s in range(0, len(self._channels[0].get_frames()), sampwidth):
-                value = sppasChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
+                value = ChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
                 try:
                     frames += struct.pack("<l", long(value))  # python 2
                 except:
@@ -160,15 +160,15 @@ class sppasChannelMixer(object):
 
         elif sampwidth == 2:
             for s in range(0, len(self._channels[0].get_frames()), sampwidth):
-                value = sppasChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
+                value = ChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
                 frames += struct.pack("<h", int(value))
 
         else:
             for s in range(0, len(self._channels[0].get_frames()), sampwidth):
-                value = sppasChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
+                value = ChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, attenuator)
                 frames += struct.pack("<b", int(value))
 
-        return sppasChannel(framerate, sampwidth, frames)
+        return Channel(framerate, sampwidth, frames)
 
     # -----------------------------------------------------------------------
 
@@ -186,7 +186,7 @@ class sppasChannelMixer(object):
         maxval = 0
         sampsum = 0
         for s in range(0, len(self._channels[0].get_frames()), sampwidth):
-            value = sppasChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, 1)
+            value = ChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, 1)
             try:
                 sampsum = long(value)   # python 2
             except:
@@ -209,8 +209,8 @@ class sppasChannelMixer(object):
 
         for i in range(len(self._channels)):
             if self._channels[i].get_nframes() < nframes:
-                fragment = sppasChannelFrames(self._channels[i].get_frames())
+                fragment = ChannelFrames(self._channels[i].get_frames())
                 fragment.append_silence(nframes - self._channels[i].get_nframes())
-                self._channels[i] = sppasChannel(self._channels[i].get_framerate(),
+                self._channels[i] = Channel(self._channels[i].get_framerate(),
                                                  self._channels[i].get_sampwidth(),
                                                  fragment.get_frames())

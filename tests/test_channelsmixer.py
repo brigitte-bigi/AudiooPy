@@ -37,7 +37,7 @@ import os.path
 
 from audioopy.aio import open as audio_open
 from audioopy.channelformatter import ChannelFormatter
-from audioopy.channelsmixer import sppasChannelMixer
+from audioopy.channelsmixer import ChannelMixer
 
 # ---------------------------------------------------------------------------
 
@@ -71,7 +71,7 @@ class TestChannelsMixer(unittest.TestCase):
         formatter2.set_sampwidth(2)
         formatter2.convert()
 
-        mixer = sppasChannelMixer()
+        mixer = ChannelMixer()
         mixer.append_channel(formatter1.get_channel())
         mixer.append_channel(formatter2.get_channel())
         mixer.norm_length()

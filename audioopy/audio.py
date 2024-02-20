@@ -36,10 +36,10 @@ from .audioopyexc import AudioError
 from .audioopyexc import AudioDataError
 from .audioopyexc import ChannelIndexError
 from .audioopyexc import MixChannelError
-from .audioframes import sppasAudioFrames
+from .audioframes import AudioFrames
 from .audioconvert import AudioConverter
-from .channel import sppasChannel
-from .channelsmixer import sppasChannelMixer
+from .channel import Channel
+from .channelsmixer import ChannelMixer
 
 # ---------------------------------------------------------------------------
 
@@ -88,7 +88,7 @@ class AudioPCM(object):
     """
 
     def __init__(self):
-        """Create a new sppasAudioPCM instance."""
+        """Create a new AudioPCM instance."""
         super(AudioPCM, self).__init__()
 
         # The audio file pointer
@@ -100,12 +100,12 @@ class AudioPCM(object):
     # ----------------------------------------------------------------------
 
     def set(self, other):
-        """Set from another sppasAudioPCM() instance.
+        """Set from another AudioPCM() instance.
 
         It can be set either with an audio file pointer, or a list of
         channels or both.
 
-        :param other: (sppasAudioPCM) the other sppasAudioPCM to set
+        :param other: (AudioPCM) the other AudioPCM to set
 
         """
         self._audio_fp = other.get_audiofp()
@@ -138,7 +138,7 @@ class AudioPCM(object):
     def remove_channel(self, channel):
         """Remove a channel from the list of uploaded channels.
 
-        :param channel: (sppasChannel) the channel to remove
+        :param channel: (Channel) the channel to remove
 
         """
         self._channels.remove(channel)
@@ -160,7 +160,7 @@ class AudioPCM(object):
         """Insert a channel at the position given in the list of uploaded channels.
 
         :param idx: (int) the index where the channel has to be inserted
-        :param channel: (sppasChannel) the channel to insert
+        :param channel: (Channel) the channel to insert
 
         """
         idx = int(idx)
@@ -172,7 +172,7 @@ class AudioPCM(object):
         """Get an uploaded channel.
 
         :param idx: (int) the index of the channel to return
-        :returns: (sppasChannel)
+        :returns: (Channel)
 
         """
         idx = int(idx)
@@ -183,7 +183,7 @@ class AudioPCM(object):
     def append_channel(self, channel):
         """Append a channel to the list of uploaded channels.
 
-        :param channel: (sppasChannel) the channel to append
+        :param channel: (Channel) the channel to append
         :return: index of the channel
 
         """
@@ -197,12 +197,12 @@ class AudioPCM(object):
 
         Append the channel into the list of channels.
 
-        Frames are stored into a sppasChannel() instance.
+        Frames are stored into a Channel() instance.
         Index of the channel in the audio file:
         0 = 1st channel (left); 1 = 2nd channel (right); 2 = 3rd channel...
 
         :param index: (int) The index of the channel to extract
-        :return: the index of the sppasChannel() in the list
+        :return: the index of the Channel() in the list
 
         """
         if self._audio_fp is None:
@@ -223,18 +223,14 @@ class AudioPCM(object):
             raise ChannelIndexError(index)
 
         if nc == 1:
-            channel = sppasChannel(self.get_framerate(),
-                                   self.get_sampwidth(),
-                                   data)
+            channel = Channel(self.get_framerate(), self.get_sampwidth(), data)
             return self.append_channel(channel)
 
         frames = b""
         sw = self.get_sampwidth()
         for i in range(index*sw, len(data), nc*sw):
             frames += data[i:i+sw]
-        channel = sppasChannel(self.get_framerate(),
-                               self.get_sampwidth(),
-                               frames)
+        channel = Channel(self.get_framerate(), self.get_sampwidth(), frames)
 
         return self.append_channel(channel)
 
@@ -261,9 +257,7 @@ class AudioPCM(object):
             frames = b""
             for i in range(index*sw, len(data), nc*sw):
                 frames = frames + data[i:i+sw]
-            channel = sppasChannel(self.get_framerate(),
-                                   self.get_sampwidth(),
-                                   frames)
+            channel = Channel(self.get_framerate(), self.get_sampwidth(), frames)
             self.append_channel(channel)
 
     # ----------------------------------------------------------------------
@@ -401,9 +395,9 @@ class AudioPCM(object):
         """
         pos = self.tell()
         self.seek(0)
-        a = sppasAudioFrames(self.read_frames(self.get_nframes()),
-                             self.get_sampwidth(),
-                             self.get_nchannels())
+        a = AudioFrames(self.read_frames(self.get_nframes()),
+                        self.get_sampwidth(),
+                        self.get_nchannels())
         self.seek(pos)
 
         return a.rms()
@@ -421,8 +415,8 @@ class AudioPCM(object):
         """
         pos = self.tell()
         self.seek(0)
-        a = sppasAudioFrames(self.read_frames(self.get_nframes()),
-                             self.get_sampwidth())
+        a = AudioFrames(self.read_frames(self.get_nframes()),
+                        self.get_sampwidth())
         self.seek(pos)
 
         return a.clipping_rate(factor)
@@ -479,7 +473,7 @@ class AudioPCM(object):
         :return: (bool)
 
         """
-        mixer = sppasChannelMixer()
+        mixer = ChannelMixer()
         f = 1./len(self._channels)
         for c in self._channels:
             mixer.append_channel(c, f)
