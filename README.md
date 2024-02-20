@@ -56,13 +56,19 @@ Install all the optional dependencies with:
 AudiooPy package includes the following folders and files:
 
 1. "audioopy": the source code package
-2. "docs": the documentation of audioop library in HTML and Markdown
+2. "docs": the documentation of audioopy library in HTML and Markdown
 3. "tests": the tests of the source code
+4. "scripts": a few python scripts using audioopy to manipulate audio files
 
 
 ## Quick Start
 
-Open an audio file and get some information:
+A few scripts are already available in the `scripts` folder. Try for example:
+```bash
+> python ./scripts/audioinfo.py -w samples/oriana1.wa
+```
+
+Or, you can do it yourself! Open an audio file and get some information with:
 ```python
 import audioopy.aio
 audio = audioopy.aio.open("samples/oriana1.wav")
