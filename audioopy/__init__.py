@@ -16,7 +16,7 @@ __all__ = [
     "AudioPCM",
     "AudioFrames",
     "AudioConverter",
-    "sppasChannel",
+    "Channel",
     "ChannelFrames",
     "ChannelFormatter",
     "ChannelMixer",

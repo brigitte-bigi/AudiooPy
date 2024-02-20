@@ -1,9 +1,9 @@
 # -*- coding: UTF-8 -*-
 """
 :filename: aio.audiofactory.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Factory class for creating an sppasAudioPCM.
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Factory class for creating an AudioPCM.
 
 .. _This file is part of SPPAS: https://sppas.org/
 ..
@@ -17,7 +17,7 @@
     ##    ##  ##         ##         ##     ##  ##    ##         of speech
      ######   ##         ##         ##     ##   ######
 
-    Copyright (C) 2011-2021  Brigitte Bigi
+    Copyright (C) 2011-2024  Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
@@ -48,7 +48,7 @@ from ..audioopyexc import AudioTypeError
 # ----------------------------------------------------------------------------
 
 
-class sppasAudioFactory(object):
+class AudioFactory(object):
     """Factory for sppasAudioPCM.
 
     """
@@ -60,13 +60,13 @@ class sppasAudioFactory(object):
 
     @staticmethod
     def new_audio_pcm(audio_type):
-        """Return a new sppasAudioPCM according to the format.
+        """Return a new AudioPCM according to the format.
 
         :param audio_type: (str) a file extension.
-        :return: sppasAudioPCM
+        :return: AudioPCM
 
         """
         try:
-            return sppasAudioFactory.AUDIO_TYPES[audio_type.lower()]()
+            return AudioFactory.AUDIO_TYPES[audio_type.lower()]()
         except KeyError:
             raise AudioTypeError(audio_type)

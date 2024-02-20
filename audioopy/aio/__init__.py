@@ -44,7 +44,7 @@
 from os.path import splitext
 
 from ..audioopyexc import AudioIOError
-from .audiofactory import sppasAudioFactory
+from .audiofactory import AudioFactory
 
 # ----------------------------------------------------------------------------
 # Variables
@@ -79,7 +79,7 @@ def open(filename):
 
     """
     ext = get_extension(filename).lower()
-    aud = sppasAudioFactory.new_audio_pcm(ext)
+    aud = AudioFactory.new_audio_pcm(ext)
     try:
         aud.open(filename)
     except IOError as e:
@@ -101,7 +101,7 @@ def save(filename, audio):
 
     """
     ext = get_extension(filename).lower()
-    output = sppasAudioFactory.new_audio_pcm(ext)
+    output = AudioFactory.new_audio_pcm(ext)
 
     output.set(audio)
     output.save(filename)
@@ -119,7 +119,7 @@ def save_fragment(filename, audio, frames):
 
     """
     ext = get_extension(filename).lower()
-    output = sppasAudioFactory.new_audio_pcm(ext)
+    output = AudioFactory.new_audio_pcm(ext)
 
     output.set(audio)
     output.save_fragment(filename, frames)

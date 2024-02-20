@@ -49,7 +49,7 @@ from ..audio import AudioPCM
 
 
 class WaveIO(AudioPCM):
-    """A wave file open/save sppasAudioPCM class.
+    """A wave file open/save AudioPCM class.
 
     Waveform Audio File Format is a Microsoft and IBM audio file format
     standard for storing an audio bitstream on PCs. It is an application of

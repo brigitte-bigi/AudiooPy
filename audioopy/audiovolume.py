@@ -50,7 +50,7 @@ class AudioVolume(BaseVolume):
     def __init__(self, audio, win_len=0.01):
         """Create an AudioVolume instance.
 
-        :param audio: (sppasAudioPCM) The audio to work on.
+        :param audio: (AudioPCM) The audio to work on.
         :param win_len: (float) Window length to estimate the volume.
 
         """

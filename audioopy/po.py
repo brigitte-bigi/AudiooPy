@@ -21,7 +21,7 @@ class textTranslate(object):
     """
 
     def __init__(self, lang="en"):
-        """Create a sppasTranslate instance.
+        """Create a textTranslate instance.
 
         :param lang: (str) The default language to fall back on
 

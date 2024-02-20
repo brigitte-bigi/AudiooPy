@@ -218,7 +218,7 @@ class Channel(object):
         :param begin: (int: number of frames) the beginning of the fragment to extract
         :param end: (int: number of frames) the end of the fragment to extract
 
-        :return: (sppasChannel) the fragment extracted.
+        :return: (Channel) the fragment extracted.
 
         """
         nframes = self.get_nframes()

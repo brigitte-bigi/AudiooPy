@@ -44,7 +44,7 @@ class BaseVolume(object):
 
     """
     def __init__(self, win_len=0.01):
-        """Create a sppasBaseVolume instance.
+        """Create a BaseVolume instance.
 
         :param win_len: (float) Size of the window (in seconds)
 

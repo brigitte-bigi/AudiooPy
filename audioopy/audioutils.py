@@ -107,7 +107,7 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
     """Extract a fragment of a channel in the interval [fromtime,totime].
     Eventually, surround it by silences.
 
-    :param channel:  (sppasChannel)
+    :param channel:  (Channel)
     :param fromtime: (float) From time value in seconds.
     :param totime:   (float) To time value in seconds.
     :param silence:  (float) Duration value in seconds.
@@ -129,7 +129,7 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
         cf.prepend_silence(silence*framerate)
         cf.append_silence(silence*framerate)
 
-    return sppasChannel(16000, 2, cf.get_frames())
+    return Channel(16000, 2, cf.get_frames())
 
 # ------------------------------------------------------------------------
 
@@ -137,7 +137,7 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
 def format_channel(channel, framerate, sampwidth):
     """Return a channel with the requested framerate and sampwidth.
 
-    :param channel: (sppasChannel)
+    :param channel: (Channel)
     :param framerate: (int)
     :param sampwidth: (int) Either 1, 2 or 4
 
@@ -160,7 +160,7 @@ def write_channel(audioname, channel):
     """Write a channel as an audio file.
 
     :param audioname: (str) Audio file name to write
-    :param channel: (sppasChannel) Channel to be saved
+    :param channel: (Channel) Channel to be saved
 
     """
     audio_out = AudioPCM()
