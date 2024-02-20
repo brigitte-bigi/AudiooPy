@@ -41,7 +41,7 @@
 
 """
 
-from .po import error
+from .po import tt
 
 # -----------------------------------------------------------------------
 
@@ -54,7 +54,7 @@ class AudioError(Exception):
     """
 
     def __init__(self):
-        self.parameter = error(2000) + (error(2000))
+        self.parameter = tt.error(2000)
 
     def __str__(self):
         return repr(self.parameter)
@@ -70,7 +70,7 @@ class AudioTypeError(TypeError):
     """
 
     def __init__(self, extension):
-        self.parameter = error(2005) + (error(2005)).format(extension=extension)
+        self.parameter = (tt.error(2005)).format(extension=extension)
 
     def __str__(self):
         return repr(self.parameter)
@@ -87,7 +87,7 @@ class AudioIOError(IOError):
     """
 
     def __init__(self, message="", filename=""):
-        self.parameter = error(2010) + (error(2010)).format(filename=filename, message=message)
+        self.parameter = (tt.error(2010)).format(filename=filename, message=message)
 
     def __str__(self):
         return repr(self.parameter)
@@ -103,7 +103,7 @@ class AudioDataError(Exception):
     """
 
     def __init__(self, filename=""):
-        self.parameter = error(2015) + (error(2015)).format(filename=filename)
+        self.parameter = (tt.error(2015)).format(filename=filename)
 
     def __str__(self):
         return repr(self.parameter)
@@ -120,7 +120,7 @@ class ChannelIndexError(ValueError):
 
     def __init__(self, index):
         index = int(index)
-        self.parameter = error(2020) + (error(2020)).format(number=index)
+        self.parameter = (tt.error(2020)).format(number=index)
 
     def __str__(self):
         return repr(self.parameter)
@@ -138,7 +138,7 @@ class IntervalError(ValueError):
     def __init__(self, value1, value2):
         value1 = int(value1)
         value2 = int(value2)
-        self.parameter = error(2025) + (error(2025)).format(value1=value1, value2=value2)
+        self.parameter = (tt.error(2025)).format(value1=value1, value2=value2)
 
     def __str__(self):
         return repr(self.parameter)
@@ -154,7 +154,7 @@ class ChannelError(Exception):
     """
 
     def __init__(self):
-        self.parameter = error(2050) + (error(2050))
+        self.parameter = tt.error(2050)
 
     def __str__(self):
         return repr(self.parameter)
@@ -174,13 +174,13 @@ class MixChannelError(ValueError):
     def __init__(self, value=0):
         value = int(value)
         if value == 1:
-            self.parameter = error(2060) + (error(2060))
+            self.parameter = tt.error(2060)
         elif value == 2:
-            self.parameter = error(2061) + (error(2061))
+            self.parameter = tt.error(2061)
         elif value == 3:
-            self.parameter = error(2062) + (error(2062))
+            self.parameter = tt.error(2062)
         else:
-            self.parameter = error(2050) + (error(2050))
+            self.parameter = tt.error(2050)
 
     def __str__(self):
         return repr(self.parameter)
@@ -197,7 +197,7 @@ class SampleWidthError(ValueError):
 
     def __init__(self, value):
         value = int(value)
-        self.parameter = error(2070) + (error(2070)).format(value=value)
+        self.parameter = (tt.error(2070)).format(value=value)
 
     def __str__(self):
         return repr(self.parameter)
@@ -214,7 +214,7 @@ class FrameRateError(ValueError):
 
     def __init__(self, value):
         value = int(value)
-        self.parameter = error(2080) + (error(2080)).format(value=value)
+        self.parameter = (tt.error(2080)).format(value=value)
 
     def __str__(self):
         return repr(self.parameter)

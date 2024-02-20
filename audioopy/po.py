@@ -27,7 +27,7 @@ class textTranslate(object):
 
         """
         self.__po = "po"
-        self.__default = list(lang)
+        self.__default = [lang]
         self.__lang = textTranslate.get_lang_list(lang)
 
     # ------------------------------------------------------------------------
@@ -104,31 +104,36 @@ class textTranslate(object):
 
         return lc
 
+    # ------------------------------------------------------------------------
+
+    def error(self, msg):
+        """Return the error message from gettext with its number.
+
+        :param msg: (str or int) Error identifier
+        :return: (str) Translated message or message
+
+        """
+        _msg_id = ":ERROR -1: "
+        # Format the input message
+        if isinstance(msg, int):
+            # Create the "msg_id" string of the po files
+            _msg_id = ":ERROR " + "{:04d}".format(msg) + ": "
+            # Translate
+            try:
+                translation = self.translation()
+                return _msg_id + translation.gettext(_msg_id)
+            except:
+                return ":ERROR -1: " + str(msg)
+
+        # Translate
+        try:
+            translation = self.translation()
+            return _msg_id + translation.gettext(msg)
+        except:
+            return _msg_id + str(msg)
+
+
 # ---------------------------------------------------------------------------
 
 
 tt = textTranslate("en")
-
-# ---------------------------------------------------------------------------
-
-
-def error(msg_id):
-    """Return the error message from gettext.
-
-    :param msg_id: (str or int) Error id
-    :return: (str) Translated message or message
-
-    """
-    # Format the input message
-    if isinstance(msg_id, int):
-        _msg = "{:04d}".format(msg_id)
-    else:
-        _msg = str(msg_id)
-    _msg = ":ERROR " + _msg + ": "
-
-    # Translation
-    try:
-        translation = tt.translation()
-        return translation.gettext(_msg)
-    except Exception as e:
-        return _msg
