@@ -371,6 +371,39 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
+    def change_sampwidth(self, size):
+        """Return frames with the given number of bytes.
+
+        :param size: (int) new sample width of the frames.
+            (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
+        :return: (bytes) converted frames
+
+        """
+        if size not in (1, 2, 4):
+            raise SampleWidthError(size)
+        # Deprecated: return audioop.lin2lin(self._frames, self._sampwidth, size)
+
+        # List of '0' values
+        zero_byte = b"\x00" * size
+        size_frames = [zero_byte] * (len(self._frames) // self._sampwidth)
+
+        # Get actual sample, and turn into a frame of new size
+        for i in range(len(self._frames) // self._sampwidth):
+            # Get sample and force it to 32 bits.
+            val = self.get_sample(i)
+            val = val << ((4 - self._sampwidth)*8)
+            # Turn sample into the expected size and convert back to frames
+            if size == 2:
+                size_frames[i] = struct.pack("<h", val >> 16)
+            elif size == 4:
+                size_frames[i] = struct.pack("<l", val)
+            elif size == 1:
+                size_frames[i] = struct.pack("<b", val >> 24)
+
+        return b"".join(size_frames)
+
+    # -----------------------------------------------------------------------
+
     def resample(self, rate, new_rate=16000):
         """Return re-sampled frames.
 
@@ -380,20 +413,6 @@ class AudioFrames(object):
 
         """
         return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, rate, new_rate, None)[0]
-
-    # -----------------------------------------------------------------------
-
-    def change_sampwidth(self, new_sampwidth):
-        """Return frames with the given number of bytes.
-
-        :param new_sampwidth: (int) new sample width of the frames.
-            (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
-        :return: (bytes) converted frames
-
-        """
-        if new_sampwidth not in (1, 2, 4):
-            raise SampleWidthError(new_sampwidth)
-        return audioop.lin2lin(self._frames, self._sampwidth, new_sampwidth)
 
     # -----------------------------------------------------------------------
     # Private.
