@@ -39,9 +39,10 @@ import os.path
 from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
 
-sample_1 = os.path.join("samples", "oriana1.wav")      # mono
-sample_2 = os.path.join("samples", "oriana3.wave")     # stereo
-sample_3 = os.path.join("samples", "F_F_B003_P8.wav")  # mono
+PROGRAM = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono
+sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo
+sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono
 
 # ---------------------------------------------------------------------------
 
@@ -185,6 +186,25 @@ class TestAudioFrames(unittest.TestCase):
         # Real audios files
         self.assertEqual(49827, AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).cross())
         self.assertEqual(283794, AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).cross())
+
+    def test_clipping_rate(self):
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
+
+        audio = AudioFrames(frames, 2, 1)
+        self.assertEqual(0., audio.clipping_rate(0.1))
+
+        audio = AudioFrames(frames, 1, 1)
+        self.assertEqual(0., audio.clipping_rate(0.1))
+
+        audio = AudioFrames(frames, 2, 2)
+        self.assertEqual(0., audio.clipping_rate(0.1))
+
+        audio = AudioFrames(b'', 2, 2)
+        self.assertEqual(0., audio.clipping_rate(0.1))
+
+        # Real audios files
+        self.assertEqual(0.008726, round(AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).clipping_rate(0.1), 6))
+        self.assertEqual(0.009585, round(AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).clipping_rate(0.1), 6))
 
     # -----------------------------------------------------------------------
     # Tests functions that return frames

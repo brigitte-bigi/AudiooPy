@@ -89,14 +89,69 @@ class AudioFrames(object):
         self._nchannels = nchannels
 
     # -----------------------------------------------------------------------
+    # Utilities
+    # -----------------------------------------------------------------------
 
-    def get_frames(self):
-        return self._frames
+    @staticmethod
+    def get_minval(size, signed=True):
+        """Return the min value for a given sampwidth.
+
+        :param size: (int) the sampwidth
+        :param signed: (bool) if the values will be signed or not
+        :raise: SampleWidthError: Invalid given size.
+        :return: (int) the min value
+
+        """
+        if not signed:
+            return 0
+        elif size == 1:
+            return -0x80
+        elif size == 2:
+            return -0x8000
+        elif size == 4:
+            return -0x80000000
+
+        raise SampleWidthError(size)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def get_maxval(size, signed=True):
+        """Return the max value for a given sampwidth.
+
+        :param size: (int) the sampwidth
+        :param signed: (bool) if the values will be signed or not
+        :raise: SampleWidthError: Invalid given size.
+        :return: (int) the max value
+
+        """
+        if signed and size == 1:
+            return 0x7f
+        elif size == 1:
+            return 0xff
+        elif signed and size == 2:
+            return 0x7fff
+        elif size == 2:
+            return 0xffff
+        elif signed and size == 4:
+            return 0x7fffffff
+        elif size == 4:
+            return 0xffffffff
+
+        raise SampleWidthError(size)
+
+    # -----------------------------------------------------------------------
+    # Getters returning an information, i.e. a value.
+    # -----------------------------------------------------------------------
 
     def get_nchannels(self):
+        """Return the number of channels in the frames."""
         return self._nchannels
 
+    # -----------------------------------------------------------------------
+
     def get_sampwidth(self):
+        """Return the size of the frames in (1, 2, 4)."""
         return self._sampwidth
 
     # -----------------------------------------------------------------------
@@ -110,13 +165,7 @@ class AudioFrames(object):
         """
         # Deprecated: return audioop.getsample(self._frames, self._sampwidth, int(i))
         start = i * self._sampwidth
-        if self._sampwidth == 2:
-            return struct.unpack("<%uh" % 1, self._frames[start:start+2])[0]
-        elif self._sampwidth == 1:
-            return struct.unpack("%uB" % 1, self._frames[start:start + 1])[0]
-        elif self._sampwidth == 4:
-            return struct.unpack("<%ul" % 1, self._frames[start:start+4])[0]
-        raise SampleWidthError(self._sampwidth)
+        return self.__frame_to_sample(self._frames[start:start + self._sampwidth])
 
     # -----------------------------------------------------------------------
 
@@ -201,12 +250,133 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
+    def cross(self):
+        """Return the number of zero crossings in frames.
+
+        :return: (int) Number of zero crossing or -1 if empty frames
+
+        """
+        # Deprecated: return audioop.cross(self._frames, self._sampwidth)
+        n_cross = -1
+        prev_val = 17  # Anything but 0 or 1.
+        for i in range(len(self._frames) // self._sampwidth):
+            # The sample is a negative value?
+            val = self.get_sample(i) < 0
+            # Compare to the previous sample value: if changed, there's a cross.
+            if val != prev_val:
+                n_cross += 1
+            prev_val = val
+        return n_cross
+
+    # -----------------------------------------------------------------------
+
+    def clip(self, factor=0.5):
+        """Return the number of frames with a value higher than the one of the factor.
+
+        :param factor: (float) All frames outside the interval are clipped.
+        :return: (int)
+
+        """
+        max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
+        min_val = int(AudioFrames.get_minval(self._sampwidth) * float(factor))
+        n_clip = 0
+        for i in range(len(self._frames) // self._sampwidth):
+            val = self.get_sample(i)
+            if val >= max_val or val <= min_val:
+                n_clip += 1
+        return n_clip
+
+    # -----------------------------------------------------------------------
+
+    def clipping_rate(self, factor=0.5):
+        """Return the clipping rate of the frames.
+
+        Percentage of samples with a value higher than the one corresponding
+        to the factor. Factor has to be between 0 and 1.
+
+        :param factor: (float) All frames outside the interval are clipped.
+        :return: (float) clipping rate value. To be multiplied by 100 to get the percentage!
+
+        """
+        if len(self._frames) == 0:
+            return 0.
+        return float(self.clip(factor)) / (len(self._frames) // self._sampwidth)
+
+    # -----------------------------------------------------------------------
+    # Getters returning frames, as bytes.
+    # -----------------------------------------------------------------------
+
+    def get_frames(self):
+        """Return the stored frames."""
+        return self._frames
+
+    # -----------------------------------------------------------------------
+
+    def mul(self, factor):
+        """Return frames for which all samples are multiplied by factor.
+
+        All samples in the original frames are multiplied by the floating-point
+        value factor. Samples are truncated in case of overflow.
+
+        :param factor: (float) the factor which will be applied to each sample.
+        :return: (bytes) converted frames
+
+        """
+        if len(self._frames) == 0:
+            return b""
+        factor = float(factor)
+        # Deprecated: return audioop.mul(self._frames, self._sampwidth, factor)
+
+        val_min = self.get_minval(self._sampwidth)
+        val_max = self.get_maxval(self._sampwidth)
+        mul_frames = self.__zero_frames()
+
+        # Multiply each sample, providing clipping.
+        for i in range(len(self._frames) // self._sampwidth):
+            val = float(self.get_sample(i))
+            mul_val = max(val_min, min(val_max, int(val * factor)))
+            mul_frames[i] = self.__sample_to_frame(mul_val)
+
+        return b"".join(mul_frames)
+
+    # -----------------------------------------------------------------------
+
+    def bias(self, value):
+        """Return frames that is the original ones with a bias added to each sample.
+
+        All samples in the original frames are summed with the given value.
+        Samples are truncated in case of overflow.
+
+        :param value: (int) the bias which will be applied to each sample.
+        :return: (bytes) converted frames
+
+        """
+        if len(self._frames) == 0:
+            return b""
+        value = int(value)
+        # Deprecated: return audioop.bias(self._frames, self._sampwidth, value)
+        # Difference with our: audioop wraps around in case of overflow
+
+        val_min = self.get_minval(self._sampwidth)
+        val_max = self.get_maxval(self._sampwidth)
+        mul_frames = self.__zero_frames()
+
+        # Multiply each sample, providing clipping.
+        for i in range(len(self._frames) // self._sampwidth):
+            val = self.get_sample(i)
+            mul_val = max(val_min, min(val_max, val + value))
+            mul_frames[i] = self.__sample_to_frame(mul_val)
+
+        return b"".join(mul_frames)
+
+    # -----------------------------------------------------------------------
+
     def resample(self, rate, new_rate=16000):
         """Return re-sampled frames.
 
         :param rate: (int) The original sample rate of the audio frames
         :param new_rate: (int) The desired sample rate to resample the audio frames to
-        :return: (str) The resampled audio frames.
+        :return: (bytes) the resampled audio frames.
 
         """
         return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, rate, new_rate, None)[0]
@@ -218,124 +388,57 @@ class AudioFrames(object):
 
         :param new_sampwidth: (int) new sample width of the frames.
             (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
-        :return: (str) converted frames
+        :return: (bytes) converted frames
 
         """
-        if new_sampwidth not in [1, 2, 4]:
+        if new_sampwidth not in (1, 2, 4):
             raise SampleWidthError(new_sampwidth)
         return audioop.lin2lin(self._frames, self._sampwidth, new_sampwidth)
 
     # -----------------------------------------------------------------------
+    # Private.
+    # -----------------------------------------------------------------------
 
-    def bias(self, value):
-        """Return frames that is the original fragment with a bias added to each sample.
+    def __frame_to_sample(self, frame):
+        """Unpack a frame into its sample value.
 
-        Samples wrap around in case of overflow.
+        Make no distinction between mono and stereo frames.
 
-        :param value: (int) the bias which will be applied to each sample.
-        :return: (str) converted frames
+        :param frame: (bytes) Frames with a length equal to the sample width (1, 2 or 4).
+        :raise: SampleWidthError: if len(frame) != sample width
+        :return: (int) value or 0
 
         """
-        value = int(value)
-        return audioop.bias(self._frames, self._sampwidth, value)
+        if self._sampwidth == 2 and len(frame) == 2:
+            return struct.unpack("<%uh" % 1, frame)[0]
+        elif self._sampwidth == 1 and len(frame) == 1:
+            return struct.unpack("<%ub" % 1, frame)[0]
+        elif self._sampwidth == 4 and len(frame) == 4:
+            return struct.unpack("<%ul" % 1, frame)[0]
+        raise SampleWidthError(len(frame))
 
     # -----------------------------------------------------------------------
 
-    def mul(self, factor):
-        """Return frames for which all samples are multiplied by factor.
+    def __sample_to_frame(self, sample):
+        """Pack a sample value into a frame.
 
-        Samples are truncated in case of overflow.
+        Make no distinction between mono and stereo frames.
 
-        :param factor: (float) the factor which will be applied to each sample.
-        :return: (str) converted frames
+        :param sample: Sample value
+        :return: (bytes) Frame
 
         """
-        factor = float(factor)
-        return audioop.mul(self._frames, self._sampwidth, factor)
+        if self._sampwidth == 2:
+            return struct.pack("<h", sample)
+        elif self._sampwidth == 4:
+            return struct.pack("<l", sample)
+        elif self._sampwidth == 1:
+            return struct.pack("<b", sample)
+        return b""
 
     # -----------------------------------------------------------------------
 
-    def cross(self):
-        """Return the number of zero crossings in frames.
-
-        :return: (int) Number of zero crossing or -1 if empty frames
-
-        """
-        return audioop.cross(self._frames, self._sampwidth)
-
-    # -----------------------------------------------------------------------
-
-    def clipping_rate(self, factor):
-        """Return the clipping rate of the frames.
-
-        :param factor: (float) An interval to be more precise on clipping rate.
-        It will consider that all frames outside the interval are clipped.
-        Factor has to be between 0 and 1.
-        :return: (float) the clipping rate
-
-        """
-        if self._sampwidth == 4:
-            data = struct.unpack("<%ul" % (len(self._frames) / 4), self._frames)
-        elif self._sampwidth == 2:
-            data = struct.unpack("<%uh" % (len(self._frames) / 2), self._frames)
-        else:
-            data = struct.unpack("%uB" % len(self._frames), self._frames)
-            data = [s - 128 for s in data]
-
-        max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
-        min_val = int(AudioFrames.get_minval(self._sampwidth) * float(factor))
-
-        nb_clipping = 0
-        for d in data:
-            if d >= max_val or d <= min_val:
-                nb_clipping += 1
-
-        return float(nb_clipping) / len(data)
-
-    # -----------------------------------------------------------------------
-
-    @staticmethod
-    def get_maxval(size, signed=True):
-        """Return the max value for a given sampwidth.
-
-        :param size: (int) the sampwidth
-        :param signed: (bool) if the values will be signed or not
-        :return: (int) the max value
-
-        """
-        if signed and size == 1:
-            return 0x7f
-        elif size == 1:
-            return 0xff
-        elif signed and size == 2:
-            return 0x7fff
-        elif size == 2:
-            return 0xffff
-        elif signed and size == 4:
-            return 0x7fffffff
-        elif size == 4:
-            return 0xffffffff
-
-        raise SampleWidthError(size)
-
-    # -----------------------------------------------------------------------
-
-    @staticmethod
-    def get_minval(size, signed=True):
-        """Return the min value for a given sampwidth.
-
-        :param size: (int) the sampwidth
-        :param signed: (bool) if the values will be signed or not
-        :return: (int) the min value
-
-        """
-        if not signed:
-            return 0
-        elif size == 1:
-            return -0x80
-        elif size == 2:
-            return -0x8000
-        elif size == 4:
-            return -0x80000000
-
-        raise SampleWidthError(size)
+    def __zero_frames(self):
+        """Return a list of frames with 0 bytes values."""
+        zero_byte = b"\x00" * self._sampwidth
+        return [zero_byte] * (len(self._frames) // self._sampwidth)
