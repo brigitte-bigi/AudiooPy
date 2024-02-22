@@ -46,3 +46,6 @@ msgstr "Invalid sample width. Expect 1, 2 or 4. Got {value}."
 
 msgid ":ERROR 2080: "
 msgstr "Invalid framerate. Got {value}."
+
+msgid ":ERROR 2090: "
+msgstr "Not a whole number of frames: nframes={nframes} is not a multiple of (size={sampwidth} * nchannels={nchannels})."

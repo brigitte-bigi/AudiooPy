@@ -46,3 +46,6 @@ msgstr "La taille d'échantillon {value} est invalide. Il est attendu 1, 2 ou 4.
 
 msgid ":ERROR 2080: "
 msgstr "{value} n'est pas une valeur correcte de taux d'echantillonage."
+
+msgid ":ERROR 2090: "
+msgstr "Nombre de frames incomplet : nframes={nframes} n'est pas un multiple de (size={sampwidth} * nchannels={nchannels})."

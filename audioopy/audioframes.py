@@ -37,6 +37,7 @@ import audioop
 import struct
 import math
 
+from .audioopyexc import NumberFramesError
 from .audioopyexc import SampleWidthError
 from .audioopyexc import ChannelIndexError
 
@@ -82,6 +83,9 @@ class AudioFrames(object):
         nchannels = int(nchannels)
         if nchannels < 1:
             raise ChannelIndexError(nchannels)
+        bytes_per_frame = sampwidth * nchannels
+        if len(frames) % bytes_per_frame != 0:
+            raise NumberFramesError(len(frames), sampwidth, nchannels)
 
         # Set data
         self._frames = frames
@@ -405,13 +409,16 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     def resample(self, rate, new_rate=16000):
-        """Return re-sampled frames.
+        """Return re-sampled frames with the given new framerate.
 
         :param rate: (int) The original sample rate of the audio frames
         :param new_rate: (int) The desired sample rate to resample the audio frames to
         :return: (bytes) the resampled audio frames.
 
         """
+        if len(self._frames) == 0:
+            return b""
+        bytes_per_frame = self._sampwidth * self._nchannels
         return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, rate, new_rate, None)[0]
 
     # -----------------------------------------------------------------------

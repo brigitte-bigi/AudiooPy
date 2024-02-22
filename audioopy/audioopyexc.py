@@ -210,3 +210,20 @@ class FrameRateError(ValueError):
 
     def __str__(self):
         return repr(self.parameter)
+# -----------------------------------------------------------------------
+
+
+class NumberFramesError(Exception):
+    """:ERROR 2090:.
+
+     Not a whole number of frames: nframes={} is not a multiple of (size={} * nchannels={}).
+
+     """
+
+    def __init__(self, nframes, sampwidth, nchannels):
+        self.parameter = (tt.error(2090)).format(nframes=nframes,
+                                                 sampwidth=sampwidth,
+                                                 nchannels=nchannels)
+
+    def __str__(self):
+        return repr(self.parameter)

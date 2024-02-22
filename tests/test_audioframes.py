@@ -36,6 +36,9 @@
 import unittest
 import os.path
 
+from audioopy.audioopyexc import NumberFramesError
+from audioopy.audioopyexc import SampleWidthError
+from audioopy.audioopyexc import ChannelIndexError
 from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
 
@@ -59,6 +62,45 @@ class TestAudioFrames(unittest.TestCase):
         self._sample_1.rewind()
         self._sample_2.rewind()
         self._sample_3.rewind()
+
+    # -----------------------------------------------------------------------
+
+    def test_init(self):
+        a = AudioFrames()
+        self.assertEqual(a._frames, b"")
+        self.assertEqual(a._sampwidth, 2)
+        self.assertEqual(a._nchannels, 1)
+
+        frames = b"\x01\x00"
+        a = AudioFrames(frames, sampwidth=2, nchannels=1)
+        self.assertEqual(a._frames, frames)
+        self.assertEqual(a._sampwidth, 2)
+        self.assertEqual(a._nchannels, 1)
+
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00'
+        a = AudioFrames(frames, sampwidth=2, nchannels=2)
+        self.assertEqual(a._frames, frames)
+        self.assertEqual(a._sampwidth, 2)
+        self.assertEqual(a._nchannels, 2)
+
+        # invalid size
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00'
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(frames, sampwidth=3, nchannels=1)
+
+        # invalid nb of channels
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00'
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(frames, sampwidth=2, nchannels=-1)
+
+        # inconsistencies
+        frames = b'\x01\x00\x02\x00\x03\x00\x04'
+        with self.assertRaises(NumberFramesError):
+            AudioFrames(frames, sampwidth=2, nchannels=2)
+
+        frames = b"\x01\x00"
+        with self.assertRaises(NumberFramesError):
+            AudioFrames(frames, sampwidth=2, nchannels=2)
 
     # -----------------------------------------------------------------------
     # Tests functions that return values
