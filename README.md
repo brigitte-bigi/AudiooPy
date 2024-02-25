@@ -3,7 +3,7 @@
 
 ## Overview
 
-AudiooPy contains some useful operations on sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
+AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
 
 Among others, it allows the followings:
 - Audio reader/writer for wav -- based on Python standard library
@@ -12,14 +12,14 @@ Among others, it allows the followings:
 - Channels extractor
 - Channels mixer
 - Automated calculation of statistical descriptors for audio data
-- High-fidelity automatic detection of sounding segments. See: <https://hal.archives-ouvertes.fr/hal-03697808>
+- High-fidelity automatic detection of sounding segments - also called IPUs. See: <https://hal.archives-ouvertes.fr/hal-03697808>
 
-AudiooPy is self-implemented, **it does not require any other external library**.
+> AudiooPy is self-implemented, **it does not require any other external library**.
 
 
 ## License
 
-AudiooPy is under the terms of the GNU General Public License version 3.
+AudiooPy is an open source library under the terms of the GNU General Public License version 3.
 
 
 ## Install AudiooPy
@@ -35,7 +35,7 @@ AudiooPy is under the terms of the GNU General Public License version 3.
 Download the wheel file (AudiooPy-xxx.whl) and install it in your python environment with:
 
 ```bash
-> python -m pip install dist/<AudiooPy-xxx.whl>
+> python -m pip install <AudiooPy-xxx.whl>
 ```
 
 
@@ -84,7 +84,7 @@ audio.clipping_rate(0.4)
 
 ## Advanced usage
 
-Automatic detection of sounding segments:
+Example of automatic detection of sounding segments:
 
 ```python
 import audioopy
@@ -94,7 +94,7 @@ import audioopy.audioutils
 audio = audioopy.aio.open("samples/oriana1.wav")
 channel = audio.extract_channel(0)
 chansil = audioopy.ChannelSilence(channel, winlenght=0.01)
-chansil.search_silences(threshold=0, mintrackdur=0.04)
+chansil.search_silences(threshold=0, mintrackdur=0.040)
 chansil.filter_silences(minsildur=0.250)
 tracks = chansil.extract_tracks(mintrackdur=0.300, shiftdurstart=0.010, shiftdurend=0.010)
 tracks.append((channel.get_nframes(), channel.get_nframes()))
@@ -102,6 +102,16 @@ tracks_times = audioopy.audioutils.frames2times(tracks, channel.get_framerate())
 
 ```
 
+
+## Make the doc
+
+The API documentation is available in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
+
+To re-generate the doc, install the required external programs, then launch the doc generator:
+```bash
+>python -m pip install ".[docs]"
+>python makedoc.py
+```
 
 ## Projects using AudiooPy
 
@@ -118,16 +128,6 @@ AudiooPy is no system dependent. Information to build its wheel are stored into 
 The universal wheel is created with: `python -m build`
 
 
-## Make the doc
-
-The API documentation is available in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
-
-To re-generate the doc, install the required external program, then launch the doc generator:
-```bash
->python -m pip install ".[docs]"
->python makedoc.py
-```
-
 
 ## How to contribute
 
@@ -138,4 +138,15 @@ If you plan to contribute to the code, please send an e-mail to the author.
 
 Copyright (C) 2024 - Brigitte Bigi - <contact@sppas.org>
 Laboratoire Parole et Langage, Aix-en-Provence, France.
+
+
+## Changes
+
+- Version 0.1: 
+  - Initial version, extracted from SPPAS 4.17.
+  - A few self-implemented functions into AudioFrames() instead of using 'audioop' standard library.
+  
+- Version 0.2:
+  - Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
+
 
