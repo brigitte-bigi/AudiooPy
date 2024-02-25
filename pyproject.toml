@@ -27,9 +27,9 @@
 
 [project.scripts]
     # See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#console-scripts
-    audioinfo = "scripts:audioinfo"
-    audioextract = "scripts:audioextract"
-    audioformat = "scripts:audioformat"
+    audioinfo = "scripts.audioinfo:audioinfo"
+    audioextract = "scripts.audioextract:audioextract"
+    audioformat = "scripts.audioformat:audioformat"
 
 [project.urls]
     "Homepage" = "https://audioopy.sf.net/"
