@@ -25,6 +25,10 @@
         "Development Status :: 5 - Production/Stable"
     ]
 
+[project.scripts]
+    # See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#console-scripts
+    audioinfo = "scripts:audioinfo"
+
 [project.urls]
     "Homepage" = "https://audioopy.sf.net/"
 
