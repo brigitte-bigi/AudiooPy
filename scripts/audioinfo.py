@@ -84,10 +84,10 @@ def get_args_from_cmd():
 
 # ---------------------------------------------------------------------------
 
+
 def audioinfo():
 
     args = get_args_from_cmd()
-    # -----------------------------------------------------------------------
 
     audio = audioopy.aio.open(args.w)
     audio.frameduration = args.f

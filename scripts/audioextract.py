@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 """
-:filename: scripts.audioformat.py
+:filename: scripts.audioextract.py
 :author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: A script to extract a channel from an audio file.
@@ -47,39 +47,49 @@ from audioopy.audio import AudioPCM
 
 
 # ----------------------------------------------------------------------------
-# Parse command-line
 
-parser = ArgumentParser(usage="%s -w input file -o output file -c channel" % os.path.basename(PROGRAM),
-                        description="... a script to extract a channel from an audio file.")
 
-parser.add_argument("-w",
-                    metavar="file",
-                    required=True,
-                    help='Audio Input file name')
+def get_args_from_cmd():
+    parser = ArgumentParser(usage="%s -w input file -o output file -c channel" % os.path.basename(PROGRAM),
+                            description="... a script to extract a channel from an audio file.")
 
-parser.add_argument("-o",
-                    metavar="file",
-                    required=True,
-                    help='Audio Output file name')
+    parser.add_argument("-w",
+                        metavar="file",
+                        required=True,
+                        help='Audio Input file name')
 
-parser.add_argument("-c",
-                    metavar="value",
-                    default=1,
-                    type=int,
-                    required=False,
-                    help='Number of the channel to extract (default: 1=first=left)')
+    parser.add_argument("-o",
+                        metavar="file",
+                        required=True,
+                        help='Audio Output file name')
 
-if len(sys.argv) <= 1:
-    sys.argv.append('-h')
+    parser.add_argument("-c",
+                        metavar="value",
+                        default=1,
+                        type=int,
+                        required=False,
+                        help='Number of the channel to extract (default: 1=first=left)')
 
-args = parser.parse_args()
+    if len(sys.argv) <= 1:
+        sys.argv.append('-h')
+
+    return parser.parse_args()
 
 # ----------------------------------------------------------------------------
 
-audio = audioopy.aio.open(args.w)
-idx = audio.extract_channel(args.c - 1)
 
-# Save the converted channel
-audio_out = AudioPCM()
-audio_out.append_channel(audio.get_channel(idx))
-audioopy.aio.save(args.o, audio_out)
+def audioextract():
+    args = get_args_from_cmd()
+    audio = audioopy.aio.open(args.w)
+    idx = audio.extract_channel(args.c - 1)
+
+    # Save the converted channel
+    audio_out = AudioPCM()
+    audio_out.append_channel(audio.get_channel(idx))
+    audioopy.aio.save(args.o, audio_out)
+
+# ---------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+    audioextract()

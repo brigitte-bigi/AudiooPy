@@ -46,82 +46,93 @@ import audioopy.aio
 from audioopy.channelformatter import ChannelFormatter
 from audioopy.audio import AudioPCM
 
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 
-parser = ArgumentParser(usage="%s -w input file -o output file [options]" % os.path.basename(PROGRAM),
-                        description="... a script to reformat an audio file.")
 
-parser.add_argument("-w",
-                    metavar="file",
-                    required=True,
-                    help='Audio Input file name')
+def get_args_from_cmd():
 
-parser.add_argument("-o",
-                    metavar="file",
-                    required=True,
-                    help='Audio Output file name')
+    parser = ArgumentParser(usage="%s -w input file -o output file [options]" % os.path.basename(PROGRAM),
+                            description="... a script to reformat an audio file.")
 
-parser.add_argument("-s",
-                    metavar="value",
-                    type=int,
-                    help='Sample width for the output file. Possible values are 1, 2, 4.')
+    parser.add_argument("-w",
+                        metavar="file",
+                        required=True,
+                        help='Audio Input file name')
 
-parser.add_argument("-c",
-                    metavar="value",
-                    default=1, type=int, help='the channel to extract (default: 1 = first)')
+    parser.add_argument("-o",
+                        metavar="file",
+                        required=True,
+                        help='Audio Output file name')
 
-parser.add_argument("-r",
-                    metavar="value",
-                    type=int,
-                    help='The expected framerate of the output audio file')
+    parser.add_argument("-s",
+                        metavar="value",
+                        type=int,
+                        help='Sample width for the output file. Possible values are 1, 2, 4.')
 
-parser.add_argument("-m",
-                    metavar="value",
-                    type=int,
-                    help='Multiply the frames of the channel by the factor')
+    parser.add_argument("-c",
+                        metavar="value",
+                        default=1, type=int, help='the channel to extract (default: 1 = first)')
 
-parser.add_argument("-b",
-                    metavar="value",
-                    type=int,
-                    help='Bias the frames of the channel by the factor')
+    parser.add_argument("-r",
+                        metavar="value",
+                        type=int,
+                        help='The expected framerate of the output audio file')
 
-if len(sys.argv) <= 1:
-    sys.argv.append('-h')
+    parser.add_argument("-m",
+                        metavar="value",
+                        type=int,
+                        help='Multiply the frames of the channel by the factor')
 
-args = parser.parse_args()
+    parser.add_argument("-b",
+                        metavar="value",
+                        type=int,
+                        help='Bias the frames of the channel by the factor')
 
-# ----------------------------------------------------------------------------
+    if len(sys.argv) <= 1:
+        sys.argv.append('-h')
 
-audio = audioopy.aio.open(args.w)
+    return parser.parse_args()
 
-# Get the expected channel
-idx = audio.extract_channel(args.c-1)
+# ---------------------------------------------------------------------------
 
-# Do the job (do not modify the initial channel).
-formatter = ChannelFormatter(audio.get_channel(idx))
 
-if args.r:
-    formatter.set_framerate(args.r)
-else:
-    formatter.set_framerate(audio.get_framerate())
+def audioformat():
+    args = get_args_from_cmd()
 
-if args.b:
-    formatter.set_sampwidth(args.b)
-else:
-    formatter.set_sampwidth(audio.get_sampwidth())
+    # Get the expected channel
+    audio = audioopy.aio.open(args.w)
+    idx = audio.extract_channel(args.c-1)
 
-formatter.convert()
+    # Do the job (do not modify the initial channel).
+    formatter = ChannelFormatter(audio.get_channel(idx))
 
-# no more need of input data, can close
-audio.close()
+    if args.r:
+        formatter.set_framerate(args.r)
+    else:
+        formatter.set_framerate(audio.get_framerate())
 
-if args.m:
-    formatter.mul(args.m)
+    if args.b:
+        formatter.set_sampwidth(args.b)
+    else:
+        formatter.set_sampwidth(audio.get_sampwidth())
 
-if args.b:
-    formatter.bias(args.b)
+    formatter.convert()
 
-# Save the converted channel
-audio_out = AudioPCM()
-audio_out.append_channel(formatter.get_channel())
-audioopy.aio.save(args.o, audio_out)
+    # no more need of input data, can close
+    audio.close()
+
+    if args.m:
+        formatter.mul(args.m)
+    if args.b:
+        formatter.bias(args.b)
+
+    # Save the converted channel
+    audio_out = AudioPCM()
+    audio_out.append_channel(formatter.get_channel())
+    audioopy.aio.save(args.o, audio_out)
+
+# ---------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+    audioformat()
