@@ -41,11 +41,15 @@ from audioopy.audioopyexc import SampleWidthError
 from audioopy.audioopyexc import ChannelIndexError
 from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
+from audioopy.aio import save as audio_save
+from audioopy import AudioPCM
+from audioopy import Channel
 
 PROGRAM = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono
-sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo
-sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono
+sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono - 16kHz
+sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo - 16kHz
+sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono - 44.1kHz
+sample_4 = os.path.join(PROGRAM, "samples", "ENG_M15_ENG_T02.wav")  # mono - 48kHz
 
 # ---------------------------------------------------------------------------
 
@@ -348,6 +352,11 @@ class TestAudioFrames(unittest.TestCase):
         frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
 
         audio = AudioFrames(frames, 2, 1)
+        self.assertEqual(frames, audio.resample(16000, 16000))
+        self.assertEqual(b'\x01\x00\x03\x00\x05\x00', audio.resample(32000, 16000))
+        self.assertEqual(b'\x01\x00\x04\x00', audio.resample(48000, 16000))
+
+        audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(frames, 1, 1)
@@ -364,3 +373,86 @@ class TestAudioFrames(unittest.TestCase):
         self.assertTrue(res_1.startswith(b'\x01\x00\x00\x00\xff\xff\xff\xff\xff\xff\x00\x00\x01\x00\x01\x00\x01\x00\x00\x00'))
         res_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).resample(self._sample_2.get_framerate(), 44100)
         self.assertTrue(res_2.startswith(b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x01\x00\x01\x00\x01\x00'))
+
+    # -----------------------------------------------------------------------
+    # Hopefully incoming: self-implemented resampling.
+    # -----------------------------------------------------------------------
+
+    def test_re_sample_valid_rates(self):
+        # up-sampling: in-rate can't be greater than out-rate
+        with self.assertRaises(NotImplementedError):
+            AudioFrames._re_sample_valid_rates(8000, 16000)
+        # down-sampling: supported out-rate is only 16kHz
+        with self.assertRaises(NotImplementedError):
+            AudioFrames._re_sample_valid_rates(48000, 12000)
+        # down-sampling: supported in-rate is only a multiple of 16kHz
+        with self.assertRaises(NotImplementedError):
+            AudioFrames._re_sample_valid_rates(44100, 16000)
+
+    # -----------------------------------------------------------------------
+
+    def test_down_sample(self):
+        # Not implemented:
+        #   48kHz -> 32kHz => 3 samples are down-sampled into 2
+        #   44100Hz -> 16kHz => 441 samples are down-sampled into 160
+        with self.assertRaises(NotImplementedError):
+            AudioFrames._down_sample([100, 200, -100], 2)
+
+        # 16kHz -> 16kHz => 1 sample is down-sampled into 1, i.e. it's a deep copy!
+        self.assertEqual([100], AudioFrames._down_sample([100], 1))
+        self.assertEqual([100, 200], AudioFrames._down_sample([100, 200], 2))
+        #
+        # 32kHz -> 16kHz => 2 samples are down-sampled into 1
+        self.assertEqual([150], AudioFrames._down_sample([100, 200], 1))
+        self.assertEqual([66, 66], AudioFrames._down_sample([100, 200, -100, -200, 150, 250], 2))
+        self.assertEqual([150, -150, 200], AudioFrames._down_sample([100, 200, -100, -200, 150, 250], 3))
+
+        # 48kHz -> 16kHz => 3 samples are down-sampled into 1
+        self.assertEqual([300], AudioFrames._down_sample([100, 200, 600], 1))
+
+        # 96kHz -> 16kHz => 6 samples are down-sampled into 1
+        self.assertEqual([300], AudioFrames._down_sample([100, 200, 600, 100, 200, 600], 1))
+
+    # -----------------------------------------------------------------------
+
+    def test_re_sample(self):
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00'
+        audio_frames = AudioFrames(frames, 2, 1)
+        frames8 = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00\x07\x00\x08\x00'
+        audio_frames8 = AudioFrames(frames8, 2, 1)
+
+        # not enough input frames
+        self.assertEqual(b'', AudioFrames(b'', 2, 1)._re_sample(16000, 16000))
+        self.assertEqual(b'\x01\x00', AudioFrames(b'\x01\x00', 2, 1)._re_sample(16000, 16000))
+        self.assertEqual(b'\x01\x00', AudioFrames(b'\x01\x00', 2, 1)._re_sample(32000, 16000))
+        self.assertEqual(b'\x01\x00', AudioFrames(b'\x01\x00', 2, 1)._re_sample(48000, 16000))
+        self.assertEqual(b'\x03\x00', AudioFrames(b'\x02\x00\x04\x00', 2, 1)._re_sample(48000, 16000))
+        self.assertEqual(b'\x03\x00', AudioFrames(b'\x02\x00\x04\x00', 2, 1)._re_sample(96000, 16000))
+
+        # 16kHz -> 16kHz => 1 sample is down-sampled into 1 = deep copy.
+        self.assertEqual(frames, audio_frames._re_sample(16000, 16000))
+
+        # 32kHz -> 16kHz => 2 samples are down-sampled into 1
+        self.assertEqual(b'\x01\x00\x03\x00\x05\x00\x07\x00', audio_frames8._re_sample(32000, 16000))
+        #  -> the last buffer is not full:
+        self.assertEqual(b'\x01\x00\x03\x00\x05\x00', audio_frames._re_sample(32000, 16000))
+
+        # 48kHz -> 16kHz => 3 samples are down-sampled into 1
+        #  -> the last buffer is not full:
+        self.assertEqual(b'\x02\x00\x05\x00\x07\x00', audio_frames8._re_sample(48000, 16000))
+        self.assertEqual(b'\x02\x00\x04\x00', audio_frames._re_sample(48000, 16000))
+
+        # From real frames
+        # oriana1.wav = 16kHz
+        audio = AudioFrames(self.frames_1, 2, 1)
+        self.assertEqual(self.frames_1, audio._re_sample(16000, 16000))
+
+        # 48kHz -> 16kHz
+        audio_sample_4 = audio_open(sample_4)
+        frames_4 = audio_sample_4.read_frames(audio_sample_4.get_nframes())
+        down_frames = AudioFrames(frames_4, 2, 1)._re_sample(48000, 16000)
+        # to be tested.
+        # audio_out = AudioPCM()
+        # audio_out.append_channel(Channel(framerate=16000, sampwidth=2, frames=down_frames))
+        # audio_save("test.wav", audio_out)
+

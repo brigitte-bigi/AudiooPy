@@ -33,13 +33,25 @@
 
 """
 
-import audioop
+import logging
 import struct
 import math
 
 from .audioopyexc import NumberFramesError
 from .audioopyexc import SampleWidthError
 from .audioopyexc import ChannelIndexError
+from .audioopyexc import FrameRateError
+
+# ---------------------------------------------------------------------------
+
+
+def gcd(a, b):
+    """Return the greatest common divisor."""
+    while b > 0:
+        tmp = a % b
+        a = b
+        b = tmp
+    return a
 
 # ---------------------------------------------------------------------------
 
@@ -408,18 +420,164 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def resample(self, rate, new_rate=16000):
+    def resample(self, in_rate, out_rate=16000):
         """Return re-sampled frames with the given new framerate.
 
-        :param rate: (int) The original sample rate of the audio frames
-        :param new_rate: (int) The desired sample rate to resample the audio frames to
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to
         :return: (bytes) the resampled audio frames.
+        :raise: FrameRateError: invalid given in_rate
+        :raise: FrameRateError: invalid given out_rate
+        :raise: NotImplementedError: can't resample from in_rate to out_rate
 
         """
         if len(self._frames) == 0:
             return b""
-        bytes_per_frame = self._sampwidth * self._nchannels
-        return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, rate, new_rate, None)[0]
+        in_rate = int(in_rate)
+        out_rate = int(out_rate)
+        if in_rate < 8000:
+            raise FrameRateError(in_rate)
+        if out_rate < 8000:
+            raise FrameRateError(out_rate)
+
+        try:
+            self._re_sample(in_rate, out_rate)
+        except NotImplementedError as e:
+            logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, "
+                            "re-sampling will not be fully available from Python 3.13."
+                            "Any help is welcome to implement a self-implemented solution.")
+            try:
+                import audioop
+                return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
+            except ModuleNotFoundError:
+                raise e
+
+    # -----------------------------------------------------------------------
+
+    def _re_sample(self, in_rate, out_rate):
+        """Do re-sampling, or not if in a not implemented condition.
+
+        Get actual frames, turn into samples, and reduce into the new expected
+        number of samples. Implemented solution algorithm is:
+
+        1. add "in_n" samples into a buffer from frames;
+        2. reduce the buffer to "out_n" samples;
+        3. Go to 1. until the end of the frames is reached.
+
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :return: (bytes) the resampled audio frames.
+
+        """
+        AudioFrames._re_sample_valid_rates(in_rate, out_rate)
+
+        # ... from a sequence of in_n input samples, out_n will be generated.
+        in_nsamples = len(self._frames) // self._sampwidth
+        out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
+
+        # Divide in_rate and out_rate by their greatest common divisor. But do not overflow.
+        gcd_rates = gcd(in_rate, out_rate)
+        in_n = in_rate // gcd_rates
+        in_n = min(in_n, in_nsamples)
+        out_n = out_rate // gcd_rates
+        out_n = min(out_n, out_nsamples)
+
+        # Create the output list of frames, filled with 0 values.
+        zero_byte = b"\x00" * self._sampwidth
+        size_frames = [zero_byte] * out_nsamples
+
+        # Get actual sample(s), and reduce into the new expected nb of samples.
+        # Implemented solution:
+        #   - add "in_n" samples into a buffer from frames, then, reduce the buffer to "out_n" samples.
+        #   - do it again until the end of the frames is reached.
+        in_buffer = [0] * in_n
+        cur_n = 0
+        i = 0
+        while i < in_nsamples:
+            # Fill-in buffer. Get sample from frames.
+            in_buffer[cur_n] = self.get_sample(i)
+            cur_n = cur_n + 1
+            i = i + 1
+
+            # It's time to down-sample the content of the buffer.
+            if cur_n == in_n or i == in_nsamples:
+                if cur_n == in_n and in_n % out_n == 0:
+                    # The input buffer is full.
+                    out_buffer = self._down_sample(in_buffer, out_n)
+                else:
+                    # if not enough initial number of samples
+                    while in_n % out_n != 0:
+                        print(" extend in_n")
+                        in_n += 1
+                        in_buffer.append(in_buffer[cur_n - 1])
+                    # It's not a full buffer because it's the last one.
+                    while cur_n < in_n:
+                        in_buffer[cur_n] = in_buffer[cur_n-1]
+                        cur_n = cur_n + 1
+                        i = i + 1
+                    out_buffer = self._down_sample(in_buffer, out_n)
+                # Store the content of down_buffer into the new list of frames
+                for x in range(len(out_buffer)):
+                    val = out_buffer[x]
+                    size_frames[(i//in_n)-1+x] = self.__sample_to_frame(val)
+
+                cur_n = 0
+
+        return b"".join(size_frames)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _re_sample_valid_rates(in_rate, out_rate):
+        """Check if given frame rates are supported for re-sampling.
+
+        :raise: NotImplementedError
+
+        """
+        if in_rate < out_rate:
+            raise NotImplementedError("re-sample error: Only down-sampling is available. "
+                                      "Can't increase framerate from {:d} to {:d}Hz"
+                                      "".format(in_rate, out_rate))
+        if out_rate != 16000:
+            raise NotImplementedError("re-sample error: Only down-sampling to 16kHz is available. "
+                                      "Can't decrease framerate from {:d} to {:d}Hz"
+                                      "".format(in_rate, out_rate))
+        if in_rate not in (192000, 96000, 48000, 32000, 16000):
+            raise NotImplementedError("re-sample error: Only down-sampling from 48 or 32kHz is available. "
+                                      "Can't decrease framerate from the exotic rate of {:d} to {:d}Hz"
+                                      "".format(in_rate, out_rate))
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _down_sample(samples, n):
+        """Reduce the given samples to n items.
+
+        Down-sample is not applicable if not len(samples) % n.
+
+        :param samples: (list) List of sample values
+        :param n: number of expected sample values in the returned list
+        :return: (list) reduced list of samples
+
+        """
+        if len(samples) % n == 0:
+            down = [0] * n
+            # One sample over x is kept. No approximation needed.
+            step = len(samples) // n
+            buffer = list()
+            cur = 0
+            for i in range(len(samples) + 1):
+                if len(buffer) == step:
+                    # Full buffer is full.
+                    # --> interpolation method is 'average' ...
+                    down[cur] = int(sum(buffer) / len(buffer))
+                    buffer = list()
+                    cur = cur + 1
+                if i < len(samples):
+                    buffer.append(samples[i])
+        else:
+            raise NotImplementedError("Down-sample is not applicable {:d}%{:d} != 0.".format(len(samples), n))
+        return down
 
     # -----------------------------------------------------------------------
     # Private.
