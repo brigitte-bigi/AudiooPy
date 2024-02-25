@@ -328,6 +328,64 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
+    def byteswap(self):
+        """Converts big-endian samples to little-endian and vice versa."""
+        try:
+            import audioop
+            audioop.byteswap(self._frames, self._sampwidth)
+            # is implemented as:
+            #     for (i = 0; i < fragment->len; i += width) {
+            #         int j;
+            #         for (j = 0; j < width; j++)
+            #             ncp[i + width - 1 - j] = ((unsigned char *)fragment->buf)[i + j];
+            #     }
+            #     return rv;
+        except ModuleNotFoundError:
+            raise NotImplementedError
+
+    # -----------------------------------------------------------------------
+
+    def findfactor(self, reference):
+        """Return a factor F such that rms(add(mul(reference, -F))) is minimal.
+
+        Estimates the factor with which you should multiply reference to make
+        it match as well as possible to the frames.
+
+        """
+        try:
+            import audioop
+            audioop.findfactor(self._frames, reference)
+            # is implemented as:
+            #     cp1 = (const int16_t *)fragment->buf;
+            #     cp2 = (const int16_t *)reference->buf;
+            #     len = fragment->len >> 1;
+            #     sum_ri_2 = _sum2(cp2, cp2, len);
+            #     sum_aij_ri = _sum2(cp1, cp2, len);
+            #     result = sum_aij_ri / sum_ri_2;
+            #     return PyFloat_FromDouble(result);
+
+        except ModuleNotFoundError:
+            raise NotImplementedError
+
+    # -----------------------------------------------------------------------
+
+    def reverse(self):
+        """Reverse the samples in the frames."""
+        try:
+            import audioop
+            audioop.reverse(self._frames, self._sampwidth)
+            # is implemented as:
+            #    for (i = 0; i < fragment->len; i += width) {
+            #        int val = GETRAWSAMPLE(width, fragment->buf, i);
+            #        SETRAWSAMPLE(width, ncp, fragment->len - i - width, val);
+            #    }
+            #    return rv;
+            #
+        except ModuleNotFoundError:
+            raise NotImplementedError
+
+    # -----------------------------------------------------------------------
+
     def mul(self, factor):
         """Return frames for which all samples are multiplied by factor.
 

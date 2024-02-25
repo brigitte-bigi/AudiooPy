@@ -148,5 +148,7 @@ Laboratoire Parole et Langage, Aix-en-Provence, France.
   
 - Version 0.2:
   - Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
-
+  - Added function clip() in AudioFrames().
+  - Added 2090: NumberFramesError.
+  - Updated scripts
 
