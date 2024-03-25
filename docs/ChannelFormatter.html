@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html>
+
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+            <title>AudiooPy doc</title>
+            <link rel="logo icon" href="./statics/audioopy32x32.ico" />
+            <link rel="stylesheet" href="./wexa_statics/css/wexa.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/cards.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/book.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/light.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/code.css" type="text/css" />
+            <script src="./wexa_statics/js/purejs-tools/OnLoadManager.js" type="application/javascript"></script>
+            <script src="./wexa_statics/js/book.js" type="application/javascript"></script>
+            <script type="application/javascript">
+                OnLoadManager.addLoadFunction(() => {
+                    let book = new Book("main-content");
+                    book.delete_html_tags("h1")
+                    book.add_html_tags("h5")
+                    book.fill_table(false);
+                });
+            </script>
+       </head>
+       
+       <body class="light">
+        <header>
+
+                <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+                Go to main content
+                </a>
+        
+        <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+    </header>
+    <nav id="nav-book" class="side-nav">
+    <h1>AudiooPy 0.3</h1>
+    <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+    <ul>
+<li><a role="button" tabindex="0" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="ChannelFrames.html"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" href="ChannelMixer.html"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" aria-disabled="true"> &rdsh; Next Module</a></li>
+    </ul>
+    <h2>Table of Contents</h2>
+    <ul id="toc"></ul>
+    <hr>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">Clamming</a></small></p>
+</nav>
+    <main id="main-content" class="toc-shift">
+    <div id="toc-content">
+    <h1>AudiooPy 0.3</h1>
+    <section id="#audioopy">    <h2>Module audioopy</h2>
+<section id="#ChannelFormatter">
+<h3>Class ChannelFormatter</h3>
+
+<h4 id="#description_ChannelFormatter">Description</h4>
+    <article class="docstring">
+<p><em>Utility to format frames of a channel.</em></p>
+
+<p></p>
+
+<p></p>
+
+    </article>
+<h4 id="#constructor_ChannelFormatter">Constructor</h4>
+    <article class="docstring">
+<p><em>Create a ChannelFormatter instance.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>channel</strong>: (Channel) The channel to work on.</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="72648_collapse_id" aria-expanded="false" aria-controls="72648_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="72648_expand_id" aria-labelledby="72648_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a ChannelFormatter instance.</span>
+
+<span class="sd">    :param channel: (Channel) The channel to work on.</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">channel</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+<h4 id="#public_fct_ChannelFormatter">Public functions</h4>
+<section>
+<h5>get_channel</h5>
+
+    <article class="docstring">
+<p><em>Return the Channel.</em></p>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="36411_collapse_id" aria-expanded="false" aria-controls="36411_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="36411_expand_id" aria-labelledby="36411_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the Channel.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>get_framerate</h5>
+
+    <article class="docstring">
+<p><em>Return the expected frame rate for the channel.</em></p>
+
+<p></p>
+
+<p>Notice that while convert is not applied, it can be different of the</p>
+
+<p>current one of the channel.</p>
+
+<p></p>
+
+<h6>Returns</h6>
+
+<p></p>
+
+<ul>
+<li>the frame rate that will be used by the converter</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="66070_collapse_id" aria-expanded="false" aria-controls="66070_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="66070_expand_id" aria-labelledby="66070_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the expected frame rate for the channel.</span>
+
+<span class="sd">        Notice that while convert is not applied, it can be different of the</span>
+<span class="sd">        current one of the channel.</span>
+
+<span class="sd">        :return: the frame rate that will be used by the converter</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>get_sampwidth</h5>
+
+    <article class="docstring">
+<p><em>Return the expected sample width for the channel.</em></p>
+
+<p></p>
+
+<p>Notice that while convert is not applied, it can be different of the</p>
+
+<p>current one  of the channel.</p>
+
+<p></p>
+
+<h6>Returns</h6>
+
+<p></p>
+
+<ul>
+<li>the sample width that will be used by the converter</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="57009_collapse_id" aria-expanded="false" aria-controls="57009_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="57009_expand_id" aria-labelledby="57009_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the expected sample width for the channel.</span>
+
+<span class="sd">        Notice that while convert is not applied, it can be different of the</span>
+<span class="sd">        current one  of the channel.</span>
+
+<span class="sd">        :return: the sample width that will be used by the converter</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>set_framerate</h5>
+
+    <article class="docstring">
+<p><em>Fix the expected frame rate for the channel.</em></p>
+
+<p></p>
+
+<p>Notice that while convert is not applied, it can be different of the</p>
+
+<p>current one  of the channel.</p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>framerate</strong>: (<em>int</em>) Commonly 8000, 16000 or 48000</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="84102_collapse_id" aria-expanded="false" aria-controls="84102_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="84102_expand_id" aria-labelledby="84102_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">framerate</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the expected frame rate for the channel.</span>
+
+<span class="sd">        Notice that while convert is not applied, it can be different of the</span>
+<span class="sd">        current one  of the channel.</span>
+
+<span class="sd">        :param framerate: (int) Commonly 8000, 16000 or 48000</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">framerate</span><span class="p">)</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>set_sampwidth</h5>
+
+    <article class="docstring">
+<p><em>Fix the expected sample width for the channel.</em></p>
+
+<p></p>
+
+<p>Notice that while convert is not applied, it can be different of the</p>
+
+<p>current one  of the channel.</p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>sampwidth</strong>: (<em>int</em>) 1, 2 or 4</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="51606_collapse_id" aria-expanded="false" aria-controls="51606_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="51606_expand_id" aria-labelledby="51606_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the expected sample width for the channel.</span>
+
+<span class="sd">        Notice that while convert is not applied, it can be different of the</span>
+<span class="sd">        current one  of the channel.</span>
+
+<span class="sd">        :param sampwidth: (int) 1, 2 or 4</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">)</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>convert</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel.</em></p>
+
+<p></p>
+
+<p>Convert to the expected (already) given sample width and frame rate.</p>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="68911_collapse_id" aria-expanded="false" aria-controls="68911_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="68911_expand_id" aria-labelledby="68911_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">convert</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel.</span>
+
+<span class="sd">        Convert to the expected (already) given sample width and frame rate.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__convert_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()))</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>bias</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel with a bias added to each frame.</em></p>
+
+<p></p>
+
+<p>Samples wrap around in case of overflow.</p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>bias_value</strong>: (<em>int</em>) the value to bias the frames</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="94012_collapse_id" aria-expanded="false" aria-controls="94012_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="94012_expand_id" aria-labelledby="94012_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">bias</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bias_value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel with a bias added to each frame.</span>
+
+<span class="sd">        Samples wrap around in case of overflow.</span>
+
+<span class="sd">        :param bias_value: (int) the value to bias the frames</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">bias_value</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">bias</span><span class="p">(</span><span class="n">bias_value</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>mul</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel.</em></p>
+
+<p></p>
+
+<p>All frames in the original channel are multiplied by the floating-point</p>
+
+<p>value factor.</p>
+
+<p>Samples are truncated in case of overflow.</p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>factor</strong>: (<em>float</em>) the factor to multiply the frames</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="38639_collapse_id" aria-expanded="false" aria-controls="38639_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="38639_expand_id" aria-labelledby="38639_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">mul</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel.</span>
+
+<span class="sd">        All frames in the original channel are multiplied by the floating-point</span>
+<span class="sd">        value factor.</span>
+<span class="sd">        Samples are truncated in case of overflow.</span>
+
+<span class="sd">        :param factor: (float) the factor to multiply the frames</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">factor</span> <span class="o">==</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="n">factor</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>remove_offset</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel by removing the offset in the channel.</em></p>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="69144_collapse_id" aria-expanded="false" aria-controls="69144_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="69144_expand_id" aria-labelledby="69144_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">remove_offset</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by removing the offset in the channel.&quot;&quot;&quot;</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">avg</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">avg</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">bias</span><span class="p">(</span><span class="o">-</span><span class="n">avg</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>sync</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel with the parameters from the channel put in input.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>channel</strong>: (Channel) the channel used as a model</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="16893_collapse_id" aria-expanded="false" aria-controls="16893_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="16893_expand_id" aria-labelledby="16893_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">sync</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel with the parameters from the channel put in input.</span>
+
+<span class="sd">        :param channel: (Channel) the channel used as a model</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">Channel</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a channel, got </span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">channel</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">convert</span><span class="p">()</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>remove_frames</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel by removing frames.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>begin</strong>: (<em>int</em>) the position of the beginning of the frames to remove</li>
+</ul>
+
+<ul>
+<li><strong>end</strong>: (<em>int</em>) the position of the end of the frames to remove</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="49354_collapse_id" aria-expanded="false" aria-controls="49354_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="49354_expand_id" aria-labelledby="49354_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">remove_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">begin</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by removing frames.</span>
+
+<span class="sd">        :param begin: (int) the position of the beginning of the frames to remove</span>
+<span class="sd">        :param end: (int) the position of the end of the frames to remove</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">begin</span> <span class="o">==</span> <span class="n">end</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="n">begin</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">f</span><span class="p">[:</span><span class="n">begin</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">]</span> <span class="o">+</span> <span class="n">f</span><span class="p">[</span><span class="n">end</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">:])</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>add_frames</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel by adding frames.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>frames</strong>: (<em>str</em>)</li>
+</ul>
+
+<ul>
+<li><strong>position</strong>: (<em>int</em>) the position where the frames will be inserted</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="32987_collapse_id" aria-expanded="false" aria-controls="32987_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="32987_expand_id" aria-labelledby="32987_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">add_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">position</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by adding frames.</span>
+
+<span class="sd">        :param frames: (str)</span>
+<span class="sd">        :param position: (int) the position where the frames will be inserted</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">f</span><span class="p">[:</span><span class="n">position</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">]</span> <span class="o">+</span> <span class="n">frames</span> <span class="o">+</span> <span class="n">f</span><span class="p">[</span><span class="n">position</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">:])</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<section>
+<h5>append_frames</h5>
+
+    <article class="docstring">
+<p><em>Convert the channel by appending frames.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>frames</strong>: (<em>str</em>) the frames to append</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="39992_collapse_id" aria-expanded="false" aria-controls="39992_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="39992_expand_id" aria-labelledby="39992_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">append_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by appending frames.</span>
+
+<span class="sd">        :param frames: (str) the frames to append</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span> <span class="o">+</span> <span class="n">frames</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="n">new_channel</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">new_channel</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+<h4 id="#protected_fct_ChannelFormatter">Protected functions</h4>
+<section>
+<h5>__convert_frames</h5>
+
+    <article class="docstring">
+<p><em>Convert frames to the expected sample width and frame rate.</em></p>
+
+<p></p>
+
+<h6>Parameters</h6>
+
+<p></p>
+
+<ul>
+<li><strong>frames</strong>: (<em>str</em>) the frames to convert</li>
+</ul>
+
+    </article>
+
+
+    <article class="rise">
+         <header class="rise-header">
+             <button class="rise-trigger" id="12742_collapse_id" aria-expanded="false" aria-controls="12742_expand_id">
+View Source
+             </button>
+         </header>
+         <main class="rise-main" id="12742_expand_id" aria-labelledby="12742_collapse_id">
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">__convert_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert frames to the expected sample width and frame rate.</span>
+
+<span class="sd">        :param frames: (str) the frames to convert</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">frames</span>
+    <span class="n">fragment</span> <span class="o">=</span> <span class="n">ChannelFrames</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">:</span>
+        <span class="n">fragment</span><span class="o">.</span><span class="n">change_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">:</span>
+        <span class="n">fragment</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fragment</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
+</code></pre></div>
+
+        </main>
+    </article>
+
+
+</section>
+</section>    </section>    </div>
+    </main>
+    
+            <footer>
+                <p class="copyright">Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+            </footer>
+            
+            <script src="./statics/accordion.js" type="text/javascript"></script>
+        
+</body>
+</html>

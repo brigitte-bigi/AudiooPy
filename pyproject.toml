@@ -6,7 +6,7 @@
 
 [project]
     name = "AudiooPy"
-    version = "0.2"
+    version = "0.3"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
@@ -38,13 +38,10 @@
     docs = [
         "pygments",
         "markdown2",
-        "Clamming >=1.4"]
-    dev = [
-        "pylint ~=2.14.0",
-        "toml ~=0.10.2"]
+        "Clamming >=1.5"]
     tests = [
         "coverage ~=7.3.0",
-        "selenium ~=4.13.0",
+        "selenium ~=4.18.0",
         "python-dotenv ~=1.0.0"]
 
 [build-system]

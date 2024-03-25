@@ -47,6 +47,7 @@ html_export.software = 'AudiooPy ' + audioopy.__version__
 html_export.copyright = audioopy.__copyright__
 html_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
+html_export.wexa_statics = './wexa_statics'
 html_export.statics = './statics'
 # ... the theme must correspond to a statics/<theme>.css file
 html_export.theme = 'light'
