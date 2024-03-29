@@ -499,10 +499,11 @@ class AudioFrames(object):
             raise FrameRateError(out_rate)
 
         try:
-            self._re_sample(in_rate, out_rate)
+            frames = self._re_sample(in_rate, out_rate)
+            return frames
         except NotImplementedError as e:
             logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, "
-                            "re-sampling will not be fully available from Python 3.13."
+                            "re-sampling will not be fully available from Python 3.13. "
                             "Any help is welcome to implement a self-implemented solution.")
             try:
                 import audioop
@@ -565,7 +566,6 @@ class AudioFrames(object):
                 else:
                     # if not enough initial number of samples
                     while in_n % out_n != 0:
-                        print(" extend in_n")
                         in_n += 1
                         in_buffer.append(in_buffer[cur_n - 1])
                     # It's not a full buffer because it's the last one.
