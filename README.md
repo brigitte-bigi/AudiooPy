@@ -38,7 +38,6 @@ Download the wheel file (AudiooPy-xxx.whl) and install it in your python environ
 > python -m pip install <AudiooPy-xxx.whl>
 ```
 
-
 ### From its repo:
 
 Download the repository and unpack it, or clone with `git`. Optionally, it can be installed with:
@@ -53,22 +52,24 @@ Install all the optional dependencies with:
 > python -m pip install ".[docs, tests]"
 ```
 
-AudiooPy package includes the following folders and files:
+### AudioPy content
+
+AudiooPy tool includes the following folders and files:
 
 1. "audioopy": the source code package
-2. "docs": the documentation of audioopy library in HTML and Markdown
+2. "docs": the documentation of audioopy library in both HTML and Markdown
 3. "tests": the tests of the source code
-4. "scripts": a few python scripts using audioopy to manipulate audio files
+4. "scripts": a few python scripts using `audioopy` to manipulate audio files
 
 
 ## Quick Start
 
 A few scripts are already available in the `scripts` folder. Try for example:
 ```bash
-> python ./scripts/audioinfo.py -w samples/oriana1.wa
+> python ./scripts/audioinfo.py -w samples/oriana1.wav
 ```
 
-Or, you can do it yourself! Open an audio file and get some information with:
+Or, you can implement it yourself! Open an audio file and get some information with:
 ```python
 import audioopy.aio
 audio = audioopy.aio.open("samples/oriana1.wav")
@@ -84,7 +85,13 @@ audio.clipping_rate(0.4)
 
 ## Advanced usage
 
-Example of automatic detection of sounding segments:
+Below is an example of the automatic detection of sounding segments, like described in:
+
+> Brigitte Bigi, Béatrice Priego-Valverde (2022).
+> The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
+> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI, LNCS 13212, pp. 16-27.
+
+Let's go:
 
 ```python
 import audioopy
@@ -113,9 +120,11 @@ To re-generate the doc, install the required external programs, then launch the 
 >python makedoc.py
 ```
 
+
 ## Projects using AudiooPy
 
-AudiooPy was initially developed within SPPAS <https://sppas.org>; it was extracted from its original software by the author to lead its own life as standalone package.
+AudiooPy was initially developed within SPPAS <https://sppas.org>.
+It was extracted from its original software in 2024 by the author to lead its own life as standalone package.
 
 
 
@@ -124,17 +133,16 @@ AudiooPy was initially developed within SPPAS <https://sppas.org>; it was extrac
 ## Create a wheel
 
 AudiooPy is no system dependent. Information to build its wheel are stored into the file `pyproject.toml`. 
-
 The universal wheel is created with: `python -m build`
 
 
 
-## How to contribute
+## Help / Contribute
 
-If you plan to contribute to the code, please send an e-mail to the author.
+If you plan to contribute to the code or if you want to report a bug, please send an e-mail to the author.
 
 
-## Author/Copyright
+## Author / Copyright
 
 Copyright (C) 2024 - Brigitte Bigi - <contact@sppas.org>
 Laboratoire Parole et Langage, Aix-en-Provence, France.
@@ -149,6 +157,9 @@ Laboratoire Parole et Langage, Aix-en-Provence, France.
 - Version 0.2:
   - Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
   - Added function clip() in AudioFrames().
-  - Added 2090: NumberFramesError.
+  - Added the error number 2090: NumberFramesError.
   - Updated scripts
+
+- Version 0.3:
+  - resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz)
 

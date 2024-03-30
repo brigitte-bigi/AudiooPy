@@ -1316,9 +1316,10 @@ def resample(self, in_rate, out_rate=16000):
     if out_rate < 8000:
         raise FrameRateError(out_rate)
     try:
-        self._re_sample(in_rate, out_rate)
+        frames = self._re_sample(in_rate, out_rate)
+        return frames
     except NotImplementedError as e:
-        logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, re-sampling will not be fully available from Python 3.13.Any help is welcome to implement a self-implemented solution.")
+        logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, re-sampling will not be fully available from Python 3.13. Any help is welcome to implement a self-implemented solution.")
         try:
             import audioop
             return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
@@ -1389,7 +1390,6 @@ def _re_sample(self, in_rate, out_rate):
                 out_buffer = self._down_sample(in_buffer, out_n)
             else:
                 while in_n % out_n != 0:
-                    print(' extend in_n')
                     in_n += 1
                     in_buffer.append(in_buffer[cur_n - 1])
                 while cur_n < in_n:
