@@ -7,8 +7,8 @@
 */*/*/__pycache__*
 build
 venv
-dist/*.gz
+dist/*
+tests/tmp
 *.egg-info
 .coverage
 .scannerwork
-.tests/tmp
