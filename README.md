@@ -26,6 +26,8 @@ AudiooPy is an open source library under the terms of the GNU General Public Lic
 
 ### From pypi.org:
 
+![PyPI - Version](https://img.shields.io/pypi/v/AudiooPy)
+
 ```bash
 > python -m pip install AudiooPy
 ```
