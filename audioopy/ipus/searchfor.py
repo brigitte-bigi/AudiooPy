@@ -72,15 +72,15 @@ class SearchForIPUs(ChannelSilences):
         :param channel: (Channel)
 
         """
-        super(SearchIPUs, self).__init__(channel, win_len, win_len / 4.)
+        super(SearchForIPUs, self).__init__(channel, win_len, win_len / 4.)
 
         self._win_length = win_len
-        self._min_sil_dur = SearchIPUs.DEFAULT_MIN_SIL_DUR
-        self._min_ipu_dur = SearchIPUs.DEFAULT_MIN_IPU_DUR
-        self._vol_threshold = SearchIPUs.DEFAULT_VOL_THRESHOLD
-        self._auto_threshold = SearchIPUs.DEFAULT_VOL_THRESHOLD
-        self._shift_start = SearchIPUs.DEFAULT_SHIFT_START
-        self._shift_end = SearchIPUs.DEFAULT_SHIFT_END
+        self._min_sil_dur = SearchForIPUs.DEFAULT_MIN_SIL_DUR
+        self._min_ipu_dur = SearchForIPUs.DEFAULT_MIN_IPU_DUR
+        self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
+        self._auto_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
+        self._shift_start = SearchForIPUs.DEFAULT_SHIFT_START
+        self._shift_end = SearchForIPUs.DEFAULT_SHIFT_END
 
     # -----------------------------------------------------------------------
     # Manage Channel
@@ -160,7 +160,7 @@ class SearchForIPUs(ChannelSilences):
         """
         self._vol_threshold = int(vol_threshold)
         if self._vol_threshold < 0:
-            self._vol_threshold = SearchIPUs.DEFAULT_VOL_THRESHOLD
+            self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
 
     # -----------------------------------------------------------------------
 
@@ -172,7 +172,7 @@ class SearchForIPUs(ChannelSilences):
         """
         self._min_sil_dur = max(
             float(min_sil_dur),
-            SearchIPUs.MIN_SIL_DUR
+            SearchForIPUs.MIN_SIL_DUR
         )
 
     # -----------------------------------------------------------------------
@@ -185,7 +185,7 @@ class SearchForIPUs(ChannelSilences):
         """
         self._min_ipu_dur = max(
             float(min_ipu_dur),
-            SearchIPUs.MIN_IPU_DUR
+            SearchForIPUs.MIN_IPU_DUR
         )
 
     # -----------------------------------------------------------------------

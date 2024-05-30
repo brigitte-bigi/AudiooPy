@@ -68,28 +68,63 @@
 </nav>
     <main id="main-content">
     <section id="readme">
-<h1>AudiooPy - Audio manager in Python Object-Oriented Programming</h1>
+<pre>
+
+-------------------------------------------------------------------------
+
+   █████╗  ██╗   ██╗ ██████╗  ██╗  ██████╗   ██████╗  ██████╗  ██╗   ██╗
+  ██╔══██╗ ██║   ██║ ██╔══██╗ ██║ ██╔═══██╗ ██╔═══██╗ ██╔══██╗ ╚██╗ ██╔╝ 
+  ███████║ ██║   ██║ ██║  ██║ ██║ ██║   ██║ ██║   ██║ ██████╔╝  ╚████╔╝ 
+  ██╔══██║ ██║   ██║ ██║  ██║ ██║ ██║   ██║ ██║   ██║ ██╔═══╝    ╚██╔╝  
+  ██║  ██║ ╚██████╔╝ ██████╔╝ ██║ ╚██████╔╝ ╚██████╔╝ ██║         ██║   
+  ╚═╝  ╚═╝  ╚═════╝  ╚═════╝  ╚═╝  ╚═════╝   ╚═════╝  ╚═╝         ╚═╝  
+
+an Audio manager in Python Object-Oriented Programming
+
+Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
+-------------------------------------------------------------------------
+
+</pre>
+<h1>AudiooPy description</h1>
 
 <h2>Overview</h2>
 
-<p>AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.</p>
+<h3>Uses cases</h3>
 
-<p>Among others, it allows the followings:
-- Audio reader/writer for wav -- based on Python standard library
-- Manipulate raw audio data
-- Audio mixer
-- Channels extractor
-- Channels mixer
-- Automated calculation of statistical descriptors for audio data
-- High-fidelity automatic detection of sounding segments - also called IPUs. See: <a href="https://hal.archives-ouvertes.fr/hal-03697808">https://hal.archives-ouvertes.fr/hal-03697808</a></p>
+<p>You have an audio file, and you want to apply some operations the Python <code>audioop</code> library was doing before its removal of the distribution.
+Or, you have a speech audio file, and you want to detect automatically speech segments, also called IPUs - Inter-Pausal Units. </p>
+
+<p>And... You don't want to install a bunch of other libraries! Then AudiooPy is the library you need.</p>
+
+<h3>Features</h3>
+
+<p>AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.</p>
 
 <blockquote>
   <p>AudiooPy is self-implemented, <strong>it does not require any other external library</strong>.</p>
 </blockquote>
 
-<h2>License</h2>
+<p>Among others, it allows the followings:</p>
 
-<p>AudiooPy is an open source library under the terms of the GNU General Public License version 3.</p>
+<ul>
+<li>Audio reader/writer for wav -- based on Python standard library</li>
+<li>Manipulate raw audio data</li>
+<li>Audio mixer</li>
+<li>Channels extractor</li>
+<li>Channels mixer</li>
+<li>Automated calculation of statistical descriptors for audio data</li>
+<li>High-fidelity <strong>automatic detection of sounding segments in speech</strong> - also called "Search for IPUs". See: <a href="https://hal.archives-ouvertes.fr/hal-03697808">https://hal.archives-ouvertes.fr/hal-03697808</a></li>
+</ul>
+
+<h3>Main advantages</h3>
+
+<ul>
+<li>easily customizable: it's a pure python library in Object-Oriented Programming</li>
+<li>open-source: easily add new features and functionalities </li>
+<li>scalable: no limit to support numerous audio files</li>
+<li>portable: can be used on any system - as soon as python is available</li>
+<li>reliable: highly-tested and the search for IPUs is scientifically validated </li>
+</ul>
 
 <h2>Install AudiooPy</h2>
 
@@ -119,7 +154,7 @@
 <div class="highlight"><pre><span></span><code><span class="o">&gt;</span> <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pip</span> <span class="n">install</span> <span class="s2">&quot;.[docs, tests]&quot;</span>
 </code></pre></div>
 
-<h3>AudioPy content</h3>
+<h3>AudiooPy content</h3>
 
 <p>AudiooPy tool includes the following folders and files:</p>
 
@@ -137,6 +172,8 @@
 <div class="highlight"><pre><span></span><code><span class="o">&gt;</span> <span class="n">python</span> <span class="o">./</span><span class="n">scripts</span><span class="o">/</span><span class="n">audioinfo</span><span class="o">.</span><span class="n">py</span> <span class="o">-</span><span class="n">w</span> <span class="n">samples</span><span class="o">/</span><span class="n">oriana1</span><span class="o">.</span><span class="n">wav</span>
 </code></pre></div>
 
+<h3>Operates on audio</h3>
+
 <p>Or, you can implement it yourself! Open an audio file and get some information with:</p>
 
 <div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">audioopy.aio</span>
@@ -150,9 +187,9 @@
 <span class="n">audio</span><span class="o">.</span><span class="n">clipping_rate</span><span class="p">(</span><span class="mf">0.4</span><span class="p">)</span>
 </code></pre></div>
 
-<h2>Advanced usage</h2>
+<h3>Search for IPUs</h3>
 
-<p>Below is an example of the automatic detection of sounding segments, like described in:</p>
+<p>Below is an example of the automatic detection of sounding segments, like described in the following reference:</p>
 
 <blockquote>
   <p>Brigitte Bigi, Béatrice Priego-Valverde (2022).
@@ -162,18 +199,22 @@
 
 <p>Let's go:</p>
 
-<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">audioopy</span>
-<span class="kn">import</span> <span class="nn">audioopy.aio</span>
-<span class="kn">import</span> <span class="nn">audioopy.audioutils</span>
-
-<span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;samples/oriana1.wav&quot;</span><span class="p">)</span>
-<span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">chansil</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">ChannelSilence</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">winlenght</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
-<span class="n">chansil</span><span class="o">.</span><span class="n">search_silences</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">mintrackdur</span><span class="o">=</span><span class="mf">0.040</span><span class="p">)</span>
-<span class="n">chansil</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">minsildur</span><span class="o">=</span><span class="mf">0.250</span><span class="p">)</span>
-<span class="n">tracks</span> <span class="o">=</span> <span class="n">chansil</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="n">mintrackdur</span><span class="o">=</span><span class="mf">0.300</span><span class="p">,</span> <span class="n">shiftdurstart</span><span class="o">=</span><span class="mf">0.010</span><span class="p">,</span> <span class="n">shiftdurend</span><span class="o">=</span><span class="mf">0.010</span><span class="p">)</span>
-<span class="n">tracks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">(),</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()))</span>
-<span class="n">tracks_times</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">audioutils</span><span class="o">.</span><span class="n">frames2times</span><span class="p">(</span><span class="n">tracks</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
+<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">audioopy.aio</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="kn">from</span> <span class="nn">audioopy.ipus</span> <span class="kn">import</span> <span class="n">SearchForIPUs</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Extract the channel</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;samples/oriana1.wav&quot;</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create the instance and fix options</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="p">(</span><span class="n">channel</span><span class="o">=</span><span class="n">channel</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Fix options</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_vol_threshold</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># auto</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_win_length</span><span class="p">(</span><span class="mf">0.02</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_min_sil</span><span class="p">(</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_min_ipu</span><span class="p">(</span><span class="mf">0.12</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_shift_start</span><span class="p">(</span><span class="mf">0.02</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">searcher</span><span class="o">.</span><span class="n">set_shift_end</span><span class="p">(</span><span class="mf">0.02</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Process the data and get the list of IPUs</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">tracks</span> <span class="o">=</span> <span class="n">searcher</span><span class="o">.</span><span class="n">get_tracks</span><span class="p">(</span><span class="n">time_domain</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 
 <h2>Make the doc</h2>
@@ -191,21 +232,29 @@
 <p>AudiooPy was initially developed within SPPAS <a href="https://sppas.org">https://sppas.org</a>.
 It was extracted from its original software in 2024 by the author to lead its own life as standalone package.</p>
 
-<h1>The developer's corner</h1>
+<h2>Help / How to contribute</h2>
 
-<h2>Create a wheel</h2>
+<p>If you plan to contribute to the code or to report a bug, please send an e-mail to the author.
+Any and all constructive comments are welcome.</p>
 
-<p>AudiooPy is no system dependent. Information to build its wheel are stored into the file <code>pyproject.toml</code>. 
-The universal wheel is created with: <code>python -m build</code></p>
+<h2>License/Copyright</h2>
 
-<h2>Help / Contribute</h2>
+<p>See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.</p>
 
-<p>If you plan to contribute to the code or if you want to report a bug, please send an e-mail to the author.</p>
+<p>Copyright (C) 2024 Brigitte Bigi - Laboratoire Parole et Langage, Aix-en-Provence, France</p>
 
-<h2>Author / Copyright</h2>
+<p>This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.</p>
 
-<p>Copyright (C) 2024 - Brigitte Bigi - <a href="&#x6d;&#x61;&#105;l&#116;&#x6f;&#58;&#x63;&#x6f;n&#116;&#97;&#x63;&#116;&#x40;&#115;&#112;&#x70;&#x61;&#115;&#x2e;&#111;&#114;&#103;">&#x63;&#x6f;n&#116;&#97;&#x63;&#116;&#x40;&#115;&#112;&#x70;&#x61;&#115;&#x2e;&#111;&#114;&#103;</a>
-Laboratoire Parole et Langage, Aix-en-Provence, France.</p>
+<p>This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.</p>
+
+<p>You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
 
 <h2>Changes</h2>
 
@@ -222,12 +271,18 @@ Laboratoire Parole et Langage, Aix-en-Provence, France.</p>
 <li>Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.</li>
 <li>Added function clip() in AudioFrames().</li>
 <li>Added the error number 2090: NumberFramesError.</li>
-<li>Updated scripts</li>
+<li>Updated scripts.</li>
 </ul></li>
 <li><p>Version 0.3:</p>
 
 <ul>
-<li>resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz)</li>
+<li>resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).</li>
+</ul></li>
+<li><p>Version 0.4:</p>
+
+<ul>
+<li>included the full implementation of the Search for IPUs algorithm - migrated from SPPAS.</li>
+<li>changed license to AGPL.</li>
 </ul></li>
 </ul>
     </section>

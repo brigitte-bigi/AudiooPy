@@ -1,9 +1,36 @@
-# AudiooPy - Audio manager in Python Object-Oriented Programming
+```
+-------------------------------------------------------------------------
 
+   █████╗  ██╗   ██╗ ██████╗  ██╗  ██████╗   ██████╗  ██████╗  ██╗   ██╗
+  ██╔══██╗ ██║   ██║ ██╔══██╗ ██║ ██╔═══██╗ ██╔═══██╗ ██╔══██╗ ╚██╗ ██╔╝ 
+  ███████║ ██║   ██║ ██║  ██║ ██║ ██║   ██║ ██║   ██║ ██████╔╝  ╚████╔╝ 
+  ██╔══██║ ██║   ██║ ██║  ██║ ██║ ██║   ██║ ██║   ██║ ██╔═══╝    ╚██╔╝  
+  ██║  ██║ ╚██████╔╝ ██████╔╝ ██║ ╚██████╔╝ ╚██████╔╝ ██║         ██║   
+  ╚═╝  ╚═╝  ╚═════╝  ╚═════╝  ╚═╝  ╚═════╝   ╚═════╝  ╚═╝         ╚═╝  
+
+an Audio manager in Python Object-Oriented Programming
+
+Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
+-------------------------------------------------------------------------
+
+```
+
+# AudiooPy description
 
 ## Overview
 
+### Uses cases
+
+You have an audio file, and you want to apply some operations the Python `audioop` library was doing before its removal of the distribution.
+Or, you have a speech audio file, and you want to detect automatically speech segments, also called IPUs - Inter-Pausal Units. 
+
+And... You don't want to install a bunch of other libraries! Then AudiooPy is the library you need.
+
+### Features
+
 AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
+
+> AudiooPy is self-implemented, **it does not require any other external library**.
 
 Among others, it allows the followings:
 
@@ -15,7 +42,13 @@ Among others, it allows the followings:
 - Automated calculation of statistical descriptors for audio data
 - High-fidelity **automatic detection of sounding segments in speech** - also called "Search for IPUs". See: <https://hal.archives-ouvertes.fr/hal-03697808>
 
-> AudiooPy is self-implemented, **it does not require any other external library**.
+### Main advantages
+
+- easily customizable: it's a pure python library in Object-Oriented Programming
+- open-source: easily add new features and functionalities 
+- scalable: no limit to support numerous audio files
+- portable: can be used on any system - as soon as python is available
+- reliable: highly-tested and the search for IPUs is scientifically validated 
 
 
 ## Install AudiooPy
@@ -50,7 +83,7 @@ Install all the optional dependencies with:
 > python -m pip install ".[docs, tests]"
 ```
 
-### AudioPy content
+### AudiooPy content
 
 AudiooPy tool includes the following folders and files:
 
@@ -67,10 +100,14 @@ A few scripts are already available in the `scripts` folder. Try for example:
 > python ./scripts/audioinfo.py -w samples/oriana1.wav
 ```
 
+### Operates on audio
+
 Or, you can implement it yourself! Open an audio file and get some information with:
+
 ```python
 import audioopy.aio
-audio = audioopy.aio.open("samples/oriana1.wav")
+
+audio = audioopy.aio.open("tests/samples/oriana1.wav")
 audio.get_sampwidth()
 audio.get_framerate()
 audio.get_duration()
@@ -81,9 +118,9 @@ audio.clipping_rate(0.4)
 ```
 
 
-## Advanced usage
+### Search for IPUs
 
-Below is an example of the automatic detection of sounding segments, like described in:
+Below is an example of the automatic detection of sounding segments, like described in the following reference:
 
 > Brigitte Bigi, Béatrice Priego-Valverde (2022).
 > The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
@@ -92,19 +129,22 @@ Below is an example of the automatic detection of sounding segments, like descri
 Let's go:
 
 ```python
-import audioopy
-import audioopy.aio
-import audioopy.audioutils
-
-audio = audioopy.aio.open("samples/oriana1.wav")
-channel = audio.extract_channel(0)
-chansil = audioopy.ChannelSilence(channel, winlenght=0.01)
-chansil.search_silences(threshold=0, mintrackdur=0.040)
-chansil.filter_silences(minsildur=0.250)
-tracks = chansil.extract_tracks(mintrackdur=0.300, shiftdurstart=0.010, shiftdurend=0.010)
-tracks.append((channel.get_nframes(), channel.get_nframes()))
-tracks_times = audioopy.audioutils.frames2times(tracks, channel.get_framerate())
-
+>> > import audioopy.aio
+>> > from audioopy.ipus import SearchForIPUs
+>> >  # Extract the channel
+>> > audio = audioopy.aio.open("tests/samples/oriana1.wav")
+>> > channel = audio.extract_channel(0)
+>> >  # Create the instance and fix options
+>> > searcher = SearchForIPUs(channel=channel)
+>> >  # Fix options
+>> > searcher.set_vol_threshold(0)  # auto
+>> > searcher.set_win_length(0.02)
+>> > searcher.set_min_sil(0.25)
+>> > searcher.set_min_ipu(0.12)
+>> > searcher.set_shift_start(0.02)
+>> > searcher.set_shift_end(0.02)
+>> >  # Process the data and get the list of IPUs
+>> > tracks = searcher.get_tracks(time_domain=True)
 ```
 
 
