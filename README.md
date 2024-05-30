@@ -136,7 +136,7 @@ Any and all constructive comments are welcome.
 
 See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.
 
-Copyright (C) 2011-2024 Brigitte Bigi - Laboratoire Parole et Langage, Aix-en-Provence, France
+Copyright (C) 2024 Brigitte Bigi - Laboratoire Parole et Langage, Aix-en-Provence, France
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -164,18 +164,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
     * Added function clip() in AudioFrames().
     * Added the error number 2090: NumberFramesError.
-    * Updated scripts
+    * Updated scripts.
 
 - Version 0.3:
 
-    * resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz)
+    * resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
 
 
 - Version 0.4:
 
-    * includes the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
-
-
-
-
+    * included the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
+    * changed license to AGPL.
 
