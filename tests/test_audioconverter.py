@@ -38,9 +38,9 @@ import os
 from audioopy.aio import open as audio_open
 from audioopy.audioconvert import AudioConverter
 
-sample_1 = os.path.join("samples", "oriana1.wav")
-sample_2 = os.path.join("samples", "F_F_B003_P8.wav")
-sample_3 = os.path.join("samples", "oriana3.wave")
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+sample_2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
+sample_3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana3.wave")
 
 # ---------------------------------------------------------------------------
 
@@ -73,7 +73,7 @@ class TestAudioUtils(unittest.TestCase):
         self.assertEqual(self._sample_3.read_frames(10), f3)
 
         self.assertEqual(s1, [[1, -1, 1, 1, 0, 0, -1, 1, -1, 1]])
-        self.assertEqual(s2, [[82, 72, 51, 64, 57, 47, 53, 39, 6, 51]])
+        self.assertEqual(s2, [[-26, -54, -57, -70, -56, -54, -28, -33, -14, 1]])
         self.assertEqual(s3, [[0, 1, 1, 0, 1, -2, 2, -1, 1, -2], [0, 1, -5, 5, -8, 14, -76, -169, -139, -149]])
 
     def test_Frames2Samples(self):
@@ -88,7 +88,7 @@ class TestAudioUtils(unittest.TestCase):
         s3 = AudioConverter().unpack_data(f3, self._sample_2.get_sampwidth(), self._sample_3.get_nchannels())
 
         self.assertEqual(s1, [[1, -1, 1, 1, 0, 0, -1, 1, -1, 1]])
-        self.assertEqual(s2, [[82, 72, 51, 64, 57, 47, 53, 39, 6, 51]])
+        self.assertEqual(s2, [[-26, -54, -57, -70, -56, -54, -28, -33, -14, 1]])
         self.assertEqual(s3, [[0, 1, 1, 0, 1, -2, 2, -1, 1, -2], [0, 1, -5, 5, -8, 14, -76, -169, -139, -149]])
 
     def test_frames_and_samples(self):

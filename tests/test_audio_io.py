@@ -42,9 +42,9 @@ from audioopy.aio import save_fragment as audio_save_fragment
 # ---------------------------------------------------------------------------
 
 TEMP = "tmp"
-sample_1 = os.path.join("samples", "oriana1.wav")
-sample_2 = os.path.join("samples", "F_F_B003_P8.wav")
-sample_3 = os.path.join("samples", "oriana3.wave")
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+sample_2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
+sample_3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana3.wave")
 
 # ---------------------------------------------------------------------------
 

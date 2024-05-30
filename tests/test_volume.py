@@ -41,7 +41,7 @@ from audioopy.audiovolume import AudioVolume
 
 # ---------------------------------------------------------------------------
 
-sample_1 = os.path.join("samples", "oriana1.wav")  # mono; 16000Hz; 16bits
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")  # mono; 16000Hz; 16bits
 
 # ---------------------------------------------------------------------------
 

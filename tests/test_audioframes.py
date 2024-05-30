@@ -41,11 +41,8 @@ from audioopy.audioopyexc import SampleWidthError
 from audioopy.audioopyexc import ChannelIndexError
 from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
-from audioopy.aio import save as audio_save
-from audioopy import AudioPCM
-from audioopy import Channel
 
-PROGRAM = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGRAM = os.path.dirname(os.path.abspath(__file__))
 sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono - 16kHz
 sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo - 16kHz
 sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono - 44.1kHz
@@ -127,6 +124,7 @@ class TestAudioFrames(unittest.TestCase):
             self.assertEqual(i + 1, audio.get_sample(i))
 
         # 16bits stereo
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, sampwidth=2, nchannels=2)
         for i in range(len(frames) // 2):
             self.assertEqual(i + 1, audio.get_sample(i))
@@ -147,8 +145,9 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 1, 1)
         self.assertEqual((0, 5), audio.minmax())
 
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
-        self.assertEqual((1, 5), audio.minmax())
+        self.assertEqual((1, 6), audio.minmax())
 
         audio = AudioFrames(b'', 2, 2)
         self.assertEqual((0, 0), audio.minmax())
@@ -166,7 +165,7 @@ class TestAudioFrames(unittest.TestCase):
         self.assertEqual(-0.54, AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).avg())
         self.assertEqual(-0.03, AudioFrames(self.frames_3, self._sample_3.get_sampwidth()).avg())
 
-        # With audioop (a 'long' was returned):
+        # With audioop (Python < 3.13) a 'long' was returned:
         #self.assertEqual(-1, sppasAudioFrames(self.frames_1, self._sample_1.get_sampwidth()).avg())
         #self.assertEqual(-1, sppasAudioFrames(self.frames_2, self._sample_2.get_sampwidth()).avg())
         #self.assertEqual(-1, sppasAudioFrames(self.frames_3, self._sample_3.get_sampwidth()).avg())
@@ -181,8 +180,12 @@ class TestAudioFrames(unittest.TestCase):
         self.assertEqual(1.5, audio.avg())
 
         # different_number_of_channels
+        with self.assertRaises(NumberFramesError):
+            AudioFrames(frames, 2, 2)
+
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
-        self.assertEqual(3., audio.avg())
+        self.assertEqual(3.5, audio.avg())
 
         # empty frames
         audio = AudioFrames(b'', 2, 2)
@@ -223,6 +226,7 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 1, 1)
         self.assertEqual(0, audio.cross())
 
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
         self.assertEqual(0, audio.cross())
 
@@ -242,6 +246,7 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 1, 1)
         self.assertEqual(0., audio.clipping_rate(0.1))
 
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
         self.assertEqual(0., audio.clipping_rate(0.1))
 
@@ -265,8 +270,9 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x04\x00\x08\x00\x0c\x00\x10\x00\x14\x00', audio.mul(4.))
 
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
-        self.assertEqual(b'\x02\x00\x04\x00\x06\x00\x08\x00\n\x00', audio.mul(2.))
+        self.assertEqual(b'\x02\x00\x04\x00\x06\x00\x08\x00\n\x00\x0c\x00', audio.mul(2.))
 
         audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.mul(2.2))
@@ -288,8 +294,9 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 1, 1)
         self.assertEqual(b'\x05\x04\x06\x04\x07\x04\x08\x04\t\x04', audio.bias(4))
 
+        frames = b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'
         audio = AudioFrames(frames, 2, 2)
-        self.assertEqual(b'\x03\x00\x04\x00\x05\x00\x06\x00\x07\x00', audio.bias(2))
+        self.assertEqual(b'\x03\x00\x04\x00\x05\x00\x06\x00\x07\x00\x08\x00', audio.bias(2))
 
         audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.bias(2))
@@ -354,7 +361,7 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(frames, 2, 1)
         self.assertEqual(frames, audio.resample(16000, 16000))
         self.assertEqual(b'\x01\x00\x03\x00\x05\x00', audio.resample(32000, 16000))
-        self.assertEqual(b'\x01\x00\x04\x00', audio.resample(48000, 16000))
+        self.assertEqual(b'\x02\x00\x04\x00', audio.resample(48000, 16000))
 
         audio = AudioFrames(frames, 2, 1)
         self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))

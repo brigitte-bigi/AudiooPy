@@ -44,9 +44,9 @@ from audioopy.audio import AudioPCM
 # ---------------------------------------------------------------------------
 
 TEMP = "tmp"
-sample_1 = os.path.join("samples", "oriana1.wav")
-sample_2 = os.path.join("samples", "oriana3.wave")  # stereo
-sample_3 = os.path.join("samples", "F_F_B003_P8.wav")
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+sample_2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana3.wave")  # stereo
+sample_3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
 
 # ---------------------------------------------------------------------------
 

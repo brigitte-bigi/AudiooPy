@@ -69,7 +69,7 @@ class textTranslate(object):
         :param lang: (str) The default language to fall back on
 
         """
-        self.__po = "po"
+        self.__po = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "po")
         self.__default = [lang]
         self.__lang = textTranslate.get_lang_list(lang)
 
@@ -166,6 +166,8 @@ class textTranslate(object):
                 translation = self.translation()
                 return _msg_id + translation.gettext(_msg_id)
             except:
+                import traceback
+                print(traceback.format_exc())
                 return ":ERROR -1: " + str(msg)
 
         # Translate

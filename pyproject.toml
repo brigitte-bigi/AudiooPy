@@ -52,6 +52,11 @@
     where = ["."]
     exclude = ["tests*", "samples", "docs"]
 
+[tool.setuptools.package-data]
+    # Data files included in the package that need to be installed
+    po = ["*.mo"]
+    # "*" = ["*"]
+
 # -------------------
 # Code tests
 # -------------------
@@ -75,7 +80,7 @@
         "@(abc\\.)?abstractmethod"]
 
 [tool.coverage.run]
-    source_pkgs = ["whakerpy"]
+    source_pkgs = ["audioopy"]
     command_line = "-m pytest"
     omit = [
         "*/test*",

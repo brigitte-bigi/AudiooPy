@@ -41,8 +41,8 @@ from audioopy.audio import AudioPCM
 from audioopy.audioopyexc import ChannelIndexError
 from audioopy.audioopyexc import AudioError
 
-sample_1 = os.path.join("samples", "oriana1.wav")
-sample_3 = os.path.join("samples", "oriana3.wave")
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+sample_3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana3.wave")
 
 # ---------------------------------------------------------------------------
 
