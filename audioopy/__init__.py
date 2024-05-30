@@ -42,10 +42,11 @@ from .channelsmixer import ChannelMixer
 from .basevolume import BaseVolume
 from .audiovolume import AudioVolume
 from .channelvolume import ChannelVolume
+from .ipus import ChannelSilences
 
 __author__ = "Brigitte Bigi"
 __copyright__ = "Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France"
-__version__ = "0.3"
+__version__ = "0.4"
 __all__ = [
     "AudioPCM",
     "AudioFrames",
@@ -56,5 +57,6 @@ __all__ = [
     "ChannelMixer",
     "BaseVolume",
     "AudioVolume",
-    "ChannelVolume"
+    "ChannelVolume",
+    "ChannelSilences"
 ]
