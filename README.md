@@ -21,7 +21,7 @@ Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
 
 ### Uses cases
 
-You have an audio file, and you want to apply some operations the Python `audioop` library was doing before its removal of the distribution.
+Either, you have an audio file, and you want to apply some operations the Python `audioop` library was doing before its removal of the distribution.
 Or, you have a speech audio file, and you want to detect automatically speech segments, also called IPUs - Inter-Pausal Units. 
 
 And... You don't want to install a bunch of other libraries! Then AudiooPy is the library you need.
@@ -29,8 +29,6 @@ And... You don't want to install a bunch of other libraries! Then AudiooPy is th
 ### Features
 
 AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
-
-> AudiooPy is self-implemented, **it does not require any other external library**.
 
 Among others, it allows the followings:
 
@@ -44,11 +42,13 @@ Among others, it allows the followings:
 
 ### Main advantages
 
+> AudiooPy is self-implemented, **it does not require any other external library**.
+
 - easily customizable: it's a pure python library in Object-Oriented Programming
 - open-source: easily add new features and functionalities 
 - scalable: no limit to support numerous audio files
 - portable: can be used on any system - as soon as python is available
-- reliable: highly-tested and the search for IPUs is scientifically validated 
+- reliable: code is tested at 67%, and the search for IPUs is scientifically validated 
 
 
 ## Install AudiooPy

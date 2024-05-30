@@ -10,7 +10,7 @@ Laboratoire Parole et Langage, Aix-en-Provence, France
 See the accompanying LICENSE file for details.
 
 A contributing author is a person or company who contributed code that
-is *now* part of AudiooPy.
+is part of AudiooPy.
 
 For the purpose of copyright and licensing, this is the official list
 of contributing authors.
@@ -18,9 +18,9 @@ of contributing authors.
 -------------------------------------------------------------------------
 
 AudiooPy was extracted from its original software SPPAS by its author.
-Main author, contributor, maintainer, developer:
+Main author, contributor, maintainer, developer of both SPPAS and AudiooPy:
 
-    * Brigitte Bigi - https://sppas.org/bigi/
+    * Brigitte Bigi - https://sppas.org/bigi/ - <contact@sppas.org>
 
 Contributors:
 

@@ -40,27 +40,65 @@ import math
 
 
 class BaseVolume(object):
-    """A base class to estimate the volume.
+    """A base class to estimate the rms - root-mean-square.
+
+    It provides a framework for estimating and analyzing the volume (rms)
+    of a signal over a specified window length. It includes methods to
+    calculate various statistical measures such as mean, median, variance,
+    standard deviation, and z-scores of the volume values.
+
+    The main functionalities of the BaseVolume class include:
+
+    - Estimating the volume (RMS) of a signal.
+    - Calculating statistical measures such as mean, median, variance,
+      standard deviation, and z-scores.
+    - Providing access to individual volume values and the entire list of volumes.
+
+    :example:
+    >>>bv = BaseVolume(win_len=0.02)
+    >>>bv._volumes = [0.1, 0.2, 0.3, 0.4, 0.5]
+    >>>print(bv.mean())
+    0.3
+    >>>print(bv.max())
+    0.5
+    >>>print(bv.zscores())
+    [-1.2649110640673518, -0.6324555320336759, 0.0, 0.6324555320336759, 1.2649110640673518]
 
     """
-    def __init__(self, win_len=0.01):
+    def __init__(self, win_len: float = 0.01):
         """Create a BaseVolume instance.
 
         :param win_len: (float) Size of the window (in seconds)
+        :raises: ValueError: if win_len is not a float
 
         """
         self._volumes = list()
         self._rms = 0.
-        self._winlen = float(win_len)
+        self._winlen = 0.01
+        self.set_winlen(win_len)
 
     # -----------------------------------------------------------------------
 
     def get_winlen(self):
         """Return the windows length used to estimate the volume values.
         
-        :returns: (float) Duration in seconds.
+        :return: (float) Duration in seconds.
 
         """
+        return self._winlen
+
+    # -----------------------------------------------------------------------
+
+    def set_winlen(self, win_len: float):
+        """Fix the windows length used to estimate the volume values.
+
+        :param win_len: (float) Size of the window (in seconds)
+        :return: (float) Assigned value for the window length.
+
+        """
+        win_len = float(win_len)
+        if 0.002 <= win_len <= 0.2:
+            self._winlen = win_len
         return self._winlen
 
     # -----------------------------------------------------------------------
@@ -75,10 +113,11 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def volume_at(self, index):
+    def volume_at(self, index: int):
         """Return the value of the volume at a given index.
         
         :return: (float)
+        :raise: IndexError: if index is out of range
 
         """
         return self._volumes[index]
@@ -160,8 +199,10 @@ class BaseVolume(object):
     # -----------------------------------------------------------------------
 
     def variance(self):
-        """Return the variance of RMS values.
-        
+        """Return the real variance of RMS values.
+
+        variance is 1/N * sum[(i-rms_mean)^2]
+
         :return: (float) Return the variance or 0. if no values.
 
         """
@@ -169,12 +210,14 @@ class BaseVolume(object):
             return 0.
 
         rms_mean = self.mean()
-        return math.fsum(pow(i-rms_mean, 2) for i in self._volumes) / (len(self._volumes))
+        return math.fsum(pow(i-rms_mean, 2) for i in self._volumes) / float(len(self._volumes))
 
     # -----------------------------------------------------------------------
 
     def stdev(self):
         """Return the standard deviation of RMS values.
+
+        stdev is sqrt(variance)
         
         :return: (float) Return the stdev or 0. if no values.
 
@@ -191,9 +234,11 @@ class BaseVolume(object):
         :return: (float) coefficient of variation given as a percentage.
 
         """
-        percent_mean = self.mean() * 100.
-        if round(percent_mean, 2) == 0.:
+        m = self.mean()
+        if m < 0.001:
             return 0.
+
+        percent_mean = m * 100.
         return self.stdev() / percent_mean
 
     # -----------------------------------------------------------------------
@@ -207,7 +252,7 @@ class BaseVolume(object):
 
         """
         if len(self._volumes) == 0:
-            return 0.
+            return []
 
         all_scores = [0.] * len(self._volumes)
         mean = self.mean()
@@ -229,6 +274,8 @@ class BaseVolume(object):
             return 0.
         return self.stdev() / float(math.sqrt(len(self._volumes)))
 
+    # -----------------------------------------------------------------------
+    # Overloads
     # -----------------------------------------------------------------------
 
     def __len__(self):
