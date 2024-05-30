@@ -69,12 +69,26 @@ class SearchForIPUs(ChannelSilences):
     def __init__(self, channel: Channel, win_len: float = 0.02):
         """Create a new SearchIPUs instance.
 
+        The class is particularly useful for identifying segments of speech
+        bounded by silent pauses.
+
+        Fields:
+
+        - _win_len (inherited): Window length for RMS estimation.
+        - _vagueness (inherited): Windows length to refine the silence boundaries estimation.
+        - _channel (inherited): Channel instance to use.
+        - _min_sil_dur: Minimum duration for a silence.
+        - _min_ipu_dur: Minimum duration for an IPU.
+        - _vol_threshold: Volume threshold for silence detection.
+        - _auto_threshold: Automatically estimated volume threshold for silence detection.
+        - _shift_start: Start shift value.
+        - _shift_end: End shift value.
+
         :param channel: (Channel)
 
         """
         super(SearchForIPUs, self).__init__(channel, win_len, win_len / 4.)
 
-        self._win_length = win_len
         self._min_sil_dur = SearchForIPUs.DEFAULT_MIN_SIL_DUR
         self._min_ipu_dur = SearchForIPUs.DEFAULT_MIN_IPU_DUR
         self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
@@ -96,18 +110,8 @@ class SearchForIPUs(ChannelSilences):
         return self.track_data(tracks)
 
     # -----------------------------------------------------------------------
-
-    def get_channel(self) -> Channel:
-        """Return the channel."""
-        return self._channel
-
-    # -----------------------------------------------------------------------
     # Getters for members
     # -----------------------------------------------------------------------
-
-    def get_win_length(self) -> float:
-        """Return the window' length used to estimate the RMS."""
-        return self._win_length
 
     def get_vol_threshold(self) -> int:
         """Return the initial volume threshold used to search for silences."""
@@ -143,7 +147,7 @@ class SearchForIPUs(ChannelSilences):
         :param w: (float) between 0.01 and 0.04.
 
         """
-        self._win_length = max(float(w), 0.002)
+        self._win_len = max(float(w), 0.002)
 
         if self._channel is not None:
             self.set_channel(self._channel)
@@ -262,9 +266,7 @@ class SearchForIPUs(ChannelSilences):
 
         # Get the (from_pos, to_pos) of the tracks during more than
         # a given duration and shift these values (from-start; to+end)
-        tracks = self.extract_tracks(self._min_ipu_dur,
-                                     self._shift_start,
-                                     self._shift_end)
+        tracks = self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
 
         # Convert the (from_pos, to_pos) of tracks into (from_time, to_time)
         if time_domain is True:

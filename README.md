@@ -48,7 +48,7 @@ Among others, it allows the followings:
 - open-source: easily add new features and functionalities 
 - scalable: no limit to support numerous audio files
 - portable: can be used on any system - as soon as python is available
-- reliable: code is tested at 67%, and the search for IPUs is scientifically validated 
+- reliable: code is tested at 73%, and the search for IPUs is scientifically validated 
 
 
 ## Install AudiooPy

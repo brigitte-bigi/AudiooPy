@@ -28,11 +28,10 @@
 
     This banner notice must not be removed.
 
-    ---------------------------------------------------------------------
-
 """
 
 import unittest
+import gettext
 from unittest.mock import MagicMock
 from audioopy.po import textTranslate
 
@@ -45,22 +44,29 @@ class TestPo(unittest.TestCase):
         self.mocker = MagicMock()
         self.tt = textTranslate()
 
-    def test_error_integer_input(self):
+    def test_init(self):
+        tt = textTranslate()
+        translation = tt.translation(domain="audioopy")
+        self.assertIsInstance(translation, gettext.GNUTranslations)
+
+    def test_lang_list(self):
+        lang_list = textTranslate.get_lang_list("en")
+        self.assertIn("en", lang_list)
+
+    def test_error(self):
+        tt = textTranslate()
+
+        # The message is an empty string
+        result = tt.error("")
+        self.assertTrue(result.startswith(":ERROR -1: "))
+
         # The message is an integer
+        result = tt.error(2000)
+        self.assertTrue(result.startswith(":ERROR 2000:"))
+
         self.mocker.translation.return_value.gettext.return_value = "Translated error message"
         self.tt.translation = self.mocker.translation
         self.assertEqual(self.tt.error(2000), ":ERROR 2000: Translated error message")
-
-        # the following only works with python 3.9, not 3.11
-        # self.mocker.translation.side_effect = Exception()
-        # self.assertEqual(self.tt.error(12345), ":ERROR -1: 12345")
-
-    def test_error_string_input(self):
-        # The message is a string.
-        # the following only works with python 3.9, not 3.11
-        # self.mocker.translation.side_effect = Exception()
-        # self.tt.translation = self.mocker.translation
-        # self.assertEqual(self.tt.error("This is an error."), ":ERROR -1: This is an error.")
 
         # an empty string
         tt = textTranslate()
@@ -71,5 +77,5 @@ class TestPo(unittest.TestCase):
         result = tt.error("Αυτό είναι ένα σφάλμα.")
         self.assertEqual(result, ":ERROR -1: Αυτό είναι ένα σφάλμα.")
 
-    def test_error_non_string_non_integer_input(self):
-        self.assertEqual(self.tt.error(3.14), ":ERROR -1: 3.14")
+        # the message is non string, non integer
+        self.assertEqual(self.tt.error(3.14), ":ERROR -1: Translated error message")

@@ -68,8 +68,16 @@ class ChannelSilences(object):
         The maximum value of vagueness is win_len.
 
         """
-        self._win_len = win_len
-        self._vagueness = vagueness
+        win_len = float(win_len)
+        if 0.001 <= win_len <= 0.2:
+            self._win_len = win_len
+        else:
+            if win_len > 0.1:
+                self._win_len = 0.2
+            else:
+                self._win_len = 0.01
+
+        self._vagueness = min(float(vagueness), self._win_len)
 
         self._channel = None
         self.__volume_stats = None
@@ -79,6 +87,12 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
     # Getters and setters
+    # -----------------------------------------------------------------------
+
+    def get_win_length(self) -> float:
+        """Return the window' length used to estimate the RMS."""
+        return self._win_len
+
     # -----------------------------------------------------------------------
 
     def set_vagueness(self, vagueness: float) -> None:
@@ -94,6 +108,12 @@ class ChannelSilences(object):
     def get_vagueness(self) -> float:
         """Return the vagueness value."""
         return self._vagueness
+
+    # -----------------------------------------------------------------------
+
+    def get_channel(self) -> Channel:
+        """Return the channel."""
+        return self._channel
 
     # -----------------------------------------------------------------------
 
@@ -114,7 +134,7 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
 
-    def get_volstats(self) -> ChannelVolume:
+    def get_volstats(self) -> ChannelVolume | None:
         """Return the RMS values estimated on the channel."""
         return self.__volume_stats
 
@@ -157,7 +177,7 @@ class ChannelSilences(object):
     # -----------------------------------------------------------------------
 
     def track_data(self, tracks: list) -> None:
-        """Estimate the track' data: a set of frames for each track.
+        """Estimate the tracks data: a set of frames for each track.
 
         :param tracks: (list of tuples) List of (from_pos,to_pos)
         :raises: TypeError: Invalid given tracks
@@ -297,11 +317,9 @@ class ChannelSilences(object):
         if vmedian > vmean:
             logging.debug('The RMS distribution need to be normalized.')
             rms_threshold = volumes[int(0.85 * len(volumes))]
-            nb = 0
             for i, v in enumerate(self.__volume_stats):
                 if v > rms_threshold:
                     self.__volume_stats.set_volume_value(i, rms_threshold)
-                    nb += 1
 
             vmean = self.__volume_stats.mean()
             vmedian = self.__volume_stats.median()
@@ -330,6 +348,7 @@ class ChannelSilences(object):
         else:
             logging.debug(' ... threshold: normal estimator')
 
+        threshold = int(threshold)
         logging.info('Threshold value for the search of silences: {:d}'.format(threshold))
 
         return threshold

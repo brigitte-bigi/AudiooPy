@@ -5,19 +5,10 @@
 :contact: contact@sppas.org
 :summary: Translation system based on gettext with po/mo files.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file is part of AudiooPy
 ..
-    ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024  Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -37,10 +28,9 @@
 
     This banner notice must not be removed.
 
-    ---------------------------------------------------------------------
-
 """
 
+from __future__ import annotations
 import sys
 import gettext
 import locale
@@ -53,18 +43,35 @@ import os
 class textTranslate(object):
     """Fix the domain to translate messages and to activate the gettext method.
 
+    The textTranslate class is designed to handle the translation of messages
+    using the GNU gettext library. It sets up the translation environment based
+    on the specified or default language and provides methods to translate
+    messages and handle errors with appropriate translations.
+
+    :Example:
+    >>> # Create an instance of textTranslate with default language 'en'
+    >>> translator = textTranslate()
+    >>> # Get the translation object for the domain 'audioopy'
+    >>> _ = textTranslate().translation().gettext
+    >>> # Translate a message
+    >>> my_string = _("Some string in the domain.")
+    >>> # Handle an error message
+    >>> error_message = translator.error(2000)
+    >>> print(error_message)
+
     The locale is used to set the language, default is 'en'.
     The path to search for a domain translation is the one of the 'po' folder.
 
-    :Example:
-
-        >>> _ = textTranslate().translation().gettext
-        >>> my_string = _("Some string in the domain.")
-
     """
 
-    def __init__(self, lang="en"):
+    def __init__(self, lang: str = "en"):
         """Create a textTranslate instance.
+
+        Fields:
+
+        - __po: Path to the 'po' folder containing the translation files.
+        - __default: List containing the default language.
+        - __lang: List of languages derived from the system's locale and the specified default language.
 
         :param lang: (str) The default language to fall back on
 
@@ -75,29 +82,23 @@ class textTranslate(object):
 
     # ------------------------------------------------------------------------
 
-    def translation(self, domain="audioopy"):
+    def translation(self, domain: str = "audioopy"):
         """Create the GNUTranslations for a given domain.
 
         A domain corresponds to a .po file of the language in the 'po' folder
         of the package.
 
         :param domain: (str) Name of the domain.
-        :returns: (GNUTranslations)
+        :return: (GNUTranslations)
 
         """
-        try:
-            # Install translation for the local language + English
-            t = gettext.translation(domain, self.__po, self.__lang)
-            t.install()
+        # Try to enable translation with the given domain and language
+        t = self._install_translation(domain, self.__lang)
+        if t is None:
+            # Try with the default language
+            t = self._install_translation(domain, self.__default)
+        if t is not None:
             return t
-        except:
-            try:
-                # Install translation for English only
-                t = gettext.translation(domain, self.__po, self.__default)
-                t.install()
-                return t
-            except IOError:
-                pass
 
         # No language installed. The messages won't be translated;
         # at least they are simply returned.
@@ -105,8 +106,20 @@ class textTranslate(object):
 
     # ------------------------------------------------------------------------
 
+    def _install_translation(self, domain, languages):
+        """Instantiate the GNUTranslations for a given domain."""
+        try:
+            t = gettext.translation(domain, self.__po, languages)
+            t.install()
+        except IOError:
+            t = None
+
+        return t
+
+    # ------------------------------------------------------------------------
+
     @staticmethod
-    def get_lang_list(default="en"):
+    def get_lang_list(default: str = "en") -> list:
         """Return the list of languages depending on the default locale.
 
         At a first stage, the language is fixed with the default locale.
@@ -143,13 +156,13 @@ class textTranslate(object):
                                 "{:s}".format(lc[0]))
 
         except Exception as e:
-            logging.error("Can't get the system default locale: {}".format(e))
+            logging.error(f"Can't get the system default locale: {e}")
 
         return lc
 
     # ------------------------------------------------------------------------
 
-    def error(self, msg):
+    def error(self, msg: str | int) -> str:
         """Return the error message from gettext with its number.
 
         :param msg: (str or int) Error identifier
@@ -165,9 +178,8 @@ class textTranslate(object):
             try:
                 translation = self.translation()
                 return _msg_id + translation.gettext(_msg_id)
-            except:
-                import traceback
-                print(traceback.format_exc())
+            except Exception as e:
+                logging.error(f"An unexpected error occurred: {e}")
                 return ":ERROR -1: " + str(msg)
 
         # Translate
