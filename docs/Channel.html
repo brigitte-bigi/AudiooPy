@@ -7,18 +7,19 @@
             <title>AudiooPy doc</title>
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
             <link rel="stylesheet" href="./wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./wexa_statics/css/cards.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/layout.css" type="text/css" />
             <link rel="stylesheet" href="./wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/light.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/code.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/code.css" type="text/css" />
+
             <script src="./wexa_statics/js/purejs-tools/OnLoadManager.js" type="application/javascript"></script>
+            <script src="./wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
+            <script src="./wexa_statics/js/accessibility.js" type="text/javascript"></script>
             <script src="./wexa_statics/js/book.js" type="application/javascript"></script>
             <script type="application/javascript">
                 OnLoadManager.addLoadFunction(() => {
                     let book = new Book("main-content");
-                    book.delete_html_tags("h1")
-                    book.add_html_tags("h5")
                     book.fill_table(false);
                 });
             </script>
@@ -27,75 +28,76 @@
        <body class="light">
         <header>
 
-                <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
-                </a>
+            </a>
+            <nav>
+                <ul>
+                    <li>
+                        <button role="menuitem" class="print-off" onclick="accessibility_manager.switch_contrast_scheme()" aria-label="Change contrast">
+                            <img class="nav-item-img" src="./wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="print-off" role="menuitem" onclick="accessibility_manager.switch_color_scheme()" aria-label="Change theme color" >
+                            <img class="nav-item-img" src="./wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
         
+    <h1>AudiooPy 0.4</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.3</h1>
+    <h1>AudiooPy 0.4</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     <ul>
-<li><a role="button" tabindex="0" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
 <li><a role="button" tabindex="0" href="AudioConverter.html"> &uarr; Prev. Class</a></li>
 <li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
 <li><a role="button" tabindex="0" href="ChannelFrames.html"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">Clamming</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
 </nav>
-    <main id="main-content" class="toc-shift">
-    <div id="toc-content">
-    <h1>AudiooPy 0.3</h1>
-    <section id="#audioopy">    <h2>Module audioopy</h2>
+    <main id="main-content">
+    <section id="#audioopy">    <h1>Module audioopy</h1>
 <section id="#Channel">
-<h3>Class Channel</h3>
+<h2>Class Channel</h2>
 
-<h4 id="#description_Channel">Description</h4>
+<section>
+<h3 id="#description_Channel">Description</h3>
     <article class="docstring">
 <p><em>Manage data and information of a channel.</em></p>
 
-<p></p>
-
-<p></p>
-
     </article>
-<h4 id="#constructor_Channel">Constructor</h4>
+</section>
+<section>
+<h3 id="#constructor_Channel">Constructor</h3>
     <article class="docstring">
 <p><em>Create a sppasChannel instance.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>framerate</strong>: (<em>int</em>) The frame rate of this channel, in Hertz.</li>
-</ul>
-
-<ul>
 <li><strong>sampwidth</strong>: (<em>int</em>) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.</li>
-</ul>
-
-<ul>
 <li><strong>frames</strong>: (<em>bytes</em>) The frames represented by a string.</li>
 </ul>
 
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="16096_collapse_id" aria-expanded="false" aria-controls="16096_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="16096_expand_id" aria-labelledby="16096_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">framerate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">sampwidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a sppasChannel instance.</span>
 
@@ -113,28 +115,21 @@ View Source
     <span class="bp">self</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-<h4 id="#public_fct_Channel">Public functions</h4>
+</section>
 <section>
-<h5>set_frames</h5>
+<h3 id="#public_fct_Channel">Public functions</h3>
+<h4>set_frames</h4>
 
     <article class="docstring">
 <p><em>Set new frames to the channel.</em></p>
 
-<p></p>
+<p>It is supposed the sampwidth and framerate are the same as the
+current ones.</p>
 
-<p>It is supposed the sampwidth and framerate are the same as the</p>
-
-<p>current ones.</p>
-
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>frames</strong>: (<em>str</em>) the new frames</li>
@@ -143,13 +138,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="59902_collapse_id" aria-expanded="false" aria-controls="59902_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="59902_expand_id" aria-labelledby="59902_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Set new frames to the channel.</span>
 
@@ -162,22 +154,15 @@ View Source
     <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="n">frames</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>set_sampwidth</h5>
+<h4>set_sampwidth</h4>
 
     <article class="docstring">
 <p><em>Set a new samples width to the channel.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>sampwidth</strong>: (<em>int</em>) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.</li>
@@ -186,13 +171,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="26095_collapse_id" aria-expanded="false" aria-controls="26095_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="26095_expand_id" aria-labelledby="26095_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Set a new samples width to the channel.</span>
 
@@ -205,22 +187,15 @@ View Source
     <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="n">sampwidth</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>set_framerate</h5>
+<h4>set_framerate</h4>
 
     <article class="docstring">
 <p><em>Set a new framerate to the channel.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>framerate</strong>: (<em>int</em>) The frame rate of this channel, in Hertz. A value between 8000 and 192000</li>
@@ -229,13 +204,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="68808_collapse_id" aria-expanded="false" aria-controls="68808_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="68808_expand_id" aria-labelledby="68808_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">framerate</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Set a new framerate to the channel.</span>
 
@@ -250,34 +222,21 @@ View Source
         <span class="k">raise</span> <span class="n">FrameRateError</span><span class="p">(</span><span class="n">framerate</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_frames</h5>
+<h4>get_frames</h4>
 
     <article class="docstring">
 <p><em>Return some frames from the current position.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>chunck_size</strong>: (<em>int</em>) the size of the chunk to return. None for all frames of the channel.</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>str</em>) the frames</li>
@@ -286,13 +245,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="95183_collapse_id" aria-expanded="false" aria-controls="95183_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="95183_expand_id" aria-labelledby="95183_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunck_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return some frames from the current position.</span>
 
@@ -313,26 +269,17 @@ View Source
     <span class="k">return</span> <span class="n">f</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_nframes</h5>
+<h4>get_nframes</h4>
 
     <article class="docstring">
 <p><em>Return the number of frames.</em></p>
 
-<p></p>
-
 <p>A frame has a length of (sampwidth) bytes.</p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) the total number of frames</li>
@@ -341,13 +288,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="27235_collapse_id" aria-expanded="false" aria-controls="27235_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="27235_expand_id" aria-labelledby="27235_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_nframes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the number of frames.</span>
 
@@ -359,22 +303,15 @@ View Source
     <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_framerate</h5>
+<h4>get_framerate</h4>
 
     <article class="docstring">
 <p><em>Return the frame rate, in Hz.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) the frame rate of the channel</li>
@@ -383,13 +320,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="40327_collapse_id" aria-expanded="false" aria-controls="40327_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="40327_expand_id" aria-labelledby="40327_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the frame rate, in Hz.</span>
 
@@ -399,22 +333,15 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_sampwidth</h5>
+<h4>get_sampwidth</h4>
 
     <article class="docstring">
 <p><em>Return the sample width.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) the sample width of the channel</li>
@@ -423,13 +350,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="87439_collapse_id" aria-expanded="false" aria-controls="87439_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="87439_expand_id" aria-labelledby="87439_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the sample width.</span>
 
@@ -439,22 +363,15 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_cross</h5>
+<h4>get_cross</h4>
 
     <article class="docstring">
 <p><em>Return the number of zero crossings.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) number of zero crossing</li>
@@ -463,13 +380,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="95994_collapse_id" aria-expanded="false" aria-controls="95994_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="95994_expand_id" aria-labelledby="95994_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_cross</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the number of zero crossings.</span>
 
@@ -480,22 +394,15 @@ View Source
     <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">cross</span><span class="p">()</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>rms</h5>
+<h4>rms</h4>
 
     <article class="docstring">
 <p><em>Return the root-mean-square of the channel.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) the root-mean-square of the channel</li>
@@ -504,13 +411,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="72526_collapse_id" aria-expanded="false" aria-controls="72526_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="72526_expand_id" aria-labelledby="72526_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">rms</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the root-mean-square of the channel.</span>
 
@@ -521,34 +425,21 @@ View Source
     <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>clipping_rate</h5>
+<h4>clipping_rate</h4>
 
     <article class="docstring">
 <p><em>Return the clipping rate of the frames.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>factor</strong>: (<em>float</em>) An interval to be more precise on clipping rate. It will consider that all frames outside the interval are clipped. Factor has to be between 0 and 1.</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) the clipping rate</li>
@@ -557,13 +448,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="66142_collapse_id" aria-expanded="false" aria-controls="66142_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="66142_expand_id" aria-labelledby="66142_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">clipping_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the clipping rate of the frames.</span>
 
@@ -577,22 +465,15 @@ View Source
     <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">clipping_rate</span><span class="p">(</span><span class="n">factor</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>get_duration</h5>
+<h4>get_duration</h4>
 
     <article class="docstring">
 <p><em>Return the duration of the channel, in seconds.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) the duration of the channel</li>
@@ -601,13 +482,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="16071_collapse_id" aria-expanded="false" aria-controls="16071_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="16071_expand_id" aria-labelledby="16071_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_duration</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the duration of the channel, in seconds.</span>
 
@@ -617,36 +495,22 @@ View Source
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">())</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>extract_fragment</h5>
+<h4>extract_fragment</h4>
 
     <article class="docstring">
 <p><em>Extract a fragment between the beginning and the end.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>begin</strong>: (<em>int</em>: number of frames) the beginning of the fragment to extract</li>
-</ul>
-
-<ul>
 <li><strong>end</strong>: (<em>int</em>: number of frames) the end of the fragment to extract</li>
 </ul>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(Channel) the fragment extracted.</li>
@@ -655,13 +519,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="39102_collapse_id" aria-expanded="false" aria-controls="39102_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="39102_expand_id" aria-labelledby="39102_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">extract_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">begin</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract a fragment between the beginning and the end.</span>
 
@@ -697,13 +558,10 @@ View Source
     <span class="k">return</span> <span class="n">Channel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>tell</h5>
+<h4>tell</h4>
 
     <article class="docstring">
 <p><em>Return the current position.</em></p>
@@ -711,25 +569,19 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="14455_collapse_id" aria-expanded="false" aria-controls="14455_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="14455_expand_id" aria-labelledby="14455_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">tell</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the current position.&quot;&quot;&quot;</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>rewind</h5>
+<h4>rewind</h4>
 
     <article class="docstring">
 <p><em>Set the position to 0.</em></p>
@@ -737,34 +589,24 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="76119_collapse_id" aria-expanded="false" aria-controls="76119_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="76119_expand_id" aria-labelledby="76119_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">rewind</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Set the position to 0.&quot;&quot;&quot;</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="mi">0</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>seek</h5>
+<h4>seek</h4>
 
     <article class="docstring">
 <p><em>Fix the current position.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>position</strong>: (<em>int</em>)</li>
@@ -773,13 +615,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="91508_collapse_id" aria-expanded="false" aria-controls="91508_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="91508_expand_id" aria-labelledby="91508_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">seek</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">position</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the current position.</span>
 
@@ -789,39 +628,31 @@ View Source
     <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">position</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">)</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">))</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
 </section>
-<h4 id="#overloads_{:s}">Overloads</h4>
 <section>
-<h5>__str__</h5>
+<h3 id="#overloads_Channel">Overloads</h3>
+<h4>__str__</h4>
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="29229_collapse_id" aria-expanded="false" aria-controls="29229_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="29229_expand_id" aria-labelledby="29229_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="s1">&#39;Channel: framerate </span><span class="si">%d</span><span class="s1">, sampleswidth </span><span class="si">%d</span><span class="s1">, position </span><span class="si">%d</span><span class="s1">, nframes </span><span class="si">%d</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">))</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
 </section>
-</section>    </section>    </div>
-    </main>
+</section>    </section>    </main>
     
             <footer>
                 <p class="copyright">Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
             </footer>
-            
-            <script src="./statics/accordion.js" type="text/javascript"></script>
         
 </body>
 </html>

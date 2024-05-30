@@ -25,40 +25,60 @@
 #
 # ---------------------------------------------------------------------------
 
-import audioopy
 import sys
+import logging
+
+import audioopy
+import audioopy.aio
+import audioopy.ipus
 try:
-    import clamming
+    from clamming import ClamsModules
+    from clamming import ExportOptions
 except ImportError:
     print("This program requires `Clamming` documentation generator.")
-    print("It can be installed with: pip install Clamming.")
+    print("It can be installed with: pip install ClammingPy.")
     print("See <https://pypi.org/project/Clamming/> for details.")
     sys.exit(-1)
 
+# ---------------------------------------------------------------------------
+logging.getLogger().setLevel(0)
 
-# List of modules to be documented.
+# -------------------------------------------------
+# List of modules to be documented: automatically create the documentation of
+# all known classes of the following 'audioopy' packages.
+# -------------------------------------------------
 packages = list()
-# Automatically create the documentation of all known classes of 'AudiooPy'.
-packages.append(clamming.ClamsPack(audioopy))
+packages.append(audioopy.aio)
+packages.append(audioopy)
+packages.append(audioopy.ipus)
 
-# Options for HTML exportation
-html_export = clamming.HTMLDocExport()
-html_export.software = 'AudiooPy ' + audioopy.__version__
-html_export.copyright = audioopy.__copyright__
-html_export.title = 'AudiooPy doc'
+# ----------------------------
+# Options for exportation
+# ----------------------------
+opts_export = ExportOptions()
+opts_export.software = 'AudiooPy ' + audioopy.__version__
+opts_export.copyright = audioopy.__copyright__
+opts_export.url = 'https://audioopy.sourceforge.io'
+opts_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
-html_export.wexa_statics = './wexa_statics'
-html_export.statics = './statics'
+opts_export.wexa_statics = './wexa_statics'
+opts_export.statics = './statics'
 # ... the theme must correspond to a statics/<theme>.css file
-html_export.theme = 'light'
+opts_export.theme = 'light'
 # ... the favicon and icon are files in the statics folder
-html_export.favicon = 'audioopy32x32.ico'
-html_export.icon = 'audioopy.png'
+opts_export.favicon = 'audioopy32x32.ico'
+opts_export.icon = 'audioopy.png'
+opts_export.readme = True
+
+# -------------------------------------------------
+# Generate documentation
+# -------------------------------------------------
+clams_modules = ClamsModules(packages)
 
 # Export documentation into HTML files.
 # One .html file = one documented class.
-clamming.ClamsPack.html_export_packages(packages, "docs", html_export)
+clams_modules.html_export_packages("docs", opts_export, "README.md")
 
 # Export documentation into a Markdown file.
 # One .md file = one documented module.
-clamming.ClamsPack.markdown_export_packages(packages, "docs", html_export)
+clams_modules.markdown_export_packages("docs", opts_export)

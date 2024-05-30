@@ -6,20 +6,16 @@
 AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
 
 Among others, it allows the followings:
+
 - Audio reader/writer for wav -- based on Python standard library
 - Manipulate raw audio data
 - Audio mixer
 - Channels extractor
 - Channels mixer
 - Automated calculation of statistical descriptors for audio data
-- High-fidelity automatic detection of sounding segments - also called IPUs. See: <https://hal.archives-ouvertes.fr/hal-03697808>
+- High-fidelity **automatic detection of sounding segments in speech** - also called "Search for IPUs". See: <https://hal.archives-ouvertes.fr/hal-03697808>
 
 > AudiooPy is self-implemented, **it does not require any other external library**.
-
-
-## License
-
-AudiooPy is an open source library under the terms of the GNU General Public License version 3.
 
 
 ## Install AudiooPy
@@ -130,38 +126,56 @@ It was extracted from its original software in 2024 by the author to lead its ow
 
 
 
-# The developer's corner
+## Help / How to contribute
 
-## Create a wheel
-
-AudiooPy is no system dependent. Information to build its wheel are stored into the file `pyproject.toml`. 
-The universal wheel is created with: `python -m build`
+If you plan to contribute to the code or to report a bug, please send an e-mail to the author.
+Any and all constructive comments are welcome.
 
 
+## License/Copyright
 
-## Help / Contribute
+See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.
 
-If you plan to contribute to the code or if you want to report a bug, please send an e-mail to the author.
+Copyright (C) 2011-2024 Brigitte Bigi - Laboratoire Parole et Langage, Aix-en-Provence, France
 
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-## Author / Copyright
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
 
-Copyright (C) 2024 - Brigitte Bigi - <contact@sppas.org>
-Laboratoire Parole et Langage, Aix-en-Provence, France.
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
 ## Changes
 
 - Version 0.1: 
-  - Initial version, extracted from SPPAS 4.17.
-  - A few self-implemented functions into AudioFrames() instead of using 'audioop' standard library.
+
+    * Initial version, extracted from SPPAS 4.17.
+    * A few self-implemented functions into AudioFrames() instead of using 'audioop' standard library.
   
 - Version 0.2:
-  - Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
-  - Added function clip() in AudioFrames().
-  - Added the error number 2090: NumberFramesError.
-  - Updated scripts
+
+    * Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
+    * Added function clip() in AudioFrames().
+    * Added the error number 2090: NumberFramesError.
+    * Updated scripts
 
 - Version 0.3:
-  - resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz)
+
+    * resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz)
+
+
+- Version 0.4:
+
+    * includes the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
+
+
+
+
 

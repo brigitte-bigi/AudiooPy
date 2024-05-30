@@ -48,8 +48,8 @@ The algorithm finally re-groups neighboring silent intervals that resulted becau
 
 From our experience of distributing this tool, we received users’ feedback. They allowed us to improve the values to be fixed by default this paper mentioned previously. These feedbacks also resulted in adding the following two options:
 
-– move systematically the boundary of the beginning of all IPUs (default is 20 ms);
-– move systematically the boundary of the end of all IPUs (default is 20 ms).
+- move systematically the boundary of the beginning of all IPUs (default is 20 ms);
+- move systematically the boundary of the end of all IPUs (default is 20 ms).
 
 
 ## References

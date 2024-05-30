@@ -38,7 +38,7 @@
     docs = [
         "pygments",
         "markdown2",
-        "Clamming >=1.5"]
+        "Clamming == 1.8"]
     tests = [
         "coverage ~=7.3.0",
         "selenium ~=4.18.0",

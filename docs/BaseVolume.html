@@ -7,18 +7,19 @@
             <title>AudiooPy doc</title>
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
             <link rel="stylesheet" href="./wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./wexa_statics/css/cards.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/layout.css" type="text/css" />
             <link rel="stylesheet" href="./wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/light.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/code.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/code.css" type="text/css" />
+
             <script src="./wexa_statics/js/purejs-tools/OnLoadManager.js" type="application/javascript"></script>
+            <script src="./wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
+            <script src="./wexa_statics/js/accessibility.js" type="text/javascript"></script>
             <script src="./wexa_statics/js/book.js" type="application/javascript"></script>
             <script type="application/javascript">
                 OnLoadManager.addLoadFunction(() => {
                     let book = new Book("main-content");
-                    book.delete_html_tags("h1")
-                    book.add_html_tags("h5")
                     book.fill_table(false);
                 });
             </script>
@@ -27,52 +28,62 @@
        <body class="light">
         <header>
 
-                <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
-                </a>
+            </a>
+            <nav>
+                <ul>
+                    <li>
+                        <button role="menuitem" class="print-off" onclick="accessibility_manager.switch_contrast_scheme()" aria-label="Change contrast">
+                            <img class="nav-item-img" src="./wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="print-off" role="menuitem" onclick="accessibility_manager.switch_color_scheme()" aria-label="Change theme color" >
+                            <img class="nav-item-img" src="./wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
         
+    <h1>AudiooPy 0.4</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.3</h1>
+    <h1>AudiooPy 0.4</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     <ul>
-<li><a role="button" tabindex="0" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
 <li><a role="button" tabindex="0" href="ChannelMixer.html"> &uarr; Prev. Class</a></li>
 <li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
 <li><a role="button" tabindex="0" href="AudioVolume.html"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">Clamming</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
 </nav>
-    <main id="main-content" class="toc-shift">
-    <div id="toc-content">
-    <h1>AudiooPy 0.3</h1>
-    <section id="#audioopy">    <h2>Module audioopy</h2>
+    <main id="main-content">
+    <section id="#audioopy">    <h1>Module audioopy</h1>
 <section id="#BaseVolume">
-<h3>Class BaseVolume</h3>
+<h2>Class BaseVolume</h2>
 
-<h4 id="#description_BaseVolume">Description</h4>
+<section>
+<h3 id="#description_BaseVolume">Description</h3>
     <article class="docstring">
 <p><em>A base class to estimate the volume.</em></p>
 
-<p></p>
-
-<p></p>
-
     </article>
-<h4 id="#constructor_BaseVolume">Constructor</h4>
+</section>
+<section>
+<h3 id="#constructor_BaseVolume">Constructor</h3>
     <article class="docstring">
 <p><em>Create a BaseVolume instance.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>win_len</strong>: (<em>float</em>) Size of the window (in seconds)</li>
@@ -81,13 +92,10 @@
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="29159_collapse_id" aria-expanded="false" aria-controls="29159_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="29159_expand_id" aria-labelledby="29159_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a BaseVolume instance.</span>
 
@@ -99,22 +107,18 @@ View Source
     <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-<h4 id="#public_fct_BaseVolume">Public functions</h4>
+</section>
 <section>
-<h5>get_winlen</h5>
+<h3 id="#public_fct_BaseVolume">Public functions</h3>
+<h4>get_winlen</h4>
 
     <article class="docstring">
 <p><em>Return the windows length used to estimate the volume values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Duration in seconds.</li>
@@ -123,13 +127,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="35181_collapse_id" aria-expanded="false" aria-controls="35181_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="35181_expand_id" aria-labelledby="35181_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_winlen</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the windows length used to estimate the volume values.</span>
 
@@ -139,22 +140,15 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>volume</h5>
+<h4>volume</h4>
 
     <article class="docstring">
 <p><em>Return the global volume value (rms).</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>)</li>
@@ -163,13 +157,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="22441_collapse_id" aria-expanded="false" aria-controls="22441_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="22441_expand_id" aria-labelledby="22441_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">volume</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the global volume value (rms).</span>
 
@@ -179,27 +170,20 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>volume_at</h5>
+<h4>volume_at</h4>
 
     <article class="docstring">
 <p><em>Return the value of the volume at a given index.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>)</li>
 </ul>
-<h6>Parameters</h6>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>index</strong></li>
@@ -208,13 +192,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="86896_collapse_id" aria-expanded="false" aria-controls="86896_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="86896_expand_id" aria-labelledby="86896_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">volume_at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the value of the volume at a given index.</span>
 
@@ -224,22 +205,15 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>volumes</h5>
+<h4>volumes</h4>
 
     <article class="docstring">
 <p><em>Return the list of volume values (rms).</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>list</em> of <em>float</em>)</li>
@@ -248,13 +222,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="92832_collapse_id" aria-expanded="false" aria-controls="92832_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="92832_expand_id" aria-labelledby="92832_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">volumes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the list of volume values (rms).</span>
 
@@ -264,22 +235,15 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>len</h5>
+<h4>len</h4>
 
     <article class="docstring">
 <p><em>Return the number of RMS values that were estimated.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>)</li>
@@ -288,13 +252,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="15285_collapse_id" aria-expanded="false" aria-controls="15285_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="15285_expand_id" aria-labelledby="15285_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">len</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the number of RMS values that were estimated.</span>
 
@@ -304,22 +265,15 @@ View Source
     <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>min</h5>
+<h4>min</h4>
 
     <article class="docstring">
 <p><em>Return the minimum of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the min rms or 0. if no values.</li>
@@ -328,13 +282,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="84472_collapse_id" aria-expanded="false" aria-controls="84472_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="84472_expand_id" aria-labelledby="84472_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">min</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the minimum of RMS values.</span>
 
@@ -346,22 +297,15 @@ View Source
     <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>max</h5>
+<h4>max</h4>
 
     <article class="docstring">
 <p><em>Return the maximum of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the max rms or 0. if no values.</li>
@@ -370,13 +314,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="57424_collapse_id" aria-expanded="false" aria-controls="57424_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="57424_expand_id" aria-labelledby="57424_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">max</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the maximum of RMS values.</span>
 
@@ -388,22 +329,15 @@ View Source
     <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>mean</h5>
+<h4>mean</h4>
 
     <article class="docstring">
 <p><em>Return the mean of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the mean rms or 0. if no values.</li>
@@ -412,13 +346,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="23946_collapse_id" aria-expanded="false" aria-controls="23946_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="23946_expand_id" aria-labelledby="23946_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">mean</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the mean of RMS values.</span>
 
@@ -430,22 +361,15 @@ View Source
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>median</h5>
+<h4>median</h4>
 
     <article class="docstring">
 <p><em>Return the median of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the median rms or 0. if no values.</li>
@@ -454,13 +378,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="55988_collapse_id" aria-expanded="false" aria-controls="55988_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="55988_expand_id" aria-labelledby="55988_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the median of RMS values.</span>
 
@@ -476,22 +397,15 @@ View Source
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">newlist</span><span class="p">[</span><span class="n">middle</span><span class="p">]</span> <span class="o">+</span> <span class="n">newlist</span><span class="p">[</span><span class="n">middle</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mf">2.0</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>variance</h5>
+<h4>variance</h4>
 
     <article class="docstring">
 <p><em>Return the variance of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the variance or 0. if no values.</li>
@@ -500,13 +414,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="96353_collapse_id" aria-expanded="false" aria-controls="96353_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="96353_expand_id" aria-labelledby="96353_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">variance</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the variance of RMS values.</span>
 
@@ -519,22 +430,15 @@ View Source
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">((</span><span class="nb">pow</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">rms_mean</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>stdev</h5>
+<h4>stdev</h4>
 
     <article class="docstring">
 <p><em>Return the standard deviation of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) Return the stdev or 0. if no values.</li>
@@ -543,13 +447,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="50338_collapse_id" aria-expanded="false" aria-controls="50338_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="50338_expand_id" aria-labelledby="50338_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">stdev</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the standard deviation of RMS values.</span>
 
@@ -561,22 +462,15 @@ View Source
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">variance</span><span class="p">())</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>coefvariation</h5>
+<h4>coefvariation</h4>
 
     <article class="docstring">
 <p><em>Return the coefficient of variation of RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) coefficient of variation given as a percentage.</li>
@@ -585,13 +479,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="52919_collapse_id" aria-expanded="false" aria-controls="52919_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="52919_expand_id" aria-labelledby="52919_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">coefvariation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the coefficient of variation of RMS values.</span>
 
@@ -604,26 +495,17 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span> <span class="o">/</span> <span class="n">percent_mean</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>zscores</h5>
+<h4>zscores</h4>
 
     <article class="docstring">
 <p><em>Return the z-scores of RMS values.</em></p>
 
-<p></p>
-
 <p>The z-score determines the relative location of a data value.</p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>list</em> of <em>float</em>)</li>
@@ -632,13 +514,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="26143_collapse_id" aria-expanded="false" aria-controls="26143_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="26143_expand_id" aria-labelledby="26143_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">zscores</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the z-scores of RMS values.</span>
 
@@ -652,27 +531,20 @@ View Source
     <span class="n">all_scores</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
     <span class="n">mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
     <span class="n">stdev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span>
-    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">rms_value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">):</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">rms_value</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">):</span>
         <span class="n">all_scores</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">rms_value</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">stdev</span>
     <span class="k">return</span> <span class="n">all_scores</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>stderr</h5>
+<h4>stderr</h4>
 
     <article class="docstring">
 <p><em>Calculate the standard error of the RMS values.</em></p>
 
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>)</li>
@@ -681,13 +553,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="61003_collapse_id" aria-expanded="false" aria-controls="61003_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="61003_expand_id" aria-labelledby="61003_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">stderr</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the standard error of the RMS values.</span>
 
@@ -699,78 +568,58 @@ View Source
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)))</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
 </section>
-<h4 id="#overloads_{:s}">Overloads</h4>
 <section>
-<h5>__len__</h5>
+<h3 id="#overloads_BaseVolume">Overloads</h3>
+<h4>__len__</h4>
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="28789_collapse_id" aria-expanded="false" aria-controls="28789_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="28789_expand_id" aria-labelledby="28789_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>__iter__</h5>
+<h4>__iter__</h4>
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="33454_collapse_id" aria-expanded="false" aria-controls="33454_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="33454_expand_id" aria-labelledby="33454_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">:</span>
         <span class="k">yield</span> <span class="n">x</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>__getitem__</h5>
+<h4>__getitem__</h4>
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="56967_collapse_id" aria-expanded="false" aria-controls="56967_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="56967_expand_id" aria-labelledby="56967_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
 </section>
-</section>    </section>    </div>
-    </main>
+</section>    </section>    </main>
     
             <footer>
                 <p class="copyright">Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
             </footer>
-            
-            <script src="./statics/accordion.js" type="text/javascript"></script>
         
 </body>
 </html>

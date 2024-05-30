@@ -45,6 +45,9 @@ from os.path import splitext
 
 from ..audioopyexc import AudioIOError
 from .audiofactory import AudioFactory
+from .waveio import WaveIO
+
+__all__ = ("WaveIO",)
 
 # ----------------------------------------------------------------------------
 # Variables

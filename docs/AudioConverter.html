@@ -7,18 +7,19 @@
             <title>AudiooPy doc</title>
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
             <link rel="stylesheet" href="./wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./wexa_statics/css/cards.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/layout.css" type="text/css" />
             <link rel="stylesheet" href="./wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/light.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./wexa_statics/css/code.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-            <link rel="stylesheet" href="./statics/code.css" type="text/css" />
+
             <script src="./wexa_statics/js/purejs-tools/OnLoadManager.js" type="application/javascript"></script>
+            <script src="./wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
+            <script src="./wexa_statics/js/accessibility.js" type="text/javascript"></script>
             <script src="./wexa_statics/js/book.js" type="application/javascript"></script>
             <script type="application/javascript">
                 OnLoadManager.addLoadFunction(() => {
                     let book = new Book("main-content");
-                    book.delete_html_tags("h1")
-                    book.add_html_tags("h5")
                     book.fill_table(false);
                 });
             </script>
@@ -27,105 +28,101 @@
        <body class="light">
         <header>
 
-                <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
-                </a>
+            </a>
+            <nav>
+                <ul>
+                    <li>
+                        <button role="menuitem" class="print-off" onclick="accessibility_manager.switch_contrast_scheme()" aria-label="Change contrast">
+                            <img class="nav-item-img" src="./wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="print-off" role="menuitem" onclick="accessibility_manager.switch_color_scheme()" aria-label="Change theme color" >
+                            <img class="nav-item-img" src="./wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
         
+    <h1>AudiooPy 0.4</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.3</h1>
+    <h1>AudiooPy 0.4</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     <ul>
-<li><a role="button" tabindex="0" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
 <li><a role="button" tabindex="0" href="AudioFrames.html"> &uarr; Prev. Class</a></li>
 <li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
 <li><a role="button" tabindex="0" href="Channel.html"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">Clamming</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
 </nav>
-    <main id="main-content" class="toc-shift">
-    <div id="toc-content">
-    <h1>AudiooPy 0.3</h1>
-    <section id="#audioopy">    <h2>Module audioopy</h2>
+    <main id="main-content">
+    <section id="#audioopy">    <h1>Module audioopy</h1>
 <section id="#AudioConverter">
-<h3>Class AudioConverter</h3>
+<h2>Class AudioConverter</h2>
 
-<h4 id="#description_AudioConverter">Description</h4>
+<section>
+<h3 id="#description_AudioConverter">Description</h3>
     <article class="docstring">
 <p><em>A utility to convert data formats.</em></p>
 
-<p></p>
-
-<p></p>
-
     </article>
-<h4 id="#constructor_AudioConverter">Constructor</h4>
+</section>
+<section>
+<h3 id="#constructor_AudioConverter">Constructor</h3>
     <article class="docstring">
 <p><em>Create an AudioConverter instance.</em></p>
 
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="63071_collapse_id" aria-expanded="false" aria-controls="63071_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="63071_expand_id" aria-labelledby="63071_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Create an AudioConverter instance.&quot;&quot;&quot;</span>
     <span class="k">pass</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-<h4 id="#public_fct_AudioConverter">Public functions</h4>
+</section>
 <section>
-<h5>unpack_data</h5>
+<h3 id="#public_fct_AudioConverter">Public functions</h3>
+<h4>unpack_data</h4>
 
     <article class="docstring">
 <p><em>Turn frames into samples.</em></p>
 
-<p></p>
-
 <p>Unpack the data frames depending on their sample width.</p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>frames</strong>: (<em>str</em>) Audio frames</li>
-</ul>
-
-<ul>
 <li><strong>samples_width</strong>: (<em>int</em>)</li>
-</ul>
-
-<ul>
 <li><strong>nchannels</strong>: (<em>int</em>) number of channels in the frames</li>
 </ul>
 
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="62441_collapse_id" aria-expanded="false" aria-controls="62441_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="62441_expand_id" aria-labelledby="62441_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span> <span class="nf">unpack_data</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">,</span> <span class="n">nchannels</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Turn frames into samples.</span>
@@ -156,42 +153,23 @@ View Source
     <span class="k">return</span> <span class="n">samples</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>samples2frames</h5>
+<h4>samples2frames</h4>
 
     <article class="docstring">
 <p><em>Turn samples into frames.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>samples</strong>: (<em>int</em>[][]) samples list, first index is the index of the channel, second is the index of the sample.</li>
-</ul>
-
-<ul>
 <li><strong>samples_width</strong>: (<em>int</em>) sample width of the frames.</li>
-</ul>
-
-<ul>
 <li><strong>nchannels</strong>: (<em>int</em>) number of channels in the samples</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>str</em>) frames</li>
@@ -200,13 +178,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="13452_collapse_id" aria-expanded="false" aria-controls="13452_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="13452_expand_id" aria-labelledby="13452_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span> <span class="nf">samples2frames</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">,</span> <span class="n">nchannels</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Turn samples into frames.</span>
@@ -242,48 +217,27 @@ View Source
     <span class="k">raise</span> <span class="n">SampleWidthError</span><span class="p">(</span><span class="n">samples_width</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>hz2mel</h5>
+<h4>hz2mel</h4>
 
     <article class="docstring">
 <p><em>Return the equivalent value in a mel scale, from a frequency value.</em></p>
 
-<p></p>
+<p>Mel is a unit of pitch proposed by Stevens, Volkmann and Newmann in
+1937. The mel scale is a scale of pitches judged by listeners to be
+equal in distance one from another.
+The name mel comes from the word melody to indicate that the scale
+is based on pitch comparisons.</p>
 
-<p>Mel is a unit of pitch proposed by Stevens, Volkmann and Newmann in</p>
-
-<ol start="1937">
-<li>The mel scale is a scale of pitches judged by listeners to be</li>
-</ol>
-
-<p>equal in distance one from another.</p>
-
-<p>The name mel comes from the word melody to indicate that the scale</p>
-
-<p>is based on pitch comparisons.</p>
-
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>value</strong>: (<em>int</em>|<em>float</em>) the value to convert</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) the value in mel</li>
@@ -292,13 +246,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="57245_collapse_id" aria-expanded="false" aria-controls="57245_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="57245_expand_id" aria-labelledby="57245_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span> <span class="nf">hz2mel</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the equivalent value in a mel scale, from a frequency value.</span>
@@ -316,34 +267,21 @@ View Source
     <span class="k">return</span> <span class="mi">2595</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">/</span> <span class="mf">700.0</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>mel2hz</h5>
+<h4>mel2hz</h4>
 
     <article class="docstring">
 <p><em>Return the equivalent value in frequency, from a mel value.</em></p>
 
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>value</strong>: (<em>int</em>) the value in mel to convert</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>int</em>) the value in dB</li>
@@ -352,13 +290,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="33524_collapse_id" aria-expanded="false" aria-controls="33524_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="33524_expand_id" aria-labelledby="33524_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span> <span class="nf">mel2hz</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the equivalent value in frequency, from a mel value.</span>
@@ -370,44 +305,26 @@ View Source
     <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="mi">700</span> <span class="o">*</span> <span class="p">(</span><span class="mi">10</span> <span class="o">**</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2595</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
-</section>
-<section>
-<h5>amp2db</h5>
+<h4>amp2db</h4>
 
     <article class="docstring">
 <p><em>Return the equivalent value in a dB scale, from an amplitude value.</em></p>
 
-<p></p>
+<p>Decibels express a power ratio, not an amount. They tell how many times
+more (positive dB) or less (negative dB) but not how much in absolute terms.
+Decibels are logarithmic, not linear.
+Doubling of the value leads to an increase of 6.02dB.</p>
 
-<p>Decibels express a power ratio, not an amount. They tell how many times</p>
-
-<p>more (positive dB) or less (negative dB) but not how much in absolute terms.</p>
-
-<p>Decibels are logarithmic, not linear.</p>
-
-<p>Doubling of the value leads to an increase of 6.02dB.</p>
-
-<p></p>
-
-<h6>Parameters</h6>
-
-<p></p>
+<h5>Parameters</h5>
 
 <ul>
 <li><strong>value</strong>: (<em>int</em>) the amplitude value to convert</li>
 </ul>
 
-<p></p>
-
-<p></p>
-
-<h6>Returns</h6>
-
-<p></p>
+<h5>Returns</h5>
 
 <ul>
 <li>(<em>float</em>) the value in dB</li>
@@ -416,13 +333,10 @@ View Source
     </article>
 
 
-    <article class="rise">
-         <header class="rise-header">
-             <button class="rise-trigger" id="64452_collapse_id" aria-expanded="false" aria-controls="64452_expand_id">
+    <details>
+    <summary>
 View Source
-             </button>
-         </header>
-         <main class="rise-main" id="64452_expand_id" aria-labelledby="64452_collapse_id">
+    </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span> <span class="nf">amp2db</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the equivalent value in a dB scale, from an amplitude value.</span>
@@ -441,19 +355,15 @@ View Source
     <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="mf">20.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 
-        </main>
-    </article>
+    </details>
 
 
 </section>
-</section>    </section>    </div>
-    </main>
+</section>    </section>    </main>
     
             <footer>
                 <p class="copyright">Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
             </footer>
-            
-            <script src="./statics/accordion.js" type="text/javascript"></script>
         
 </body>
 </html>

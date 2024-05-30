@@ -1,10 +1,10 @@
-# AudiooPy 0.3
+# audioopy module
 
-## Package `audioopy`
+## List of classes
 
-### Class `AudioPCM`
+## Class `AudioPCM`
 
-#### Description
+### Description
 
 *An audio manager.*
 
@@ -47,9 +47,9 @@ It is expected that it can access the following methods:
 - rewind()
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self):
@@ -63,9 +63,9 @@ def __init__(self):
 
 
 
-#### Public functions
+### Public functions
 
-##### set
+#### set
 
 ```python
 def set(self, other):
@@ -86,11 +86,11 @@ def set(self, other):
 It can be set either with an audio file pointer, or a list of
 channels or both.
 
-###### Parameters
+##### Parameters
 
 - **other**: (AudioPCM) the other AudioPCM to set
 
-##### get_channels
+#### get_channels
 
 ```python
 def get_channels(self):
@@ -104,11 +104,11 @@ def get_channels(self):
 
 *Return the list of uploaded channels.*
 
-###### Returns
+##### Returns
 
 - (*list*) channels
 
-##### get_audiofp
+#### get_audiofp
 
 ```python
 def get_audiofp(self):
@@ -122,11 +122,11 @@ def get_audiofp(self):
 
 *Return the audio file pointer.*
 
-###### Returns
+##### Returns
 
 - audio file pointer
 
-##### remove_channel
+#### remove_channel
 
 ```python
 def remove_channel(self, channel):
@@ -140,11 +140,11 @@ def remove_channel(self, channel):
 
 *Remove a channel from the list of uploaded channels.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel) the channel to remove
 
-##### pop_channel
+#### pop_channel
 
 ```python
 def pop_channel(self, idx):
@@ -159,11 +159,11 @@ def pop_channel(self, idx):
 
 *Pop a channel at the position given from the list of uploaded channels.*
 
-###### Parameters
+##### Parameters
 
 - **idx**: (*int*) the index of the channel to remove
 
-##### insert_channel
+#### insert_channel
 
 ```python
 def insert_channel(self, idx, channel):
@@ -179,12 +179,12 @@ def insert_channel(self, idx, channel):
 
 *Insert a channel at the position given in the list of uploaded channels.*
 
-###### Parameters
+##### Parameters
 
 - **idx**: (*int*) the index where the channel has to be inserted
 - **channel**: (Channel) the channel to insert
 
-##### get_channel
+#### get_channel
 
 ```python
 def get_channel(self, idx):
@@ -200,16 +200,16 @@ def get_channel(self, idx):
 
 *Get an uploaded channel.*
 
-###### Parameters
+##### Parameters
 
 - **idx**: (*int*) the index of the channel to return
 
 
-###### Returns
+##### Returns
 
 - (Channel)
 
-##### append_channel
+#### append_channel
 
 ```python
 def append_channel(self, channel):
@@ -225,16 +225,16 @@ def append_channel(self, channel):
 
 *Append a channel to the list of uploaded channels.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel) the channel to append
 
 
-###### Returns
+##### Returns
 
 - index of the channel
 
-##### extract_channel
+#### extract_channel
 
 ```python
 def extract_channel(self, index=0):
@@ -281,16 +281,16 @@ Frames are stored into a Channel() instance.
 Index of the channel in the audio file:
 0 = 1st channel (left); 1 = 2nd channel (right); 2 = 3rd channel...
 
-###### Parameters
+##### Parameters
 
 - **index**: (*int*) The index of the channel to extract
 
 
-###### Returns
+##### Returns
 
 - the index of the Channel() in the list
 
-##### extract_channels
+#### extract_channels
 
 ```python
 def extract_channels(self):
@@ -319,7 +319,7 @@ def extract_channels(self):
 
 Append the extracted channels to the list of channels.
 
-##### read
+#### read
 
 ```python
 def read(self):
@@ -333,11 +333,11 @@ def read(self):
 
 *Read all frames of the audio file.*
 
-###### Returns
+##### Returns
 
 - (*str*) frames
 
-##### read_frames
+#### read_frames
 
 ```python
 def read_frames(self, nframes):
@@ -354,16 +354,16 @@ def read_frames(self, nframes):
 
 *Read n frames from the audio file.*
 
-###### Parameters
+##### Parameters
 
 - **nframes**: (*int*) the number of frames to read
 
 
-###### Returns
+##### Returns
 
 - (*str*) frames
 
-##### read_samples
+#### read_samples
 
 ```python
 def read_samples(self, nframes):
@@ -381,16 +381,16 @@ def read_samples(self, nframes):
 
 *Read the samples from the audio file.*
 
-###### Parameters
+##### Parameters
 
 - **nframes**: (*int*) the number of frames to read
 
 
-###### Returns
+##### Returns
 
 - (*list* of *list*) list of samples of each channel
 
-##### get_sampwidth
+#### get_sampwidth
 
 ```python
 def get_sampwidth(self):
@@ -409,11 +409,11 @@ def get_sampwidth(self):
 
 *Return the sample width of the Audio File Pointer.*
 
-###### Returns
+##### Returns
 
 - (*int*) sample width of the audio file
 
-##### get_framerate
+#### get_framerate
 
 ```python
 def get_framerate(self):
@@ -432,11 +432,11 @@ def get_framerate(self):
 
 *Return the frame rate of the Audio File Pointer.*
 
-###### Returns
+##### Returns
 
 - (*int*) frame rate of the audio file
 
-##### get_nframes
+#### get_nframes
 
 ```python
 def get_nframes(self):
@@ -455,11 +455,11 @@ def get_nframes(self):
 
 *Return the number of frames of the Audio File Pointer.*
 
-###### Returns
+##### Returns
 
 - (*int*) number of frames of the audio file
 
-##### get_nchannels
+#### get_nchannels
 
 ```python
 def get_nchannels(self):
@@ -478,11 +478,11 @@ def get_nchannels(self):
 
 *Return the number of channels of the Audio File Pointer.*
 
-###### Returns
+##### Returns
 
 - (*int*) number of channels of the audio file
 
-##### get_duration
+#### get_duration
 
 ```python
 def get_duration(self):
@@ -501,11 +501,11 @@ def get_duration(self):
 
 *Return the duration of the Audio File Pointer.*
 
-###### Returns
+##### Returns
 
 - (*float*) duration of the audio file (in seconds)
 
-##### rms
+#### rms
 
 ```python
 def rms(self):
@@ -523,11 +523,11 @@ def rms(self):
 
 *Return the root-mean-square of the whole file.*
 
-###### Returns
+##### Returns
 
 - (*float*) rms of the audio file
 
-##### clipping_rate
+#### clipping_rate
 
 ```python
 def clipping_rate(self, factor):
@@ -548,16 +548,16 @@ def clipping_rate(self, factor):
 
 *Return the clipping rate of the frames.*
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) An interval to be more precise on clipping rate. It will consider that all frames outside the interval are clipped. Factor has to be between 0 and 1.
 
 
-###### Returns
+##### Returns
 
 - (*float*)
 
-##### seek
+#### seek
 
 ```python
 def seek(self, pos):
@@ -576,11 +576,11 @@ def seek(self, pos):
 
 *Fix the reader pointer position.*
 
-###### Parameters
+##### Parameters
 
 - **pos**: (*int*) the position to set.
 
-##### tell
+#### tell
 
 ```python
 def tell(self):
@@ -596,11 +596,11 @@ def tell(self):
 
 *Get the reader pointer position.*
 
-###### Returns
+##### Returns
 
 - (*int*) the current position
 
-##### rewind
+#### rewind
 
 ```python
 def rewind(self):
@@ -612,7 +612,7 @@ def rewind(self):
 
 *Set reader position at the beginning of the file.*
 
-##### verify_channels
+#### verify_channels
 
 ```python
 def verify_channels(self):
@@ -638,11 +638,11 @@ def verify_channels(self):
 
 Check the frame rate, sample width and number of frames.
 
-###### Returns
+##### Returns
 
 - (*bool*)
 
-##### open
+#### open
 
 ```python
 def open(self, filename):
@@ -653,7 +653,7 @@ def open(self, filename):
 
 *Open an audio file.*
 
-##### save
+#### save
 
 ```python
 def save(self, filename):
@@ -664,7 +664,7 @@ def save(self, filename):
 
 *Save an audio file.*
 
-##### save_fragments
+#### save_fragments
 
 ```python
 def save_fragments(self, filename):
@@ -675,7 +675,7 @@ def save_fragments(self, filename):
 
 *Save a fragment of an audio file.*
 
-##### close
+#### close
 
 ```python
 def close(self):
@@ -690,9 +690,9 @@ def close(self):
 
 
 
-#### Overloads
+### Overloads
 
-##### __len__
+#### __len__
 
 ```python
 def __len__(self):
@@ -701,7 +701,7 @@ def __len__(self):
 
 
 
-##### __iter__
+#### __iter__
 
 ```python
 def __iter__(self):
@@ -711,7 +711,7 @@ def __iter__(self):
 
 
 
-##### __getitem__
+#### __getitem__
 
 ```python
 def __getitem__(self, i):
@@ -722,9 +722,9 @@ def __getitem__(self, i):
 
 
 
-### Class `AudioFrames`
+## Class `AudioFrames`
 
-#### Description
+### Description
 
 *A utility class for audio frames.*
 
@@ -732,7 +732,7 @@ Initially based on audioop (2011-2023), this class is self-implemented
 in 02-2024 due to PEP 594 (dead batteries). Actually, 'audioop' is one
 of the 19 removed libraries with no proposed alternative.
 
-###### Example
+##### Example
 
     >>> frames = b'    '
     >>> a = AudioFrames(frames, sampwidth=2, nchannels=1)
@@ -749,9 +749,9 @@ a problem the stereo fragment should be split into two mono fragments first
 and recombined later.
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, frames=b'', sampwidth=2, nchannels=1):
@@ -778,7 +778,7 @@ def __init__(self, frames=b'', sampwidth=2, nchannels=1):
 
 *Create an instance.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) input frames
 - **sampwidth**: (*int*) sample width of the frames (1, 2 or 4)
@@ -786,9 +786,9 @@ def __init__(self, frames=b'', sampwidth=2, nchannels=1):
 
 
 
-#### Public functions
+### Public functions
 
-##### get_minval
+#### get_minval
 
 ```python
 @staticmethod
@@ -814,22 +814,22 @@ def get_minval(size, signed=True):
 
 *Return the min value for a given sampwidth.*
 
-###### Parameters
+##### Parameters
 
 - **size**: (*int*) the sampwidth
 - **signed**: (*bool*) if the values will be signed or not
 
 
-###### Raises
+##### Raises
 
 - *SampleWidthError*: Invalid given size.
 
 
-###### Returns
+##### Returns
 
 - (*int*) the min value
 
-##### get_maxval
+#### get_maxval
 
 ```python
 @staticmethod
@@ -859,22 +859,22 @@ def get_maxval(size, signed=True):
 
 *Return the max value for a given sampwidth.*
 
-###### Parameters
+##### Parameters
 
 - **size**: (*int*) the sampwidth
 - **signed**: (*bool*) if the values will be signed or not
 
 
-###### Raises
+##### Raises
 
 - *SampleWidthError*: Invalid given size.
 
 
-###### Returns
+##### Returns
 
 - (*int*) the max value
 
-##### get_nchannels
+#### get_nchannels
 
 ```python
 def get_nchannels(self):
@@ -884,7 +884,7 @@ def get_nchannels(self):
 
 *Return the number of channels in the frames.*
 
-##### get_sampwidth
+#### get_sampwidth
 
 ```python
 def get_sampwidth(self):
@@ -894,7 +894,7 @@ def get_sampwidth(self):
 
 *Return the size of the frames in (1, 2, 4).*
 
-##### get_sample
+#### get_sample
 
 ```python
 def get_sample(self, i):
@@ -910,16 +910,16 @@ def get_sample(self, i):
 
 *Return the value of given sample index.*
 
-###### Parameters
+##### Parameters
 
 - **i**: (*int*) index of the sample to get value
 
 
-###### Returns
+##### Returns
 
 - (*int*) value
 
-##### minmax
+#### minmax
 
 ```python
 def minmax(self):
@@ -943,11 +943,11 @@ def minmax(self):
 
 *Return the minimum and maximum values of all samples in the frames.*
 
-###### Returns
+##### Returns
 
 - (*int*, *int*) Min and max amplitude values, or (0,0) if empty frames.
 
-##### min
+#### min
 
 ```python
 def min(self):
@@ -957,7 +957,7 @@ def min(self):
 
 *Return the minimum of the values of all samples in the frames.*
 
-##### max
+#### max
 
 ```python
 def max(self):
@@ -967,18 +967,18 @@ def max(self):
 
 *Return the maximum of the values of all samples in the frames.*
 
-##### absmax
+#### absmax
 
 ```python
 def absmax(self):
     """Return the maximum of the *absolute value* of all samples in the frames."""
-    val_min, val_max = self.minmax()
+    (val_min, val_max) = self.minmax()
     return max(abs(val_min), abs(val_max))
 ```
 
 *Return the maximum of the *absolute value* of all samples in the frames.*
 
-##### avg
+#### avg
 
 ```python
 def avg(self):
@@ -998,11 +998,11 @@ def avg(self):
 
 *Return the average over all samples in the frames.*
 
-###### Returns
+##### Returns
 
 - (*float*) Average value rounded to 2 digits.
 
-##### rms
+#### rms
 
 ```python
 def rms(self):
@@ -1023,11 +1023,11 @@ def rms(self):
 
 *Return the root-mean-square of the frames.*
 
-###### Returns
+##### Returns
 
 - (*float*) sqrt(sum(S_i^2) / n) rounded to 2 digits
 
-##### cross
+#### cross
 
 ```python
 def cross(self):
@@ -1048,11 +1048,11 @@ def cross(self):
 
 *Return the number of zero crossings in frames.*
 
-###### Returns
+##### Returns
 
 - (*int*) Number of zero crossing or -1 if empty frames
 
-##### clip
+#### clip
 
 ```python
 def clip(self, factor=0.5):
@@ -1074,16 +1074,16 @@ def clip(self, factor=0.5):
 
 *Return the number of frames with a value higher than the one of the factor.*
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) All frames outside the interval are clipped.
 
 
-###### Returns
+##### Returns
 
 - (*int*)
 
-##### clipping_rate
+#### clipping_rate
 
 ```python
 def clipping_rate(self, factor=0.5):
@@ -1106,16 +1106,16 @@ def clipping_rate(self, factor=0.5):
 Percentage of samples with a value higher than the one corresponding
 to the factor. Factor has to be between 0 and 1.
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) All frames outside the interval are clipped.
 
 
-###### Returns
+##### Returns
 
 - (*float*) clipping rate value. To be multiplied by 100 to get the percentage!
 
-##### get_frames
+#### get_frames
 
 ```python
 def get_frames(self):
@@ -1125,7 +1125,7 @@ def get_frames(self):
 
 *Return the stored frames.*
 
-##### byteswap
+#### byteswap
 
 ```python
 def byteswap(self):
@@ -1139,7 +1139,7 @@ def byteswap(self):
 
 *Converts big-endian samples to little-endian and vice versa.*
 
-##### findfactor
+#### findfactor
 
 ```python
 def findfactor(self, reference):
@@ -1161,7 +1161,7 @@ def findfactor(self, reference):
 Estimates the factor with which you should multiply reference to make
 it match as well as possible to the frames.
 
-##### reverse
+#### reverse
 
 ```python
 def reverse(self):
@@ -1175,7 +1175,7 @@ def reverse(self):
 
 *Reverse the samples in the frames.*
 
-##### mul
+#### mul
 
 ```python
 def mul(self, factor):
@@ -1206,16 +1206,16 @@ def mul(self, factor):
 All samples in the original frames are multiplied by the floating-point
 value factor. Samples are truncated in case of overflow.
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) the factor which will be applied to each sample.
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) converted frames
 
-##### bias
+#### bias
 
 ```python
 def bias(self, value):
@@ -1246,16 +1246,16 @@ def bias(self, value):
 All samples in the original frames are summed with the given value.
 Samples are truncated in case of overflow.
 
-###### Parameters
+##### Parameters
 
 - **value**: (*int*) the bias which will be applied to each sample.
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) converted frames
 
-##### change_sampwidth
+#### change_sampwidth
 
 ```python
 def change_sampwidth(self, size):
@@ -1284,16 +1284,16 @@ def change_sampwidth(self, size):
 
 *Return frames with the given number of bytes.*
 
-###### Parameters
+##### Parameters
 
 - **size**: (*int*) new sample width of the frames. (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) converted frames
 
-##### resample
+#### resample
 
 ```python
 def resample(self, in_rate, out_rate=16000):
@@ -1329,18 +1329,18 @@ def resample(self, in_rate, out_rate=16000):
 
 *Return re-sampled frames with the given new framerate.*
 
-###### Parameters
+##### Parameters
 
 - **in_rate**: (*int*) The original sample rate of the audio frames
 - **out_rate**: (*int*) The desired sample rate to resample the audio frames to
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) the resampled audio frames.
 
 
-###### Raises
+##### Raises
 
 - *FrameRateError*: invalid given in_rate
 - *FrameRateError*: invalid given out_rate
@@ -1348,9 +1348,9 @@ def resample(self, in_rate, out_rate=16000):
 
 
 
-#### Private functions
+### Private functions
 
-##### _re_sample
+#### _re_sample
 
 ```python
 def _re_sample(self, in_rate, out_rate):
@@ -1413,17 +1413,17 @@ number of samples. Implemented solution algorithm is:
 2. reduce the buffer to "out_n" samples;
 3. Go to 1. until the end of the frames is reached.
 
-###### Parameters
+##### Parameters
 
 - **in_rate**: (*int*) The original sample rate of the audio frames
 - **out_rate**: (*int*) The desired sample rate to resample the audio frames to
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) the resampled audio frames.
 
-##### _re_sample_valid_rates
+#### _re_sample_valid_rates
 
 ```python
 @staticmethod
@@ -1443,11 +1443,11 @@ def _re_sample_valid_rates(in_rate, out_rate):
 
 *Check if given frame rates are supported for re-sampling.*
 
-###### Raises
+##### Raises
 
 NotImplementedError
 
-##### _down_sample
+#### _down_sample
 
 ```python
 @staticmethod
@@ -1482,21 +1482,21 @@ def _down_sample(samples, n):
 
 Down-sample is not applicable if not len(samples) % n.
 
-###### Parameters
+##### Parameters
 
 - **samples**: (*list*) List of sample values
 - **n**: number of expected sample values in the returned list
 
 
-###### Returns
+##### Returns
 
 - (*list*) reduced list of samples
 
 
 
-#### Protected functions
+### Protected functions
 
-##### __frame_to_sample
+#### __frame_to_sample
 
 ```python
 def __frame_to_sample(self, frame):
@@ -1522,21 +1522,21 @@ def __frame_to_sample(self, frame):
 
 Make no distinction between mono and stereo frames.
 
-###### Parameters
+##### Parameters
 
 - **frame**: (*bytes*) Frames with a length equal to the sample width (1, 2 or 4).
 
 
-###### Raises
+##### Raises
 
 - *SampleWidthError*: if len(frame) != sample width
 
 
-###### Returns
+##### Returns
 
 - (*int*) value or 0
 
-##### __sample_to_frame
+#### __sample_to_frame
 
 ```python
 def __sample_to_frame(self, sample):
@@ -1561,16 +1561,16 @@ def __sample_to_frame(self, sample):
 
 Make no distinction between mono and stereo frames.
 
-###### Parameters
+##### Parameters
 
 - **sample**: Sample value
 
 
-###### Returns
+##### Returns
 
 - (*bytes*) Frame
 
-##### __zero_frames
+#### __zero_frames
 
 ```python
 def __zero_frames(self):
@@ -1583,18 +1583,18 @@ def __zero_frames(self):
 
 
 
-### Class `AudioConverter`
+## Class `AudioConverter`
 
-#### Description
+### Description
 
 *A utility to convert data formats.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self):
@@ -1606,9 +1606,9 @@ def __init__(self):
 
 
 
-#### Public functions
+### Public functions
 
-##### unpack_data
+#### unpack_data
 
 ```python
 @staticmethod
@@ -1645,13 +1645,13 @@ def unpack_data(frames, samples_width, nchannels=1):
 
 Unpack the data frames depending on their sample width.
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) Audio frames
 - **samples_width**: (*int*)
 - **nchannels**: (*int*) number of channels in the frames
 
-##### samples2frames
+#### samples2frames
 
 ```python
 @staticmethod
@@ -1691,18 +1691,18 @@ def samples2frames(samples, samples_width, nchannels=1):
 
 *Turn samples into frames.*
 
-###### Parameters
+##### Parameters
 
 - **samples**: (*int*[][]) samples list, first index is the index of the channel, second is the index of the sample.
 - **samples_width**: (*int*) sample width of the frames.
 - **nchannels**: (*int*) number of channels in the samples
 
 
-###### Returns
+##### Returns
 
 - (*str*) frames
 
-##### hz2mel
+#### hz2mel
 
 ```python
 @staticmethod
@@ -1730,16 +1730,16 @@ equal in distance one from another.
 The name mel comes from the word melody to indicate that the scale
 is based on pitch comparisons.
 
-###### Parameters
+##### Parameters
 
 - **value**: (*int*|*float*) the value to convert
 
 
-###### Returns
+##### Returns
 
 - (*int*) the value in mel
 
-##### mel2hz
+#### mel2hz
 
 ```python
 @staticmethod
@@ -1755,16 +1755,16 @@ def mel2hz(value):
 
 *Return the equivalent value in frequency, from a mel value.*
 
-###### Parameters
+##### Parameters
 
 - **value**: (*int*) the value in mel to convert
 
 
-###### Returns
+##### Returns
 
 - (*int*) the value in dB
 
-##### amp2db
+#### amp2db
 
 ```python
 @staticmethod
@@ -1792,29 +1792,29 @@ more (positive dB) or less (negative dB) but not how much in absolute terms.
 Decibels are logarithmic, not linear.
 Doubling of the value leads to an increase of 6.02dB.
 
-###### Parameters
+##### Parameters
 
 - **value**: (*int*) the amplitude value to convert
 
 
-###### Returns
+##### Returns
 
 - (*float*) the value in dB
 
 
 
-### Class `Channel`
+## Class `Channel`
 
-#### Description
+### Description
 
 *Manage data and information of a channel.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, framerate=16000, sampwidth=2, frames=b''):
@@ -1836,7 +1836,7 @@ def __init__(self, framerate=16000, sampwidth=2, frames=b''):
 
 *Create a sppasChannel instance.*
 
-###### Parameters
+##### Parameters
 
 - **framerate**: (*int*) The frame rate of this channel, in Hertz.
 - **sampwidth**: (*int*) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.
@@ -1844,9 +1844,9 @@ def __init__(self, framerate=16000, sampwidth=2, frames=b''):
 
 
 
-#### Public functions
+### Public functions
 
-##### set_frames
+#### set_frames
 
 ```python
 def set_frames(self, frames):
@@ -1866,11 +1866,11 @@ def set_frames(self, frames):
 It is supposed the sampwidth and framerate are the same as the
 current ones.
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) the new frames
 
-##### set_sampwidth
+#### set_sampwidth
 
 ```python
 def set_sampwidth(self, sampwidth):
@@ -1887,11 +1887,11 @@ def set_sampwidth(self, sampwidth):
 
 *Set a new samples width to the channel.*
 
-###### Parameters
+##### Parameters
 
 - **sampwidth**: (*int*) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.
 
-##### set_framerate
+#### set_framerate
 
 ```python
 def set_framerate(self, framerate):
@@ -1910,11 +1910,11 @@ def set_framerate(self, framerate):
 
 *Set a new framerate to the channel.*
 
-###### Parameters
+##### Parameters
 
 - **framerate**: (*int*) The frame rate of this channel, in Hertz. A value between 8000 and 192000
 
-##### get_frames
+#### get_frames
 
 ```python
 def get_frames(self, chunck_size=None):
@@ -1939,16 +1939,16 @@ def get_frames(self, chunck_size=None):
 
 *Return some frames from the current position.*
 
-###### Parameters
+##### Parameters
 
 - **chunck_size**: (*int*) the size of the chunk to return. None for all frames of the channel.
 
 
-###### Returns
+##### Returns
 
 - (*str*) the frames
 
-##### get_nframes
+#### get_nframes
 
 ```python
 def get_nframes(self):
@@ -1966,11 +1966,11 @@ def get_nframes(self):
 
 A frame has a length of (sampwidth) bytes.
 
-###### Returns
+##### Returns
 
 - (*int*) the total number of frames
 
-##### get_framerate
+#### get_framerate
 
 ```python
 def get_framerate(self):
@@ -1984,11 +1984,11 @@ def get_framerate(self):
 
 *Return the frame rate, in Hz.*
 
-###### Returns
+##### Returns
 
 - (*int*) the frame rate of the channel
 
-##### get_sampwidth
+#### get_sampwidth
 
 ```python
 def get_sampwidth(self):
@@ -2002,11 +2002,11 @@ def get_sampwidth(self):
 
 *Return the sample width.*
 
-###### Returns
+##### Returns
 
 - (*int*) the sample width of the channel
 
-##### get_cross
+#### get_cross
 
 ```python
 def get_cross(self):
@@ -2021,11 +2021,11 @@ def get_cross(self):
 
 *Return the number of zero crossings.*
 
-###### Returns
+##### Returns
 
 - (*int*) number of zero crossing
 
-##### rms
+#### rms
 
 ```python
 def rms(self):
@@ -2040,11 +2040,11 @@ def rms(self):
 
 *Return the root-mean-square of the channel.*
 
-###### Returns
+##### Returns
 
 - (*float*) the root-mean-square of the channel
 
-##### clipping_rate
+#### clipping_rate
 
 ```python
 def clipping_rate(self, factor):
@@ -2062,16 +2062,16 @@ def clipping_rate(self, factor):
 
 *Return the clipping rate of the frames.*
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) An interval to be more precise on clipping rate. It will consider that all frames outside the interval are clipped. Factor has to be between 0 and 1.
 
 
-###### Returns
+##### Returns
 
 - (*float*) the clipping rate
 
-##### get_duration
+#### get_duration
 
 ```python
 def get_duration(self):
@@ -2085,11 +2085,11 @@ def get_duration(self):
 
 *Return the duration of the channel, in seconds.*
 
-###### Returns
+##### Returns
 
 - (*float*) the duration of the channel
 
-##### extract_fragment
+#### extract_fragment
 
 ```python
 def extract_fragment(self, begin=None, end=None):
@@ -2129,16 +2129,16 @@ def extract_fragment(self, begin=None, end=None):
 
 *Extract a fragment between the beginning and the end.*
 
-###### Parameters
+##### Parameters
 
 - **begin**: (*int*: number of frames) the beginning of the fragment to extract
 - **end**: (*int*: number of frames) the end of the fragment to extract
 
-###### Returns
+##### Returns
 
 - (Channel) the fragment extracted.
 
-##### tell
+#### tell
 
 ```python
 def tell(self):
@@ -2148,7 +2148,7 @@ def tell(self):
 
 *Return the current position.*
 
-##### rewind
+#### rewind
 
 ```python
 def rewind(self):
@@ -2158,7 +2158,7 @@ def rewind(self):
 
 *Set the position to 0.*
 
-##### seek
+#### seek
 
 ```python
 def seek(self, position):
@@ -2172,15 +2172,15 @@ def seek(self, position):
 
 *Fix the current position.*
 
-###### Parameters
+##### Parameters
 
 - **position**: (*int*)
 
 
 
-#### Overloads
+### Overloads
 
-##### __str__
+#### __str__
 
 ```python
 def __str__(self):
@@ -2191,18 +2191,18 @@ def __str__(self):
 
 
 
-### Class `ChannelFrames`
+## Class `ChannelFrames`
 
-#### Description
+### Description
 
 *Data structure to deal with the frames of a channel.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, frames=b''):
@@ -2216,15 +2216,15 @@ def __init__(self, frames=b''):
 
 *Create a ChannelFrames instance.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) Frames that must be MONO ONLY.
 
 
 
-#### Public functions
+### Public functions
 
-##### get_frames
+#### get_frames
 
 ```python
 def get_frames(self):
@@ -2238,11 +2238,11 @@ def get_frames(self):
 
 Return the frames
 
-###### Returns
+##### Returns
 
 - (*str*) the frames
 
-##### set_frames
+#### set_frames
 
 ```python
 def set_frames(self, frames):
@@ -2256,11 +2256,11 @@ def set_frames(self, frames):
 
 *Set the frames.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) the frames to set
 
-##### append_silence
+#### append_silence
 
 ```python
 def append_silence(self, nframes):
@@ -2278,11 +2278,11 @@ def append_silence(self, nframes):
 
 *Create n frames of silence and append it to the frames.*
 
-###### Parameters
+##### Parameters
 
 - **nframes**: (*int*) the number of frames of silence to append
 
-##### prepend_silence
+#### prepend_silence
 
 ```python
 def prepend_silence(self, nframes):
@@ -2300,11 +2300,11 @@ def prepend_silence(self, nframes):
 
 *Create n frames of silence and prepend it to the frames.*
 
-###### Parameters
+##### Parameters
 
 - **nframes**: (*int*) the number of frames of silence to append
 
-##### resample
+#### resample
 
 ```python
 def resample(self, sampwidth, rate, newrate):
@@ -2321,13 +2321,13 @@ def resample(self, sampwidth, rate, newrate):
 
 *Resample the frames with a new frame rate.*
 
-###### Parameters
+##### Parameters
 
 - **sampwidth**: (*int*) sample width of the frames.
 - **rate**: (*int*) current frame rate of the frames
 - **newrate**: (*int*) new frame rate of the frames
 
-##### change_sampwidth
+#### change_sampwidth
 
 ```python
 def change_sampwidth(self, sampwidth, newsampwidth):
@@ -2345,12 +2345,12 @@ def change_sampwidth(self, sampwidth, newsampwidth):
 
 *Change the number of bytes used to encode the frames.*
 
-###### Parameters
+##### Parameters
 
 - **sampwidth**: (*int*) current sample width of the frames. (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 - **newsampwidth**: (*int*) new sample width of the frames. (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 
-##### get_minval
+#### get_minval
 
 ```python
 @staticmethod
@@ -2360,7 +2360,7 @@ def get_minval(size, signed=True):
 
 
 
-##### get_maxval
+#### get_maxval
 
 ```python
 @staticmethod
@@ -2372,18 +2372,18 @@ def get_maxval(size, signed=True):
 
 
 
-### Class `ChannelFormatter`
+## Class `ChannelFormatter`
 
-#### Description
+### Description
 
 *Utility to format frames of a channel.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, channel):
@@ -2399,15 +2399,15 @@ def __init__(self, channel):
 
 *Create a ChannelFormatter instance.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel) The channel to work on.
 
 
 
-#### Public functions
+### Public functions
 
-##### get_channel
+#### get_channel
 
 ```python
 def get_channel(self):
@@ -2417,7 +2417,7 @@ def get_channel(self):
 
 *Return the Channel.*
 
-##### get_framerate
+#### get_framerate
 
 ```python
 def get_framerate(self):
@@ -2437,11 +2437,11 @@ def get_framerate(self):
 Notice that while convert is not applied, it can be different of the
 current one of the channel.
 
-###### Returns
+##### Returns
 
 - the frame rate that will be used by the converter
 
-##### get_sampwidth
+#### get_sampwidth
 
 ```python
 def get_sampwidth(self):
@@ -2461,11 +2461,11 @@ def get_sampwidth(self):
 Notice that while convert is not applied, it can be different of the
 current one  of the channel.
 
-###### Returns
+##### Returns
 
 - the sample width that will be used by the converter
 
-##### set_framerate
+#### set_framerate
 
 ```python
 def set_framerate(self, framerate):
@@ -2485,11 +2485,11 @@ def set_framerate(self, framerate):
 Notice that while convert is not applied, it can be different of the
 current one  of the channel.
 
-###### Parameters
+##### Parameters
 
 - **framerate**: (*int*) Commonly 8000, 16000 or 48000
 
-##### set_sampwidth
+#### set_sampwidth
 
 ```python
 def set_sampwidth(self, sampwidth):
@@ -2509,11 +2509,11 @@ def set_sampwidth(self, sampwidth):
 Notice that while convert is not applied, it can be different of the
 current one  of the channel.
 
-###### Parameters
+##### Parameters
 
 - **sampwidth**: (*int*) 1, 2 or 4
 
-##### convert
+#### convert
 
 ```python
 def convert(self):
@@ -2533,7 +2533,7 @@ def convert(self):
 
 Convert to the expected (already) given sample width and frame rate.
 
-##### bias
+#### bias
 
 ```python
 def bias(self, bias_value):
@@ -2558,11 +2558,11 @@ def bias(self, bias_value):
 
 Samples wrap around in case of overflow.
 
-###### Parameters
+##### Parameters
 
 - **bias_value**: (*int*) the value to bias the frames
 
-##### mul
+#### mul
 
 ```python
 def mul(self, factor):
@@ -2591,11 +2591,11 @@ All frames in the original channel are multiplied by the floating-point
 value factor.
 Samples are truncated in case of overflow.
 
-###### Parameters
+##### Parameters
 
 - **factor**: (*float*) the factor to multiply the frames
 
-##### remove_offset
+#### remove_offset
 
 ```python
 def remove_offset(self):
@@ -2611,7 +2611,7 @@ def remove_offset(self):
 
 *Convert the channel by removing the offset in the channel.*
 
-##### sync
+#### sync
 
 ```python
 def sync(self, channel):
@@ -2629,11 +2629,11 @@ def sync(self, channel):
 
 *Convert the channel with the parameters from the channel put in input.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel) the channel used as a model
 
-##### remove_frames
+#### remove_frames
 
 ```python
 def remove_frames(self, begin, end):
@@ -2657,12 +2657,12 @@ def remove_frames(self, begin, end):
 
 *Convert the channel by removing frames.*
 
-###### Parameters
+##### Parameters
 
 - **begin**: (*int*) the position of the beginning of the frames to remove
 - **end**: (*int*) the position of the end of the frames to remove
 
-##### add_frames
+#### add_frames
 
 ```python
 def add_frames(self, frames, position):
@@ -2684,12 +2684,12 @@ def add_frames(self, frames, position):
 
 *Convert the channel by adding frames.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*)
 - **position**: (*int*) the position where the frames will be inserted
 
-##### append_frames
+#### append_frames
 
 ```python
 def append_frames(self, frames):
@@ -2709,15 +2709,15 @@ def append_frames(self, frames):
 
 *Convert the channel by appending frames.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) the frames to append
 
 
 
-#### Protected functions
+### Protected functions
 
-##### __convert_frames
+#### __convert_frames
 
 ```python
 def __convert_frames(self, frames):
@@ -2737,24 +2737,24 @@ def __convert_frames(self, frames):
 
 *Convert frames to the expected sample width and frame rate.*
 
-###### Parameters
+##### Parameters
 
 - **frames**: (*str*) the frames to convert
 
 
 
-### Class `ChannelMixer`
+## Class `ChannelMixer`
 
-#### Description
+### Description
 
 *A channel utility class to mix several channels in one.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self):
@@ -2767,9 +2767,9 @@ def __init__(self):
 
 
 
-#### Public functions
+### Public functions
 
-##### get_channel
+#### get_channel
 
 ```python
 def get_channel(self, idx):
@@ -2784,16 +2784,16 @@ def get_channel(self, idx):
 
 *Return the channel of a given index.*
 
-###### Parameters
+##### Parameters
 
 - **idx**: (*int*) the index of the channel to return
 
 
-###### Returns
+##### Returns
 
 - (Channel)
 
-##### append_channel
+#### append_channel
 
 ```python
 def append_channel(self, channel, factor=1):
@@ -2809,12 +2809,12 @@ def append_channel(self, channel, factor=1):
 
 *Append a channel and the corresponding factor for a mix.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel *object*) the channel to append
 - **factor**: (*float*) the factor associated to the channel
 
-##### check_channels
+#### check_channels
 
 ```python
 def check_channels(self):
@@ -2835,7 +2835,7 @@ def check_channels(self):
 
 *Checking the conformity of the channels.*
 
-##### mix
+#### mix
 
 ```python
 def mix(self, attenuator=1):
@@ -2869,16 +2869,16 @@ def mix(self, attenuator=1):
 
 *Mix the channels of the list in one.*
 
-###### Parameters
+##### Parameters
 
 - **attenuator**: (*float*) the factor to apply to each sample calculated
 
 
-###### Returns
+##### Returns
 
 - the result Channel
 
-##### get_minmax
+#### get_minmax
 
 ```python
 def get_minmax(self):
@@ -2905,11 +2905,11 @@ def get_minmax(self):
 
 *Return a tuple with the minimum and the maximum samples values.*
 
-###### Returns
+##### Returns
 
 - the tuple(minvalue, maxvalue)
 
-##### norm_length
+#### norm_length
 
 ```python
 def norm_length(self):
@@ -2932,9 +2932,9 @@ by appending silence at the end.
 
 
 
-#### Private functions
+### Private functions
 
-##### _sample_calculator
+#### _sample_calculator
 
 ```python
 @staticmethod
@@ -2953,7 +2953,7 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
     minval = float(ChannelFrames().get_minval(sampwidth))
     maxval = float(ChannelFrames().get_maxval(sampwidth))
     sampsum = 0
-    for factor, channel in zip(factors, channels):
+    for (factor, channel) in zip(factors, channels):
         data = channel.get_frames()[pos:pos + sampwidth]
         data = AudioConverter().unpack_data(data, sampwidth, 1)
         data = data[0]
@@ -2967,7 +2967,7 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
 
 *Return the sample value, applying a factor and an attenuator.*
 
-###### Parameters
+##### Parameters
 
 - **channels**: (Channel[]) the list of channels
 - **pos**: (*int*) the position of the sample to calculate
@@ -2975,24 +2975,24 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
 - **factors**: (*float*[]) the list of factors to apply to each sample of a channel (1 channel = 1 factor)
 - **attenuator**: (*float*) a factor to apply to each sum of samples
 
-###### Returns
+##### Returns
 
 - (*float*) the value of the sample calculated
 
 
 
-### Class `BaseVolume`
+## Class `BaseVolume`
 
-#### Description
+### Description
 
 *A base class to estimate the volume.*
 
 
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, win_len=0.01):
@@ -3008,15 +3008,15 @@ def __init__(self, win_len=0.01):
 
 *Create a BaseVolume instance.*
 
-###### Parameters
+##### Parameters
 
 - **win_len**: (*float*) Size of the window (in seconds)
 
 
 
-#### Public functions
+### Public functions
 
-##### get_winlen
+#### get_winlen
 
 ```python
 def get_winlen(self):
@@ -3030,11 +3030,11 @@ def get_winlen(self):
 
 *Return the windows length used to estimate the volume values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Duration in seconds.
 
-##### volume
+#### volume
 
 ```python
 def volume(self):
@@ -3048,11 +3048,11 @@ def volume(self):
 
 *Return the global volume value (rms).*
 
-###### Returns
+##### Returns
 
 - (*float*)
 
-##### volume_at
+#### volume_at
 
 ```python
 def volume_at(self, index):
@@ -3066,11 +3066,11 @@ def volume_at(self, index):
 
 *Return the value of the volume at a given index.*
 
-###### Returns
+##### Returns
 
 - (*float*)
 
-##### volumes
+#### volumes
 
 ```python
 def volumes(self):
@@ -3084,11 +3084,11 @@ def volumes(self):
 
 *Return the list of volume values (rms).*
 
-###### Returns
+##### Returns
 
 - (*list* of *float*)
 
-##### len
+#### len
 
 ```python
 def len(self):
@@ -3102,11 +3102,11 @@ def len(self):
 
 *Return the number of RMS values that were estimated.*
 
-###### Returns
+##### Returns
 
 - (*int*)
 
-##### min
+#### min
 
 ```python
 def min(self):
@@ -3122,11 +3122,11 @@ def min(self):
 
 *Return the minimum of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the min rms or 0. if no values.
 
-##### max
+#### max
 
 ```python
 def max(self):
@@ -3142,11 +3142,11 @@ def max(self):
 
 *Return the maximum of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the max rms or 0. if no values.
 
-##### mean
+#### mean
 
 ```python
 def mean(self):
@@ -3162,11 +3162,11 @@ def mean(self):
 
 *Return the mean of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the mean rms or 0. if no values.
 
-##### median
+#### median
 
 ```python
 def median(self):
@@ -3186,11 +3186,11 @@ def median(self):
 
 *Return the median of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the median rms or 0. if no values.
 
-##### variance
+#### variance
 
 ```python
 def variance(self):
@@ -3207,11 +3207,11 @@ def variance(self):
 
 *Return the variance of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the variance or 0. if no values.
 
-##### stdev
+#### stdev
 
 ```python
 def stdev(self):
@@ -3227,11 +3227,11 @@ def stdev(self):
 
 *Return the standard deviation of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) Return the stdev or 0. if no values.
 
-##### coefvariation
+#### coefvariation
 
 ```python
 def coefvariation(self):
@@ -3248,11 +3248,11 @@ def coefvariation(self):
 
 *Return the coefficient of variation of RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*) coefficient of variation given as a percentage.
 
-##### zscores
+#### zscores
 
 ```python
 def zscores(self):
@@ -3268,7 +3268,7 @@ def zscores(self):
     all_scores = [0.0] * len(self._volumes)
     mean = self.mean()
     stdev = self.stdev()
-    for i, rms_value in enumerate(self._volumes):
+    for (i, rms_value) in enumerate(self._volumes):
         all_scores[i] = (rms_value - mean) / stdev
     return all_scores
 ```
@@ -3277,11 +3277,11 @@ def zscores(self):
 
 The z-score determines the relative location of a data value.
 
-###### Returns
+##### Returns
 
 - (*list* of *float*)
 
-##### stderr
+#### stderr
 
 ```python
 def stderr(self):
@@ -3297,15 +3297,15 @@ def stderr(self):
 
 *Calculate the standard error of the RMS values.*
 
-###### Returns
+##### Returns
 
 - (*float*)
 
 
 
-#### Overloads
+### Overloads
 
-##### __len__
+#### __len__
 
 ```python
 def __len__(self):
@@ -3314,7 +3314,7 @@ def __len__(self):
 
 
 
-##### __iter__
+#### __iter__
 
 ```python
 def __iter__(self):
@@ -3324,7 +3324,7 @@ def __iter__(self):
 
 
 
-##### __getitem__
+#### __getitem__
 
 ```python
 def __getitem__(self, i):
@@ -3335,9 +3335,9 @@ def __getitem__(self, i):
 
 
 
-### Class `AudioVolume`
+## Class `AudioVolume`
 
-#### Description
+### Description
 
 *Estimate the volume of an audio file.*
 
@@ -3345,9 +3345,9 @@ The volume is the estimation of RMS values, sampled with a default
 window of 10ms.
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, audio, win_len=0.01):
@@ -3375,25 +3375,25 @@ def __init__(self, audio, win_len=0.01):
 
 *Create an AudioVolume instance.*
 
-###### Parameters
+##### Parameters
 
 - **audio**: (AudioPCM) The audio to work on.
 - **win_len**: (*float*) Window length to estimate the volume.
 
 
 
-### Class `ChannelVolume`
+## Class `ChannelVolume`
 
-#### Description
+### Description
 
 *Estimate stats of the volume of an audio channel.*
 
 The volume is the estimation of RMS values, sampled with a window of Xms.
 
 
-#### Constructor
+### Constructor
 
-##### __init__
+#### __init__
 
 ```python
 def __init__(self, channel, win_len=0.01):
@@ -3430,16 +3430,16 @@ def __init__(self, channel, win_len=0.01):
 
 *Constructor.*
 
-###### Parameters
+##### Parameters
 
 - **channel**: (Channel) The channel to work on.
 - **win_len**: (*float*) Window length to estimate the volume.
 
 
 
-#### Public functions
+### Public functions
 
-##### set_volume_value
+#### set_volume_value
 
 ```python
 def set_volume_value(self, index, value):
@@ -3449,7 +3449,7 @@ def set_volume_value(self, index, value):
 
 *Set manually the rms at a given position.*
 
-##### evaluate
+#### evaluate
 
 ```python
 def evaluate(self, win_len):
@@ -3480,9 +3480,9 @@ def evaluate(self, win_len):
 
 
 
-#### Overloads
+### Overloads
 
-##### __repr__
+#### __repr__
 
 ```python
 def __repr__(self):
@@ -3495,4 +3495,4 @@ def __repr__(self):
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 1.6 ~
+~ Created using [Clamming](https://clamming.sf.net) version 1.8 ~
