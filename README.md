@@ -105,16 +105,18 @@ A few scripts are already available in the `scripts` folder. Try for example:
 Or, you can implement it yourself! Open an audio file and get some information with:
 
 ```python
-import audioopy.aio
-
-audio = audioopy.aio.open("tests/samples/oriana1.wav")
-audio.get_sampwidth()
-audio.get_framerate()
-audio.get_duration()
-audio.get_nchannels()
-audio.get_nframes()
-audio.rms()
-audio.clipping_rate(0.4)
+>>> import audioopy.aio
+>>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
+>>> audio.get_sampwidth()
+>>> audio.get_framerate()
+>>> audio.get_duration()
+>>> audio.get_nchannels()
+>>> audio.get_nframes()
+>>> audio.rms()
+>>> audio.clipping_rate(0.4)
+>>> # Extract the channel
+>>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
+>>> channel = audio.extract_channel(0)
 ```
 
 
@@ -129,22 +131,19 @@ Below is an example of the automatic detection of sounding segments, like descri
 Let's go:
 
 ```python
->> > import audioopy.aio
->> > from audioopy.ipus import SearchForIPUs
->> >  # Extract the channel
->> > audio = audioopy.aio.open("tests/samples/oriana1.wav")
->> > channel = audio.extract_channel(0)
->> >  # Create the instance and fix options
->> > searcher = SearchForIPUs(channel=channel)
->> >  # Fix options
->> > searcher.set_vol_threshold(0)  # auto
->> > searcher.set_win_length(0.02)
->> > searcher.set_min_sil(0.25)
->> > searcher.set_min_ipu(0.12)
->> > searcher.set_shift_start(0.02)
->> > searcher.set_shift_end(0.02)
->> >  # Process the data and get the list of IPUs
->> > tracks = searcher.get_tracks(time_domain=True)
+>>> from audioopy.ipus import SearchForIPUs
+>>>  # Create the instance and fix options
+>>> searcher = SearchForIPUs(channel=channel)
+>>>  # Fix options
+>>> searcher.set_vol_threshold(0)  # auto
+>>> searcher.set_win_length(0.02)
+>>> searcher.set_min_sil(0.25)
+>>> searcher.set_min_ipu(0.12)
+>>> searcher.set_shift_start(0.02)
+>>> searcher.set_shift_end(0.02)
+>>>  # Process the data and get the list of IPUs
+>>> tracks = searcher.get_tracks(time_domain=True)
+>>> # 4 tracks should be found
 ```
 
 
@@ -208,7 +207,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 - Version 0.3:
 
-    * resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
+    * self-implemented resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
 
 
 - Version 0.4:

@@ -1,26 +1,17 @@
 # -*- coding: UTF-8 -*-
 """
-:filename: aui.waveio.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Microsoft WAV support.
+:filename: audioopy.aio.waveio.py
+:author: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Microsoft WAV support.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
-
-    Use of this software is governed by the GNU Affero Public License, version 3.
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as published by
@@ -41,6 +32,7 @@
 
 """
 
+from __future__ import annotations
 import wave
 
 from ..audio import AudioPCM
@@ -49,24 +41,37 @@ from ..audio import AudioPCM
 
 
 class WaveIO(AudioPCM):
-    """A wave file open/save AudioPCM class.
+    """Opening and saving Waveform Audio File Format (WAV) files.
 
+    It extends the AudioPCM class to provide functionality for opening and
+    saving audio files in the Waveform Audio File Format (WAV).
     Waveform Audio File Format is a Microsoft and IBM audio file format
     standard for storing an audio bitstream on PCs. It is an application of
     the Resource Interchange File Format (RIFF) bitstream format method for
     storing data in "chunks".
 
+    :example:
+    >>> # Create an instance and open the WAV file
+    >>> wave_io = WaveIO()
+    >>> wave_io.open("input.wav")
+    >>> # Save the audio content to a new WAV file
+    >>> wave_io.save("output.wav")
+    >>> # Save a fragment of the audio content to a new WAV file
+    >>> frames = wave_io.read_frames(1000)
+    >>> wave_io.save_fragment("fragment.wav", frames)
+
     """
     def __init__(self):
-        """Constructor."""
+        """Create a WaveIO instance."""
         super(WaveIO, self).__init__()
 
     # -----------------------------------------------------------------------
 
-    def open(self, filename):
+    def open(self, filename: str) -> None:
         """Get an audio from a Waveform Audio File Format file.
 
         :param filename (str) input file name.
+        :raises: wave.Error: if the file cannot be opened.
 
         """
         # Use the standard wave library to load the wave file
@@ -75,7 +80,7 @@ class WaveIO(AudioPCM):
 
     # -----------------------------------------------------------------------
 
-    def save(self, filename):
+    def save(self, filename: str) -> None:
         """Write an audio content as a Waveform Audio File Format file.
 
         :param filename (str) output filename.
@@ -116,11 +121,11 @@ class WaveIO(AudioPCM):
 
     # -----------------------------------------------------------------------
 
-    def save_fragment(self, filename, frames):
+    def save_fragment(self, filename: str, frames: bytes) -> None:
         """Write an audio content as a Waveform Audio File Format file.
 
         :param filename: (str) output filename.
-        :param frames: (str) the frames to write
+        :param frames: (bytes) the frames to write
 
         """
         f = wave.Wave_write(filename)
