@@ -33,11 +33,13 @@
 """
 
 import unittest
+from unittest.mock import MagicMock
 import os
 import struct
 
 import audioopy.aio
 from audioopy.channel import Channel
+from audioopy.channelvolume import ChannelVolume
 from audioopy.ipus.channelsilences import ChannelSilences
 
 # ---------------------------------------------------------------------------

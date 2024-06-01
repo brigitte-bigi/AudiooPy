@@ -193,5 +193,27 @@ class ChannelVolume(BaseVolume):
 
     # -----------------------------------------------------------------------
 
+    def normalize_volumes(self) -> int:
+        """Remove outliers from the volume statistics of the channel.
+
+        It sorts the volume values, determines a threshold at the 85th percentile,
+        and caps any volume values above this threshold to the threshold value.
+
+        :return: (int) Number of modified outliers.
+
+        """
+        if len(self._volumes) == 0:
+            return 0
+        nb = 0
+        sorted_volumes = sorted(self._volumes)
+        rms_threshold = sorted_volumes[int(0.85 * len(sorted_volumes))]
+        for i, v in enumerate(self._volumes):
+            if v > rms_threshold:
+                self._volumes[i] = rms_threshold
+                nb += 1
+        return nb
+
+    # -----------------------------------------------------------------------
+
     def __repr__(self):
         return str(self._volumes)

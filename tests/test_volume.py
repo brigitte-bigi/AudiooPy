@@ -249,6 +249,29 @@ class TestChannelVolume(unittest.TestCase):
         volumes = ChannelVolume.calculate_volumes(channel, win_len=0.01)
         self.assertEqual(volumes, [2.74])
 
+    def test_normalize_volumes(self):
+        # Mock Channel object
+        channel = Channel(framerate=48000, sampwidth=2, frames=b'\x01\x00\x02\x00\x03\x00\x04\x00')
+        channel_volume = ChannelVolume(channel, win_len=0.01)
+
+        # Normal case
+        channel_volume._volumes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        outliers_removed = channel_volume.normalize_volumes()
+        self.assertEqual(channel_volume._volumes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 9])
+        self.assertEqual(outliers_removed, 1)
+
+        # Empty list
+        channel_volume._volumes = []
+        outliers_removed = channel_volume.normalize_volumes()
+        self.assertEqual(channel_volume._volumes, [])
+        self.assertEqual(outliers_removed, 0)
+
+        # Nothing to do
+        channel_volume._volumes = [5, 5, 5, 5, 5]
+        outliers_removed = channel_volume.normalize_volumes()
+        self.assertEqual(channel_volume._volumes, [5, 5, 5, 5, 5])
+        self.assertEqual(outliers_removed, 0)
+
 # ---------------------------------------------------------------------------
 
 

@@ -284,17 +284,6 @@ class ChannelSilences(object):
     # Silence detection
     # -----------------------------------------------------------------------
 
-    def __normalize_volstats(self):
-        """Remove outliers in the volume stats."""
-        volumes = sorted(self.__volume_stats.volumes())
-        rms_threshold = volumes[int(0.85 * len(volumes))]
-        for i, v in enumerate(self.__volume_stats):
-            if v > rms_threshold:
-                self.__volume_stats.set_volume_value(i, rms_threshold)
-
-    # -----------------------------------------------------------------------
-
-
     def fix_threshold_vol(self) -> int:
         """Fix automatically the threshold for optimizing tracks/silences search.
 
@@ -303,50 +292,56 @@ class ChannelSilences(object):
         :return: (int) volume value
 
         """
+        # Get the statistics of the rms values
         vmin = max(self.__volume_stats.min(), 0)  # provide negative values
-        logging.info("rms min={:.2f}".format(vmin))
         vmean = self.__volume_stats.mean()
-        logging.info("rms mean={:.2f}".format(vmean))
         vmedian = self.__volume_stats.median()
-        logging.info("rms median={:2f}".format(vmedian))
         vvar = self.__volume_stats.coefvariation()
-        logging.info("rms coef. var={:2f}".format(vvar))
 
         # Remove very high volume values (outliers), if any:
         # it's only for distributions with a too high variability
         if vmedian > vmean:
-            logging.warning(' ... The rms distribution needs to be normalized due to outlier values.')
-            self.__normalize_volstats()
-            vmean = self.__volume_stats.mean()
-            vmedian = self.__volume_stats.median()
-            vvar = self.__volume_stats.coefvariation()
+            logging.warning(' ... Due to un-expected outlier values, the automatic threshold estimation '
+                            'requires the rms distribution to be normalized.')
+            # Make a copy of the actual volume values and modify the copied instance
+            vol_stats = ChannelVolume(self._channel, self._win_len)
+            vol_stats.normalize_volumes()
+            vmean = vol_stats.mean()
+            vmedian = vol_stats.median()
+            vvar = vol_stats.coefvariation()
+            volumes = sorted(vol_stats.volumes())
+        else:
+            volumes = sorted(self.__volume_stats.volumes())
 
-        # Normal situation: the expected good audio quality
-        volumes = sorted(self.__volume_stats.volumes())
+        logging.info("- rms min={:.2f}".format(vmin))
+        logging.info("- rms mean={:.2f}".format(vmean))
+        logging.info("- rms median={:2f}".format(vmedian))
+        logging.info("- rms coef. var={:2f}".format(vvar))
+
+        # Several alternatives in case the audio is not as good as expected -
+        # - a too low volume or some outliers make the coeff var very high, or
+        # the general case.
         vcvar = 1.5 * vvar
-        threshold = int(vmin) + int((vmean - vcvar))
-
-        # Alternative, in case the audio is not as good as expected!
-        # (too low volume, or some outliers make the coeff var very high)
         if vmedian > vmean:
             # often means a lot of low volume values and some very high
             median_index = 0.55 * len(volumes)
-            threshold = volumes[int(median_index)]
-            logging.warning(' ... Un-expected audio quality. Threshold estimator exception 1 - median > mean')
+            threshold = int(volumes[int(median_index)])
+            logging.info(' ... Un-expected audio quality. Threshold with estimator exception 1 '
+                         '- median > mean: {:d}'.format(threshold))
         elif vcvar > vmean:
             if vmedian < (vmean * 0.2):
                 # for distributions with a too low variability
                 threshold = int(vmin) + int((vmean - vmedian))
-                logging.warning(' ... Un-expected audio quality. Threshold estimator exception 2 - median < 0.2*mean')
+                logging.info(' ... Un-expected audio quality. Threshold with estimator exception 2 '
+                             '- median < 0.2*mean: {:d}'.format(threshold))
             else:
                 # often means some crazy values (very rare)
                 threshold = int(vmin) + int(0.2 * float(vmean))
-                logging.warning(' ... Un-expected audio quality. Threshold: estimator exception 3 - vcvar > mean')
+                logging.info(' ... Un-expected audio quality. Threshold with estimator exception 3 '
+                             '- vcvar > mean: {:d}'.format(threshold))
         else:
-            logging.info(' ... Expected audio quality. Threshold uses the normal estimator.')
-
-        threshold = int(threshold)
-        logging.info('Threshold value for the search of silences: {:d}'.format(threshold))
+            threshold = int(vmin) + int((vmean - vcvar))
+            logging.info('Audio of expected quality. Threshold uses the normal estimator: {:d}'.format(threshold))
 
         return threshold
 
