@@ -45,29 +45,26 @@ class ChannelSilences(object):
     """Silence search on a channel of an audio file.
 
     Silences are stored in a list of (from_pos,to_pos) values, indicating
-    the frame from which each silence is starting and ending.
-
-    See the following reference publication:
-
-    > Brigitte Bigi, Béatrice Priego-Valverde (2022).
-    > The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
-    > Human Language Technology. Challenges for Computer Science and Linguistics, LNAI,
-    > LNCS 13212, pp. 16-27.
-    > <https://hal.archives-ouvertes.fr/hal-03697808>
+    the frame from which each silence is starting and ending. The rms -
+    root-mean-square, is estimated in windows of 10 ms by default. The silence
+    versus sounding intervals are stamped depending on a rms threshold value.
+    Consecutive silences then sounding intervals are then grouped and compared
+    to given minimum durations allowing to get tracks.
 
     """
 
     def __init__(self, channel: Channel, win_len: float = 0.01, vagueness: float = 0.005):
         """Create a ChannelSilence instance.
 
-        :param channel (Channel) Input channel object
-        :param win_len (float) Duration of a window for the estimation of the volume values
-        :param vagueness: (float) Windows length to estimate the silence boundaries
-
         The duration of a window (win_len) is relevant for the estimation of the rms values.
         The maximum value of vagueness is win_len.
 
+        :param channel: (Channel) Input channel object
+        :param win_len: (float) Duration of a window for the estimation of the volume values
+        :param vagueness: (float) Windows length to estimate the silence boundaries
+
         """
+        # Windows length for rms estimations
         win_len = float(win_len)
         if 0.001 <= win_len <= 0.2:
             self._win_len = win_len
@@ -77,11 +74,16 @@ class ChannelSilences(object):
             else:
                 self._win_len = 0.01
 
+        # Vagueness is used to estimate more precisely the track boundaries
         self._vagueness = min(float(vagueness), self._win_len)
 
+        # The audio data
         self._channel = None
+        # The rms list of values
         self.__volume_stats = None
+        # The list of founded silences
         self.__silences = list()
+        # Set the channel, estimate volumes and reset silences
         if channel is not None:
             self.set_channel(channel)
 
@@ -90,7 +92,7 @@ class ChannelSilences(object):
     # -----------------------------------------------------------------------
 
     def get_win_length(self) -> float:
-        """Return the window' length used to estimate the RMS."""
+        """Return the window length used to estimate the RMS."""
         return self._win_len
 
     # -----------------------------------------------------------------------
@@ -174,41 +176,6 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
     # Utility methods
-    # -----------------------------------------------------------------------
-
-    def track_data(self, tracks: list) -> None:
-        """Estimate the tracks data: a set of frames for each track.
-
-        :param tracks: (list of tuples) List of (from_pos,to_pos)
-        :raises: TypeError: Invalid given tracks
-        :raises: ValueError: Invalid frame position
-
-        """
-        if self._channel is None:
-            return
-
-        for v in tracks:
-            try:
-                if len(v) != 2:
-                    raise
-                int(v[0])
-                int(v[1])
-            except:
-                raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
-
-        nframes = self._channel.get_nframes()
-        for from_pos, to_pos in tracks:
-            if nframes < from_pos:
-                # Accept a "DELTA" of 10 frames, in case of corrupted data.
-                if nframes < from_pos-10:
-                    raise ValueError("Position %d not in range(%d)" % (from_pos, nframes))
-                else:
-                    from_pos = nframes
-            # Go to the provided position
-            self._channel.seek(from_pos)
-            # Keep in mind the related frames
-            yield self._channel.get_frames(to_pos - from_pos)
-
     # -----------------------------------------------------------------------
 
     def refine(self, pos: int, threshold: int, win_length: float = 0.005, direction: int = 1):
@@ -304,18 +271,18 @@ class ChannelSilences(object):
         """
         volumes = sorted(self.__volume_stats.volumes())
         vmin = max(self.__volume_stats.min(), 0)  # provide negative values
-        logging.info("RMS min={:.2f}".format(vmin))
+        logging.info("rms min={:.2f}".format(vmin))
         vmean = self.__volume_stats.mean()
-        logging.info("RMS mean={:.2f}".format(vmean))
+        logging.info("rms mean={:.2f}".format(vmean))
         vmedian = self.__volume_stats.median()
-        logging.info("RMS median={:2f}".format(vmedian))
+        logging.info("rms median={:2f}".format(vmedian))
         vvar = self.__volume_stats.coefvariation()
-        logging.info("RMS coef. var={:2f}".format(vvar))
+        logging.info("rms coef. var={:2f}".format(vvar))
 
         # Remove very high volume values (outliers)
         # only for distributions with a too high variability
         if vmedian > vmean:
-            logging.debug('The RMS distribution need to be normalized.')
+            logging.warning(' ... The rms distribution needs to be normalized due to outlier values.')
             rms_threshold = volumes[int(0.85 * len(volumes))]
             for i, v in enumerate(self.__volume_stats):
                 if v > rms_threshold:
@@ -330,23 +297,23 @@ class ChannelSilences(object):
         threshold = int(vmin) + int((vmean - vcvar))
 
         # Alternative, in case the audio is not as good as expected!
-        # (too low volume, or outliers which make the coeff var very high)
+        # (too low volume, or some outliers make the coeff var very high)
         if vmedian > vmean:
             # often means a lot of low volume values and some very high
             median_index = 0.55 * len(volumes)
             threshold = volumes[int(median_index)]
-            logging.debug(' ... threshold: estimator exception 1 - median > mean')
+            logging.warning(' ... Un-expected audio quality. Threshold estimator exception 1 - median > mean')
         elif vcvar > vmean:
             if vmedian < (vmean * 0.2):
                 # for distributions with a too low variability
                 threshold = int(vmin) + int((vmean - vmedian))
-                logging.debug(' ... threshold: estimator exception 2 - median < 0.2*mean')
+                logging.warning(' ... Un-expected audio quality. Threshold estimator exception 2 - median < 0.2*mean')
             else:
                 # often means some crazy values (very rare)
                 threshold = int(vmin) + int(0.2 * float(vmean))
-                logging.debug(' ... threshold: estimator exception 3 - vcvar > mean')
+                logging.warning(' ... Un-expected audio quality. Threshold: estimator exception 3 - vcvar > mean')
         else:
-            logging.debug(' ... threshold: normal estimator')
+            logging.info(' ... Expected audio quality. Threshold uses the normal estimator.')
 
         threshold = int(threshold)
         logging.info('Threshold value for the search of silences: {:d}'.format(threshold))

@@ -115,8 +115,7 @@ Or, you can implement it yourself! Open an audio file and get some information w
 >>> audio.rms()
 >>> audio.clipping_rate(0.4)
 >>> # Extract the channel
->>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
->>> channel = audio.extract_channel(0)
+>>> audio.extract_channel(0)
 ```
 
 
@@ -126,14 +125,16 @@ Below is an example of the automatic detection of sounding segments, like descri
 
 > Brigitte Bigi, Béatrice Priego-Valverde (2022).
 > The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
-> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI, LNCS 13212, pp. 16-27.
+> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI,
+> LNCS 13212, pp. 16-27.
+> <https://hal.archives-ouvertes.fr/hal-03697808>
 
 Let's go:
 
 ```python
 >>> from audioopy.ipus import SearchForIPUs
 >>>  # Create the instance and fix options
->>> searcher = SearchForIPUs(channel=channel)
+>>> searcher = SearchForIPUs(channel=audio[0])
 >>>  # Fix options
 >>> searcher.set_vol_threshold(0)  # auto
 >>> searcher.set_win_length(0.02)

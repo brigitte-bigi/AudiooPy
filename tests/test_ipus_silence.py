@@ -33,10 +33,19 @@
 """
 
 import unittest
+import os
 import struct
 
+import audioopy.aio
 from audioopy.channel import Channel
 from audioopy.ipus.channelsilences import ChannelSilences
+
+# ---------------------------------------------------------------------------
+
+# English language -- recommended min sil duration = 0.250 seconds
+sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+# French language -- recommended min sil duration = 0.200 seconds
+sample_2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
 
 # ---------------------------------------------------------------------------
 
@@ -135,8 +144,73 @@ class TestSilences(unittest.TestCase):
         silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
         silences.search_silences()
         self.assertEqual(2, len(silences))
-        tracks = silences.extract_tracks(min_track_dur=0.2,
-                                         shift_dur_start=0.,
-                                         shift_dur_end=0.)
+        tracks = silences.extract_tracks(min_track_dur=0.2, shift_dur_start=0., shift_dur_end=0.)
         self.assertEqual(1, len(tracks))
         self.assertEqual((2240, 5600), tracks[0])
+
+# ---------------------------------------------------------------------------
+
+
+class TestIntegrationSilences(unittest.TestCase):
+    """Test the search of silences on actual audio files."""
+
+    def setUp(self):
+        # Extract the only channel of the English sample
+        audio = audioopy.aio.open(sample_1)
+        audio.extract_channel(0)
+        self.channel_1 = audio[0]
+        # Extract the only channel of the French sample
+        audio = audioopy.aio.open(sample_2)
+        audio.extract_channel(0)
+        self.channel_2 = audio[0]
+
+    def test_full_tracks_detection_sample_1(self):
+        # Create ChannelSilences() instance: estimate the rms values in windows of 20 ms length
+        channel_silences = ChannelSilences(self.channel_1, win_len=0.02, vagueness=0.005)
+
+        # Search for all the silences, comparing each rms to an automatically estimated threshold
+        threshold = channel_silences.search_silences()
+        expected_silences = [(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672.0)]
+        self.assertEqual(list(channel_silences), expected_silences)
+
+        # Keep only silences during more than a given duration
+        channel_silences.filter_silences(threshold // 2, 0.250)
+        expected_silences = [(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672.0)]
+        self.assertEqual(list(channel_silences), expected_silences)
+
+        # Get the (from_pos, to_pos) of the tracks during more than a given duration
+        tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
+        expected_tracks = [(26720, 72320), (102080, 152320), (182720, 231840)]
+        self.assertEqual(list(tracks), expected_tracks)
+
+    def test_full_tracks_detection_sample_2(self):
+        # Create ChannelSilences() instance: estimate the rms values in windows of 20 ms length
+        channel_silences = ChannelSilences(self.channel_2, win_len=0.02, vagueness=0.005)
+
+        # Search for all the silences, comparing each rms to an automatically estimated threshold
+        threshold = channel_silences.search_silences()
+        expected_silences = [
+            (0, 64386), (66150, 110250), (150822, 153468), (156996, 161406), (169344, 173754),
+            (177282, 180810), (187866, 192276), (195804, 198450), (201978, 214326), (216972, 224028),
+            (232848, 239022), (244314, 252252), (267246, 270774), (274302, 280476), (288414, 292824),
+            (297234, 303408), (309582, 313110), (340452, 344862), (358092, 365148), (369558, 404838),
+            (415422, 418068), (424242, 427770), (431298, 433944), (437472, 441000), (444528, 447174),
+            (451584, 454230), (463932, 466578), (478926, 482454), (485982, 491274), (496566, 500094),
+            (523908, 553014), (578592, 583002), (591822, 595350), (600642, 613872), (620928, 625338),
+            (633276, 635922), (657090, 732060), (735588, 739116), (747936, 754992), (756756, 759402),
+            (769986, 779688), (791154, 793800), (807030, 811440), (818496, 823788), (832608, 837018),
+            (838782, 844956), (852894, 857304), (859950, 864360), (866124, 870534), (874062, 941408.0)]
+        self.assertEqual(list(channel_silences), expected_silences)
+
+        # Keep only silences during more than a given duration
+        channel_silences.filter_silences(threshold // 2, 0.200)
+        expected_silences = [
+            (0, 65263), (69007, 111127), (202855, 213003), (370435, 406155), (525445, 554111),
+            (601299, 614529), (658187, 732497), (771083, 780565), (874719, 941408.0)]
+        self.assertEqual(list(channel_silences), expected_silences)
+
+        # Get the (from_pos, to_pos) of the tracks during more than a given duration
+        tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
+        expected_tracks = [(110245, 203737), (212121, 371317), (405273, 526327), (553229, 602181),
+                           (613647, 659069), (731615, 771965), (779683, 875601)]
+        self.assertEqual(list(tracks), expected_tracks)

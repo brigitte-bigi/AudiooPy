@@ -2,13 +2,20 @@
 
 ### Definition
 
-IPUs - Inter-Pausal Units, are defined as sounding segments surrounded by silent pauses of more than X ms. 
-
-They are time-aligned on the speech signal. IPUs are widely used for large corpora in order to facilitate speech alignments and for the analyses of speech, like prosod
+IPUs - Inter-Pausal Units, are defined as sounding segments surrounded by silent pauses of more than X ms. They are time-aligned on the speech signal. IPUs are widely used for large corpora in order to facilitate speech alignments and for the analyses of speech, like prosody.
 
 The search for IPUs is performed on a channel of a WAV audio file.
 
 ### Overview of the detection method
+
+#### The algorithm and its settings in a nutshell
+
+1. fix a window length to estimate rms (default is 20 ms);
+2. estimate rms values on the windows and their statistical distribution;
+3. fix automatically a threshold value to mark windows as sounding or silent - this value can be fixed manually if necessary;
+4. fix a minimum duration for silences and remove too short silent intervals, default is 200 ms;
+5. fix a minimum duration for IPUs and remove too short sounding intervals, default is 300 ms;
+6. tag the resulting intervals with # or ipu_i.
 
 #### Evaluation of a threshold value
 
@@ -35,21 +42,51 @@ It re-groups neighboring sounding intervals that resulted because of the removal
 
 The algorithm finally re-groups neighboring silent intervals that resulted because of the removal of the too short sounding ones. It then makes the IPUs we searched for. Silent intervals are marked with the symbol ’#’ and IPUs are marked with ’ipus_’ followed by its number.
 
-### The algorithm and its settings in a nutshell
-
-1. fix a window length to estimate RMS (default is 20 ms);
-2. estimate RMS values on the windows and their statistical distribution;
-3. fix automatically a threshold value to mark windows as sounding or silent - this value can be fixed manually if necessary;
-4. fix a minimum duration for silences and remove too short silent intervals, default is 200 ms;
-5. fix a minimum duration for IPUs and remove too short sounding intervals, default is 300 ms;
-6. tag the resulting intervals with # or ipu_i.
 
 ### Optional settings
 
-From our experience of distributing this tool, we received users’ feedback. They allowed us to improve the values to be fixed by default this paper mentioned previously. These feedbacks also resulted in adding the following two options:
+From our experience of distributing this algorithm in a tool, we received users’ feedback. They allowed us to improve the values to be fixed by default, and it also resulted in adding the following two parameters:
 
 - move systematically the boundary of the beginning of all IPUs (default is 20 ms);
 - move systematically the boundary of the end of all IPUs (default is 20 ms).
+
+
+## Code explanation
+
+### ChannelSilences
+
+The ChannelSilences class is designed to detect and manage silences within an audio channel. It estimates the root-mean-square (RMS) values of audio frames over specified time windows to identify silent and sounding intervals. The class provides methods to set and get various parameters, refine silence boundaries, extract tracks, and filter silences based on duration and volume thresholds.
+
+#### Main functionalities
+
+- Detect silences in an audio channel based on rms values.
+- Filter silences based on minimum duration and volume thresholds.
+- Refine tracks boundaries for more precise result.
+- Extract tracks from the audio channel, excluding silences.
+
+#### Example of use
+
+```python
+>>> import audioopy.aio
+>>> from audioopy.ipus.channelsilences import ChannelSilences
+>>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
+>>> channel = audio.extract_channel(0)
+>>> # Create the instance: estimate the rms values in windows of 20 ms length
+>>> channel_silences = ChannelSilences(channel, win_len=0.02, vagueness=0.005)
+>>> # Search for all the silences, comparing each rms to an automatically estimated threshold
+>>> threshold = channel_silences.search_silences()
+>>> print(list(channel_silences))
+[(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672.0)]
+>>> # Keep only silences during more than a given duration
+>>> channel_silences.filter_silences(threshold // 2, 0.250)
+>>> print(list(channel_silences))
+[(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672.0)]
+>>> # Get the (from_pos, to_pos) of the tracks during more than a given duration
+>>> tracks = channel_silences.extract_tracks(0.300, 0., 0.)
+>>> print(tracks)
+[(27040, 72000), (102400, 152000), (183040, 231520)]
+```
+
 
 
 ## References

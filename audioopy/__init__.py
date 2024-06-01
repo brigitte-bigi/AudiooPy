@@ -42,6 +42,8 @@ from .channelsmixer import ChannelMixer
 from .basevolume import BaseVolume
 from .audiovolume import AudioVolume
 from .channelvolume import ChannelVolume
+import audioopy.ipus
+import audioopy.aio
 
 __author__ = "Brigitte Bigi"
 __copyright__ = "Copyright (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage, Aix-en-Provence, France"

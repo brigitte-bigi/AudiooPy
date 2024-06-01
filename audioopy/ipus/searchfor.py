@@ -107,7 +107,7 @@ class SearchForIPUs(ChannelSilences):
         :return: List of audio data
 
         """
-        return self.track_data(tracks)
+        return self.__track_data(tracks)
 
     # -----------------------------------------------------------------------
     # Getters for members
@@ -162,9 +162,11 @@ class SearchForIPUs(ChannelSilences):
         :param vol_threshold: (int) RMS value
 
         """
-        self._vol_threshold = int(vol_threshold)
-        if self._vol_threshold < 0:
+        vol_threshold = int(vol_threshold)
+        if vol_threshold < 0:
             self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
+        else:
+            self._vol_threshold = vol_threshold
 
     # -----------------------------------------------------------------------
 
@@ -172,12 +174,11 @@ class SearchForIPUs(ChannelSilences):
         """Fix the default minimum duration of a silence.
 
         :param min_sil_dur: (float) Duration in seconds.
+        :raises: ValueError: Invalid given min_sil_dur value.
 
         """
-        self._min_sil_dur = max(
-            float(min_sil_dur),
-            SearchForIPUs.MIN_SIL_DUR
-        )
+        min_sil_dur = float(min_sil_dur)
+        self._min_sil_dur = max(float(min_sil_dur), SearchForIPUs.MIN_SIL_DUR)
 
     # -----------------------------------------------------------------------
 
@@ -185,12 +186,11 @@ class SearchForIPUs(ChannelSilences):
         """Fix the default minimum duration of an IPU.
 
         :param min_ipu_dur: (float) Duration in seconds.
+        :raises: ValueError: Invalid given min_ipu_dur value.
 
         """
-        self._min_ipu_dur = max(
-            float(min_ipu_dur),
-            SearchForIPUs.MIN_IPU_DUR
-        )
+        min_ipu_dur = float(min_ipu_dur)
+        self._min_ipu_dur = max(min_ipu_dur, SearchForIPUs.MIN_IPU_DUR)
 
     # -----------------------------------------------------------------------
 
@@ -198,6 +198,7 @@ class SearchForIPUs(ChannelSilences):
         """Fix the default minimum boundary shift value.
 
         :param s: (float) Duration in seconds.
+        :raises: ValueError: Invalid given s value.
 
         """
         s = float(s)
@@ -278,3 +279,40 @@ class SearchForIPUs(ChannelSilences):
             return time_tracks
 
         return tracks
+
+    # -----------------------------------------------------------------------
+    # Private
+    # -----------------------------------------------------------------------
+
+    def __track_data(self, tracks: list) -> None:
+        """Yield the tracks data: a set of frames for each track.
+
+        :param tracks: (list of tuples) List of (from_pos,to_pos)
+        :raises: TypeError: Invalid given tracks
+        :raises: ValueError: Invalid frame position
+
+        """
+        if self._channel is None:
+            return
+
+        for v in tracks:
+            try:
+                if len(v) != 2:
+                    raise
+                int(v[0])
+                int(v[1])
+            except:
+                raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
+
+        nframes = self._channel.get_nframes()
+        for from_pos, to_pos in tracks:
+            if nframes < from_pos:
+                # Accept a "DELTA" of 10 frames, in case of corrupted data.
+                if nframes < from_pos-10:
+                    raise ValueError("Position %d not in range(%d)" % (from_pos, nframes))
+                else:
+                    from_pos = nframes
+            # Go to the provided position
+            self._channel.seek(from_pos)
+            # Keep in mind the related frames
+            yield self._channel.get_frames(to_pos - from_pos)
