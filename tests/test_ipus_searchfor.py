@@ -60,12 +60,12 @@ class TestSearchForIPUs(unittest.TestCase):
         searcher = SearchForIPUs(channel, win_len=0.002)
         self.assertEqual(searcher.get_win_length(), 0.002)
 
-        searcher = SearchForIPUs(channel, win_len=0.2)
-        self.assertEqual(searcher.get_win_length(), 0.2)
+        searcher = SearchForIPUs(channel, win_len=0.04)
+        self.assertEqual(searcher.get_win_length(), 0.04)
 
         # invalid win_len
         searcher = SearchForIPUs(channel, win_len=0.5)
-        self.assertEqual(searcher.get_win_length(), 0.2)
+        self.assertEqual(searcher.get_win_length(), 0.05)
 
     def test_set_vol_threshold(self):
         channel = Channel(framerate=16000, sampwidth=2, frames=b"")
@@ -206,10 +206,11 @@ class TestSearchForIPUs(unittest.TestCase):
         # Extract channel
         a1.extract_channel(0)
         # Search for IPUs with default values
-        searcher = SearchForIPUs(a1[0], win_len=0.2)
+        searcher = SearchForIPUs(a1[0], win_len=0.05)
 
         tracks = searcher.get_tracks(time_domain=True)
-        self.assertEqual(tracks, [(1.63, 4.52), (6.38, 9.52), (11.38, 14.67)])
+        expected_tracks = [(1.6675, 4.52), (6.38, 9.52), (11.4175, 14.62)]
+        self.assertEqual(tracks, expected_tracks)
 
     def test_tracks_data(self):
         channel = MagicMock(spec=Channel)

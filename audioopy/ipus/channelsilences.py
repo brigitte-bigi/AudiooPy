@@ -53,6 +53,9 @@ class ChannelSilences(object):
 
     """
 
+    MIN_WIN_LEN = 0.001
+    MAX_WIN_LEN = 0.050
+
     def __init__(self, channel: Channel, win_len: float = 0.01, vagueness: float = 0.005):
         """Create a ChannelSilence instance.
 
@@ -64,21 +67,14 @@ class ChannelSilences(object):
         :param vagueness: (float) Windows length to estimate the silence boundaries
 
         """
-        # Windows length for rms estimations
-        win_len = float(win_len)
-        if 0.001 <= win_len <= 0.2:
-            self._win_len = win_len
-        else:
-            if win_len > 0.1:
-                self._win_len = 0.2
-            else:
-                self._win_len = 0.01
+        # The audio data
+        self._channel = None
+        self._win_len = 0.01
+        self.set_win_length(win_len)
 
         # Vagueness is used to estimate more precisely the track boundaries
         self._vagueness = min(float(vagueness), self._win_len)
 
-        # The audio data
-        self._channel = None
         # The rms list of values
         self.__volume_stats = None
         # The list of founded silences
@@ -97,19 +93,46 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
 
-    def set_vagueness(self, vagueness: float) -> None:
-        """Fix the windows length to estimate the boundaries.
+    def set_win_length(self, w: float) -> None:
+        """Set a new length of window and perform estimation of volume values.
 
-        :param vagueness: (float) Maximum value of vagueness is win_len.
+        It cancels any previous estimation of volume and silence search.
+
+        :param w: (float) between 0.001 and 0.05.
+        :raises: ValueError: if w is not a float
 
         """
-        self._vagueness = min(vagueness, self._win_len)
+        # Windows length for rms estimations
+        win_len = float(w)
+        if ChannelSilences.MIN_WIN_LEN <= win_len <= ChannelSilences.MAX_WIN_LEN:
+            self._win_len = win_len
+        elif win_len > ChannelSilences.MAX_WIN_LEN:
+                self._win_len = ChannelSilences.MAX_WIN_LEN
+        else:
+            self._win_len = ChannelSilences.MIN_WIN_LEN
+
+        if self._channel is not None:
+            self.set_channel(self._channel)
 
     # -----------------------------------------------------------------------
 
     def get_vagueness(self) -> float:
         """Return the vagueness value."""
         return self._vagueness
+
+    # -----------------------------------------------------------------------
+
+    def set_vagueness(self, vagueness: float) -> None:
+        """Fix the windows length to estimate the boundaries.
+
+        :param vagueness: (float) Maximum value of vagueness is win_len.
+
+        """
+        vagueness = float(vagueness)
+        if vagueness > 0.:
+            self._vagueness = min(vagueness, self._win_len)
+        else:
+            self._vagueness = 0.
 
     # -----------------------------------------------------------------------
 
@@ -127,8 +150,7 @@ class ChannelSilences(object):
 
         """
         if isinstance(channel, Channel) is False:
-            raise TypeError('Expected a Channel, got {:s} instead.'
-                            ''.format(str(type(channel))))
+            raise TypeError('Expected a Channel, got {:s} instead.'.format(str(type(channel))))
 
         self._channel = channel
         self.__volume_stats = ChannelVolume(channel, self._win_len)
@@ -143,26 +165,27 @@ class ChannelSilences(object):
     # -----------------------------------------------------------------------
 
     def set_silences(self, silences: list) -> None:
-        """Fix manually silences.
+        """Fix manually silences; to be use carefully.
 
-        To be use carefully! Assign manually the list of tuples (start, end)
-        of each silence.
+        Assign manually the list of tuples (start, end) of each silence.
 
         :param silences: (list of tuples (start_pos, end_pos))
         :raises: TypeError: Invalid given parameter
 
         """
-        # check if it's really a list of tuples
-        if isinstance(silences, list) is False:
-            raise TypeError('Expected a list, got {:s} instead'.format(type(silences)))
+        # check if it's really a list or tuple
+        if isinstance(silences, (list, tuple)) is False:
+            raise TypeError('Expected a list, got {:s} instead'.format(str(type(silences))))
 
         for v in silences:
+            if isinstance(v, (list, tuple)) is False:
+                raise TypeError('Expected a list or tuple, got {:s} instead'.format(v))
             try:
                 if len(v) != 2:
-                    raise
-                v[0] = int(v[0])
-                v[1] = int(v[1])
-            except:
+                    raise ValueError
+                int(v[0])
+                int(v[1])
+            except ValueError:
                 raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
 
         # ok, assign value
@@ -179,11 +202,11 @@ class ChannelSilences(object):
     # -----------------------------------------------------------------------
 
     def refine(self, pos: int, threshold: int, win_length: float = 0.005, direction: int = 1):
-        """Increase the precision of the given position of a silence.
+        """Improve the precision of the given position of a silence.
 
         :param pos: (int) Initial position of the silence
-        :param threshold: (int) RMS threshold value for a silence
-        :param win_length: (float) Windows duration to estimate the RMS
+        :param threshold: (int) rms threshold value for a silence
+        :param win_length: (float) Windows duration to estimate the rms
         :param direction: (int)
         :return: (int) updated position
 
@@ -261,15 +284,25 @@ class ChannelSilences(object):
     # Silence detection
     # -----------------------------------------------------------------------
 
-    def fix_threshold_vol(self):
-        """Fix the threshold for tracks/silences segmentation.
+    def __normalize_volstats(self):
+        """Remove outliers in the volume stats."""
+        volumes = sorted(self.__volume_stats.volumes())
+        rms_threshold = volumes[int(0.85 * len(volumes))]
+        for i, v in enumerate(self.__volume_stats):
+            if v > rms_threshold:
+                self.__volume_stats.set_volume_value(i, rms_threshold)
+
+    # -----------------------------------------------------------------------
+
+
+    def fix_threshold_vol(self) -> int:
+        """Fix automatically the threshold for optimizing tracks/silences search.
 
         This is an observation of the distribution of rms values.
 
-        :returns: (int) volume value
+        :return: (int) volume value
 
         """
-        volumes = sorted(self.__volume_stats.volumes())
         vmin = max(self.__volume_stats.min(), 0)  # provide negative values
         logging.info("rms min={:.2f}".format(vmin))
         vmean = self.__volume_stats.mean()
@@ -279,20 +312,17 @@ class ChannelSilences(object):
         vvar = self.__volume_stats.coefvariation()
         logging.info("rms coef. var={:2f}".format(vvar))
 
-        # Remove very high volume values (outliers)
-        # only for distributions with a too high variability
+        # Remove very high volume values (outliers), if any:
+        # it's only for distributions with a too high variability
         if vmedian > vmean:
             logging.warning(' ... The rms distribution needs to be normalized due to outlier values.')
-            rms_threshold = volumes[int(0.85 * len(volumes))]
-            for i, v in enumerate(self.__volume_stats):
-                if v > rms_threshold:
-                    self.__volume_stats.set_volume_value(i, rms_threshold)
-
+            self.__normalize_volstats()
             vmean = self.__volume_stats.mean()
             vmedian = self.__volume_stats.median()
             vvar = self.__volume_stats.coefvariation()
 
-        # Normal situation... (more than 75% of the files!!!)
+        # Normal situation: the expected good audio quality
+        volumes = sorted(self.__volume_stats.volumes())
         vcvar = 1.5 * vvar
         threshold = int(vmin) + int((vmean - vcvar))
 
@@ -357,7 +387,6 @@ class ChannelSilences(object):
                     idx_begin = i
                     inside = True
                 # else: it's the continuation of a silence
-
             else:
                 # It's a big enough volume to consider the window an IPU
                 if inside is True:
@@ -368,14 +397,11 @@ class ChannelSilences(object):
                     self.__silences.append((from_pos, to_pos))
                     inside = False
                 # else: it's the continuation of a sounding segment
-
             i += 1
 
         # Last interval
         if inside is True:
-            start_pos = int(idx_begin *
-                            self.__volume_stats.get_winlen() *
-                            self._channel.get_framerate())
+            start_pos = int(idx_begin * self.__volume_stats.get_winlen() * self._channel.get_framerate())
             end_pos = self._channel.get_nframes()
             self.__silences.append((start_pos, end_pos))
 

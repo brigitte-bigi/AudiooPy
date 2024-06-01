@@ -84,28 +84,96 @@ class TestSilences(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
-    def test_vagueness(self):
+    def test_set_win_len(self):
         silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
-        self.assertEqual(0.005, silences.get_vagueness())
-        silences.set_vagueness(0.01)
-        self.assertEqual(0.01, silences.get_vagueness())
-        silences.set_vagueness(0.05)
-        self.assertEqual(0.02, silences.get_vagueness())
-        silences.set_vagueness(0.005)
-        self.assertEqual(0.005, silences.get_vagueness())
+
+        # Valid positive value
+        silences.set_win_length(0.03)
+        self.assertEqual(silences.get_win_length(), 0.03)
+
+        # Too high pos value
+        silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+        silences.set_win_length(0.4)
+        self.assertEqual(silences.get_win_length(), ChannelSilences.MAX_WIN_LEN)
+
+        # Negative value
+        silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+        silences.set_win_length(-0.4)
+        self.assertEqual(silences.get_win_length(), ChannelSilences.MIN_WIN_LEN)
+
+        # Invalid value
+        with self.assertRaises(ValueError):
+            silences.set_win_length("a")
 
     # -----------------------------------------------------------------------
 
-    def test_channel(self):
+    def test_vagueness(self):
+        silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+        self.assertEqual(0.005, silences.get_vagueness())
+
+        # Valid value
+        silences.set_vagueness(0.01)
+        self.assertEqual(0.01, silences.get_vagueness())
+
+        # Too high value
+        silences.set_vagueness(0.05)
+        self.assertEqual(0.02, silences.get_vagueness())
+
+        # Negative value
+        silences.set_vagueness(-0.005)
+        self.assertEqual(0., silences.get_vagueness())
+
+        # Invalid value
+        with self.assertRaises(ValueError):
+            silences.set_vagueness("a")
+
+    # -----------------------------------------------------------------------
+
+    def test_set_channel(self):
         silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
         self.assertEqual(self.channel, silences._channel)
+
+        # Valid instance
         cha = Channel()
         silences.set_channel(cha)
         self.assertEqual(cha, silences._channel)
 
+        # Invalid channel
+        with self.assertRaises(TypeError):
+            silences.set_channel("invalid")
+
     # -----------------------------------------------------------------------
 
-    def test_vols(self):
+    def test_set_silences(self):
+        channel_silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+
+        # Valid list of tuples
+        silences = [(1000, 2000), (3000, 4000), (5000, 6000)]
+        channel_silences.set_silences(silences)
+        self.assertEqual(channel_silences._ChannelSilences__silences, silences)
+
+        # Invalid type
+        with self.assertRaises(TypeError):
+            channel_silences.set_silences("not a list")
+
+        # Invalid list with non-tuple elements
+        with self.assertRaises(TypeError):
+            silences = [(1000, 2000), "not a tuple", (5000, 6000)]
+            channel_silences.set_silences(silences)
+
+    # -----------------------------------------------------------------------
+
+    def test_reset_silences(self):
+        channel_silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+        silences = [(1000, 2000), (3000, 4000), (5000, 6000)]
+        channel_silences.set_silences(silences)
+
+        channel_silences.reset_silences()
+        self.assertEqual(channel_silences._ChannelSilences__silences, [])
+
+    # -----------------------------------------------------------------------
+
+    def test_get_volstats(self):
         silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
         # there are 160 samples in a window of 20ms.
         # so we'll estimate 8000/160 = 50 rms values

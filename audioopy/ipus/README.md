@@ -87,7 +87,39 @@ The ChannelSilences class is designed to detect and manage silences within an au
 [(27040, 72000), (102400, 152000), (183040, 231520)]
 ```
 
+### SearchForIPUs
 
+The SearchForIPUs class is designed to automatically determinate boundaries of Inter-Pausal Units (IPUs) and silences.
+
+It extends the ChannelSilences class and uses various parameters to identify and refine the boundaries of these segments. The class provides methods to set and get thresholds, window lengths, and other parameters essential for accurate segmentation.
+
+#### Main functionalities
+
+- Set and get easily various parameters like volume threshold, minimum silence duration, and window length.
+- Find sounding segment boundaries of audio data.
+- Retrieve audio data of founded IPUs.
+
+
+#### Example of use
+
+```python
+>>> import audioopy.aio
+>>> from audioopy.ipus.searchfor import SearchForIPUs
+>>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
+>>> channel = audio.extract_channel(0)
+>>> # Create a SearchForIPUs instance
+>>> search_ipus = SearchForIPUs(channel, win_len=0.02)
+>>> # Set parameters
+>>> search_ipus.set_vol_threshold(0)
+>>> search_ipus.set_min_sil(0.25)
+>>> search_ipus.set_min_ipu(0.3)
+>>> # Get tracks in the time domain
+>>> tracks = search_ipus.get_tracks(time_domain=True)
+>>> print(tracks)
+[(1.67, 4.52), (6.38, 9.52), (11.42, 14.49)]
+>>> # Get frames of the second track
+>>> frames = search_ipus.get_track_data([tracks[1]])
+```
 
 ## References
 

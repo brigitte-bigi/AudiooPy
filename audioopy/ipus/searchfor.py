@@ -139,21 +139,6 @@ class SearchForIPUs(ChannelSilences):
     # Setters for members
     # -----------------------------------------------------------------------
 
-    def set_win_length(self, w: float) -> None:
-        """Set a new length of window for an estimation of volume values.
-
-        TAKE CARE: it cancels any previous estimation of volume and silence search.
-
-        :param w: (float) between 0.01 and 0.04.
-
-        """
-        self._win_len = max(float(w), 0.002)
-
-        if self._channel is not None:
-            self.set_channel(self._channel)
-
-    # -----------------------------------------------------------------------
-
     def set_vol_threshold(self, vol_threshold: int) -> None:
         """Fix the default minimum volume value to find silences.
 
