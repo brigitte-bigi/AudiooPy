@@ -75,13 +75,22 @@
 
 <h3>Definition</h3>
 
-<p>IPUs - Inter-Pausal Units, are defined as sounding segments surrounded by silent pauses of more than X ms. </p>
-
-<p>They are time-aligned on the speech signal. IPUs are widely used for large corpora in order to facilitate speech alignments and for the analyses of speech, like prosod</p>
+<p>IPUs - Inter-Pausal Units, are defined as sounding segments surrounded by silent pauses of more than X ms. They are time-aligned on the speech signal. IPUs are widely used for large corpora in order to facilitate speech alignments and for the analyses of speech, like prosody.</p>
 
 <p>The search for IPUs is performed on a channel of a WAV audio file.</p>
 
 <h3>Overview of the detection method</h3>
+
+<h4>The algorithm and its settings in a nutshell</h4>
+
+<ol>
+<li>fix a window length to estimate rms (default is 20 ms);</li>
+<li>estimate rms values on the windows and their statistical distribution;</li>
+<li>fix automatically a threshold value to mark windows as sounding or silent - this value can be fixed manually if necessary;</li>
+<li>fix a minimum duration for silences and remove too short silent intervals, default is 200 ms;</li>
+<li>fix a minimum duration for IPUs and remove too short sounding intervals, default is 300 ms;</li>
+<li>tag the resulting intervals with # or ipu_i.</li>
+</ol>
 
 <h4>Evaluation of a threshold value</h4>
 
@@ -112,25 +121,85 @@ Because <strong>the focus of the search is on the sounding segments</strong>, th
 
 <p>The algorithm finally re-groups neighboring silent intervals that resulted because of the removal of the too short sounding ones. It then makes the IPUs we searched for. Silent intervals are marked with the symbol ’#’ and IPUs are marked with ’ipus_’ followed by its number.</p>
 
-<h3>The algorithm and its settings in a nutshell</h3>
-
-<ol>
-<li>fix a window length to estimate RMS (default is 20 ms);</li>
-<li>estimate RMS values on the windows and their statistical distribution;</li>
-<li>fix automatically a threshold value to mark windows as sounding or silent - this value can be fixed manually if necessary;</li>
-<li>fix a minimum duration for silences and remove too short silent intervals, default is 200 ms;</li>
-<li>fix a minimum duration for IPUs and remove too short sounding intervals, default is 300 ms;</li>
-<li>tag the resulting intervals with # or ipu_i.</li>
-</ol>
-
 <h3>Optional settings</h3>
 
-<p>From our experience of distributing this tool, we received users’ feedback. They allowed us to improve the values to be fixed by default this paper mentioned previously. These feedbacks also resulted in adding the following two options:</p>
+<p>From our experience of distributing this algorithm in a tool, we received users’ feedback. They allowed us to improve the values to be fixed by default, and it also resulted in adding the following two parameters:</p>
 
 <ul>
 <li>move systematically the boundary of the beginning of all IPUs (default is 20 ms);</li>
 <li>move systematically the boundary of the end of all IPUs (default is 20 ms).</li>
 </ul>
+
+<h2>Code explanation</h2>
+
+<h3>ChannelSilences</h3>
+
+<p>The ChannelSilences class is designed to detect and manage silences within an audio channel. It estimates the root-mean-square (RMS) values of audio frames over specified time windows to identify silent and sounding intervals. The class provides methods to set and get various parameters, refine silence boundaries, extract tracks, and filter silences based on duration and volume thresholds.</p>
+
+<h4>Main functionalities</h4>
+
+<ul>
+<li>Detect silences in an audio channel based on rms values.</li>
+<li>Filter silences based on minimum duration and volume thresholds.</li>
+<li>Refine tracks boundaries for more precise result.</li>
+<li>Extract tracks from the audio channel, excluding silences.</li>
+</ul>
+
+<h4>Example of use</h4>
+
+<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">audioopy.aio</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="kn">from</span> <span class="nn">audioopy.ipus.channelsilences</span> <span class="kn">import</span> <span class="n">ChannelSilences</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;tests/samples/oriana1.wav&quot;</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create the instance: estimate the rms values in windows of 20 ms length</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">channel_silences</span> <span class="o">=</span> <span class="n">ChannelSilences</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">vagueness</span><span class="o">=</span><span class="mf">0.005</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Search for all the silences, comparing each rms to an automatically estimated threshold</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">channel_silences</span><span class="o">.</span><span class="n">search_silences</span><span class="p">()</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">channel_silences</span><span class="p">))</span>
+<span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">26880</span><span class="p">),</span> <span class="p">(</span><span class="mi">27840</span><span class="p">,</span> <span class="mi">29440</span><span class="p">),</span> <span class="p">(</span><span class="mi">36480</span><span class="p">,</span> <span class="mi">37440</span><span class="p">),</span> <span class="p">(</span><span class="mi">50240</span><span class="p">,</span> <span class="mi">51200</span><span class="p">),</span> <span class="p">(</span><span class="mi">52800</span><span class="p">,</span> <span class="mi">56640</span><span class="p">),</span> <span class="p">(</span><span class="mi">63680</span><span class="p">,</span> <span class="mi">65600</span><span class="p">),</span> <span class="p">(</span><span class="mi">71040</span><span class="p">,</span> <span class="mi">102080</span><span class="p">),</span> <span class="p">(</span><span class="mi">111680</span><span class="p">,</span> <span class="mi">113280</span><span class="p">),</span> <span class="p">(</span><span class="mi">120640</span><span class="p">,</span> <span class="mi">121600</span><span class="p">),</span> <span class="p">(</span><span class="mi">124480</span><span class="p">,</span> <span class="mi">127040</span><span class="p">),</span> <span class="p">(</span><span class="mi">128320</span><span class="p">,</span> <span class="mi">132160</span><span class="p">),</span> <span class="p">(</span><span class="mi">137280</span><span class="p">,</span> <span class="mi">138560</span><span class="p">),</span> <span class="p">(</span><span class="mi">151680</span><span class="p">,</span> <span class="mi">182720</span><span class="p">),</span> <span class="p">(</span><span class="mi">193280</span><span class="p">,</span> <span class="mi">194560</span><span class="p">),</span> <span class="p">(</span><span class="mi">196480</span><span class="p">,</span> <span class="mi">197440</span><span class="p">),</span> <span class="p">(</span><span class="mi">199360</span><span class="p">,</span> <span class="mi">200320</span><span class="p">),</span> <span class="p">(</span><span class="mi">204800</span><span class="p">,</span> <span class="mi">206400</span><span class="p">),</span> <span class="p">(</span><span class="mi">209280</span><span class="p">,</span> <span class="mi">214080</span><span class="p">),</span> <span class="p">(</span><span class="mi">216640</span><span class="p">,</span> <span class="mi">217600</span><span class="p">),</span> <span class="p">(</span><span class="mi">218240</span><span class="p">,</span> <span class="mi">221120</span><span class="p">),</span> <span class="p">(</span><span class="mi">224640</span><span class="p">,</span> <span class="mi">225600</span><span class="p">),</span> <span class="p">(</span><span class="mi">227520</span><span class="p">,</span> <span class="mi">230080</span><span class="p">),</span> <span class="p">(</span><span class="mi">231360</span><span class="p">,</span> <span class="mf">284672.0</span><span class="p">)]</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Keep only silences during more than a given duration</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">channel_silences</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">threshold</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.250</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">channel_silences</span><span class="p">))</span>
+<span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">27040</span><span class="p">),</span> <span class="p">(</span><span class="mi">72000</span><span class="p">,</span> <span class="mi">102400</span><span class="p">),</span> <span class="p">(</span><span class="mi">152000</span><span class="p">,</span> <span class="mi">183040</span><span class="p">),</span> <span class="p">(</span><span class="mi">231520</span><span class="p">,</span> <span class="mf">284672.0</span><span class="p">)]</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Get the (from_pos, to_pos) of the tracks during more than a given duration</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">tracks</span> <span class="o">=</span> <span class="n">channel_silences</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="mf">0.300</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
+<span class="p">[(</span><span class="mi">27040</span><span class="p">,</span> <span class="mi">72000</span><span class="p">),</span> <span class="p">(</span><span class="mi">102400</span><span class="p">,</span> <span class="mi">152000</span><span class="p">),</span> <span class="p">(</span><span class="mi">183040</span><span class="p">,</span> <span class="mi">231520</span><span class="p">)]</span>
+</code></pre></div>
+
+<h3>SearchForIPUs</h3>
+
+<p>The SearchForIPUs class is designed to automatically determinate boundaries of Inter-Pausal Units (IPUs) and silences.</p>
+
+<p>It extends the ChannelSilences class and uses various parameters to identify and refine the boundaries of these segments. The class provides methods to set and get thresholds, window lengths, and other parameters essential for accurate segmentation.</p>
+
+<h4>Main functionalities</h4>
+
+<ul>
+<li>Set and get easily various parameters like volume threshold, minimum silence duration, and window length.</li>
+<li>Find sounding segment boundaries of audio data.</li>
+<li>Retrieve audio data of founded IPUs.</li>
+</ul>
+
+<h4>Example of use</h4>
+
+<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">audioopy.aio</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="kn">from</span> <span class="nn">audioopy.ipus.searchfor</span> <span class="kn">import</span> <span class="n">SearchForIPUs</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;tests/samples/oriana1.wav&quot;</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create a SearchForIPUs instance</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">search_ipus</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Set parameters</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">search_ipus</span><span class="o">.</span><span class="n">set_vol_threshold</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">search_ipus</span><span class="o">.</span><span class="n">set_min_sil</span><span class="p">(</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">search_ipus</span><span class="o">.</span><span class="n">set_min_ipu</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Get tracks in the time domain</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">tracks</span> <span class="o">=</span> <span class="n">search_ipus</span><span class="o">.</span><span class="n">get_tracks</span><span class="p">(</span><span class="n">time_domain</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
+<span class="p">[(</span><span class="mf">1.67</span><span class="p">,</span> <span class="mf">4.52</span><span class="p">),</span> <span class="p">(</span><span class="mf">6.38</span><span class="p">,</span> <span class="mf">9.52</span><span class="p">),</span> <span class="p">(</span><span class="mf">11.42</span><span class="p">,</span> <span class="mf">14.49</span><span class="p">)]</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># Get frames of the second track</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">frames</span> <span class="o">=</span> <span class="n">search_ipus</span><span class="o">.</span><span class="n">get_track_data</span><span class="p">([</span><span class="n">tracks</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+</code></pre></div>
 
 <h2>References</h2>
 

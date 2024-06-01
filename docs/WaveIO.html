@@ -74,19 +74,33 @@
 <section>
 <h3 id="#description_WaveIO">Description</h3>
     <article class="docstring">
-<p><em>A wave file open/save AudioPCM class.</em></p>
+<p><em>Opening and saving Waveform Audio File Format (WAV) files.</em></p>
 
-<p>Waveform Audio File Format is a Microsoft and IBM audio file format
+<p>It extends the AudioPCM class to provide functionality for opening and
+saving audio files in the Waveform Audio File Format (WAV).
+Waveform Audio File Format is a Microsoft and IBM audio file format
 standard for storing an audio bitstream on PCs. It is an application of
 the Resource Interchange File Format (RIFF) bitstream format method for
 storing data in "chunks".</p>
+
+<h5>Example</h5>
+
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create an instance and open the WAV file</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">wave_io</span> <span class="o">=</span> <span class="n">WaveIO</span><span class="p">()</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">wave_io</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;input.wav&quot;</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="c1"># Save the audio content to a new WAV file</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">wave_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">&quot;output.wav&quot;</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="c1"># Save a fragment of the audio content to a new WAV file</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">frames</span> <span class="o">=</span> <span class="n">wave_io</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">wave_io</span><span class="o">.</span><span class="n">save_fragment</span><span class="p">(</span><span class="s2">&quot;fragment.wav&quot;</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+</code></pre></div>
 
     </article>
 </section>
 <section>
 <h3 id="#constructor_WaveIO">Constructor</h3>
     <article class="docstring">
-<p><em>Constructor.</em></p>
+<p><em>Create a WaveIO instance.</em></p>
 
     </article>
 
@@ -96,7 +110,7 @@ storing data in "chunks".</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Constructor.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a WaveIO instance.&quot;&quot;&quot;</span>
     <span class="nb">super</span><span class="p">(</span><span class="n">WaveIO</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
 </code></pre></div>
 
@@ -115,6 +129,12 @@ View Source
 
 <p>filename(<em>str</em>) input file name.</p>
 
+<h5>Raises</h5>
+
+<ul>
+<li><em>wave.Error</em>: if the file cannot be opened.</li>
+</ul>
+
     </article>
 
 
@@ -122,10 +142,11 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Get an audio from a Waveform Audio File Format file.</span>
 
 <span class="sd">        :param filename (str) input file name.</span>
+<span class="sd">        :raises: wave.Error: if the file cannot be opened.</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span>
@@ -150,7 +171,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Write an audio content as a Waveform Audio File Format file.</span>
 
 <span class="sd">        :param filename (str) output filename.</span>
@@ -199,7 +220,7 @@ View Source
 
 <ul>
 <li><strong>filename</strong>: (<em>str</em>) output filename.</li>
-<li><strong>frames</strong>: (<em>str</em>) the frames to write</li>
+<li><strong>frames</strong>: (<em>bytes</em>) the frames to write</li>
 </ul>
 
     </article>
@@ -209,11 +230,11 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">save_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">save_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Write an audio content as a Waveform Audio File Format file.</span>
 
 <span class="sd">        :param filename: (str) output filename.</span>
-<span class="sd">        :param frames: (str) the frames to write</span>
+<span class="sd">        :param frames: (bytes) the frames to write</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">Wave_write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>

@@ -97,6 +97,23 @@ pauses of more than X ms, and time-aligned on the speech signal.</p>
     <article class="docstring">
 <p><em>Create a new SearchIPUs instance.</em></p>
 
+<p>The class is particularly useful for identifying segments of speech
+bounded by silent pauses.</p>
+
+<p>Fields:</p>
+
+<ul>
+<li><em>win</em>len (inherited): Window length for RMS estimation.</li>
+<li>_vagueness (inherited): Windows length to refine the silence boundaries estimation.</li>
+<li>_channel (inherited): Channel instance to use.</li>
+<li><em>min</em>sil_dur: Minimum duration for a silence.</li>
+<li><em>min</em>ipu_dur: Minimum duration for an IPU.</li>
+<li><em>vol</em>threshold: Volume threshold for silence detection.</li>
+<li><em>auto</em>threshold: Automatically estimated volume threshold for silence detection.</li>
+<li><em>shift</em>start: Start shift value.</li>
+<li><em>shift</em>end: End shift value.</li>
+</ul>
+
 <h5>Parameters</h5>
 
 <ul>
@@ -113,11 +130,25 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.02</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a new SearchIPUs instance.</span>
 
+<span class="sd">    The class is particularly useful for identifying segments of speech</span>
+<span class="sd">    bounded by silent pauses.</span>
+
+<span class="sd">    Fields:</span>
+
+<span class="sd">    - _win_len (inherited): Window length for RMS estimation.</span>
+<span class="sd">    - _vagueness (inherited): Windows length to refine the silence boundaries estimation.</span>
+<span class="sd">    - _channel (inherited): Channel instance to use.</span>
+<span class="sd">    - _min_sil_dur: Minimum duration for a silence.</span>
+<span class="sd">    - _min_ipu_dur: Minimum duration for an IPU.</span>
+<span class="sd">    - _vol_threshold: Volume threshold for silence detection.</span>
+<span class="sd">    - _auto_threshold: Automatically estimated volume threshold for silence detection.</span>
+<span class="sd">    - _shift_start: Start shift value.</span>
+<span class="sd">    - _shift_end: End shift value.</span>
+
 <span class="sd">    :param channel: (Channel)</span>
 
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="nb">super</span><span class="p">(</span><span class="n">SearchForIPUs</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">,</span> <span class="n">win_len</span> <span class="o">/</span> <span class="mf">4.0</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_length</span> <span class="o">=</span> <span class="n">win_len</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_min_sil_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MIN_SIL_DUR</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MIN_IPU_DUR</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_VOL_THRESHOLD</span>
@@ -163,47 +194,7 @@ View Source
 <span class="sd">        :return: List of audio data</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">track_data</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
-</code></pre></div>
-
-    </details>
-
-
-<h4>get_channel</h4>
-
-    <article class="docstring">
-<p><em>Return the channel.</em></p>
-
-    </article>
-
-
-    <details>
-    <summary>
-View Source
-    </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the channel.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span>
-</code></pre></div>
-
-    </details>
-
-
-<h4>get_win_length</h4>
-
-    <article class="docstring">
-<p><em>Return the window' length used to estimate the RMS.</em></p>
-
-    </article>
-
-
-    <details>
-    <summary>
-View Source
-    </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_win_length</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the window&#39; length used to estimate the RMS.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_length</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__track_data</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
@@ -315,42 +306,6 @@ View Source
     </details>
 
 
-<h4>set_win_length</h4>
-
-    <article class="docstring">
-<p><em>Set a new length of window for an estimation of volume values.</em></p>
-
-<p>TAKE CARE: it cancels any previous estimation of volume and silence search.</p>
-
-<h5>Parameters</h5>
-
-<ul>
-<li><strong>w</strong>: (<em>float</em>) between 0.01 and 0.04.</li>
-</ul>
-
-    </article>
-
-
-    <details>
-    <summary>
-View Source
-    </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_win_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Set a new length of window for an estimation of volume values.</span>
-
-<span class="sd">        TAKE CARE: it cancels any previous estimation of volume and silence search.</span>
-
-<span class="sd">        :param w: (float) between 0.01 and 0.04.</span>
-
-<span class="sd">        &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_length</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="mf">0.002</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">set_channel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">)</span>
-</code></pre></div>
-
-    </details>
-
-
 <h4>set_vol_threshold</h4>
 
     <article class="docstring">
@@ -379,9 +334,11 @@ View Source
 <span class="sd">        :param vol_threshold: (int) RMS value</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vol_threshold</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">vol_threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vol_threshold</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">vol_threshold</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_VOL_THRESHOLD</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">=</span> <span class="n">vol_threshold</span>
 </code></pre></div>
 
     </details>
@@ -398,6 +355,12 @@ View Source
 <li><strong>min<em>sil</em>dur</strong>: (<em>float</em>) Duration in seconds.</li>
 </ul>
 
+<h5>Raises</h5>
+
+<ul>
+<li><em>ValueError</em>: Invalid given min<em>sil</em>dur value.</li>
+</ul>
+
     </article>
 
 
@@ -409,8 +372,10 @@ View Source
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the default minimum duration of a silence.</span>
 
 <span class="sd">        :param min_sil_dur: (float) Duration in seconds.</span>
+<span class="sd">        :raises: ValueError: Invalid given min_sil_dur value.</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">min_sil_dur</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">min_sil_dur</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_min_sil_dur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">min_sil_dur</span><span class="p">),</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MIN_SIL_DUR</span><span class="p">)</span>
 </code></pre></div>
 
@@ -428,6 +393,12 @@ View Source
 <li><strong>min<em>ipu</em>dur</strong>: (<em>float</em>) Duration in seconds.</li>
 </ul>
 
+<h5>Raises</h5>
+
+<ul>
+<li><em>ValueError</em>: Invalid given min<em>ipu</em>dur value.</li>
+</ul>
+
     </article>
 
 
@@ -439,9 +410,11 @@ View Source
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the default minimum duration of an IPU.</span>
 
 <span class="sd">        :param min_ipu_dur: (float) Duration in seconds.</span>
+<span class="sd">        :raises: ValueError: Invalid given min_ipu_dur value.</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">min_ipu_dur</span><span class="p">),</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MIN_IPU_DUR</span><span class="p">)</span>
+    <span class="n">min_ipu_dur</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">min_ipu_dur</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">min_ipu_dur</span><span class="p">,</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MIN_IPU_DUR</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
@@ -458,6 +431,12 @@ View Source
 <li><strong>s</strong>: (<em>float</em>) Duration in seconds.</li>
 </ul>
 
+<h5>Raises</h5>
+
+<ul>
+<li><em>ValueError</em>: Invalid given s value.</li>
+</ul>
+
     </article>
 
 
@@ -469,6 +448,7 @@ View Source
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the default minimum boundary shift value.</span>
 
 <span class="sd">        :param s: (float) Duration in seconds.</span>
+<span class="sd">        :raises: ValueError: Invalid given s value.</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
     <span class="n">s</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
@@ -615,12 +595,72 @@ View Source
     <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">time_domain</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">time_tracks</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">))</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tracks</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tracks</span><span class="p">):</span>
             <span class="n">f</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">from_pos</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
             <span class="n">t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">to_pos</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
             <span class="n">time_tracks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">time_tracks</span>
     <span class="k">return</span> <span class="n">tracks</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#protected_fct_SearchForIPUs">Protected functions</h3>
+<h4>__track_data</h4>
+
+    <article class="docstring">
+<p><em>Yield the tracks data: a set of frames for each track.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>tracks</strong>: (<em>list</em> of <em>tuple</em>s) List of (from<em>pos,to</em>pos)</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>TypeError</em>: Invalid given tracks</li>
+<li><em>ValueError</em>: Invalid frame position</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">__track_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tracks</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Yield the tracks data: a set of frames for each track.</span>
+
+<span class="sd">        :param tracks: (list of tuples) List of (from_pos,to_pos)</span>
+<span class="sd">        :raises: TypeError: Invalid given tracks</span>
+<span class="sd">        :raises: ValueError: Invalid frame position</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list of 2 int values, got </span><span class="si">{}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+    <span class="n">nframes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span> <span class="o">-</span> <span class="mi">10</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Position </span><span class="si">%d</span><span class="s1"> not in range(</span><span class="si">%d</span><span class="s1">)&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">nframes</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">from_pos</span> <span class="o">=</span> <span class="n">nframes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">from_pos</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">to_pos</span> <span class="o">-</span> <span class="n">from_pos</span><span class="p">)</span>
 </code></pre></div>
 
     </details>

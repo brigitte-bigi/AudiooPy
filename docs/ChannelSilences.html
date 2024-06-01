@@ -77,17 +77,11 @@
 <p><em>Silence search on a channel of an audio file.</em></p>
 
 <p>Silences are stored in a list of (from<em>pos,to</em>pos) values, indicating
-the frame from which each silence is starting and ending.</p>
-
-<p>See the following reference publication:</p>
-
-<blockquote>
-  <p>Brigitte Bigi, Béatrice Priego-Valverde (2022).
-  The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
-  Human Language Technology. Challenges for Computer Science and Linguistics, LNAI,
-  LNCS 13212, pp. 16-27.
-  <a href="https://hal.archives-ouvertes.fr/hal-03697808">https://hal.archives-ouvertes.fr/hal-03697808</a></p>
-</blockquote>
+the frame from which each silence is starting and ending. The rms -
+root-mean-square, is estimated in windows of 10 ms by default. The silence
+versus sounding intervals are stamped depending on a rms threshold value.
+Consecutive silences then sounding intervals are then grouped and compared
+to given minimum durations allowing to get tracks.</p>
 
     </article>
 </section>
@@ -96,14 +90,16 @@ the frame from which each silence is starting and ending.</p>
     <article class="docstring">
 <p><em>Create a ChannelSilence instance.</em></p>
 
-<h5>Parameters</h5>
-
-<p>channel(Channel) Input channel object
-win_len(<em>float</em>) Duration of a window for the estimation of the volume values
-- <strong>vagueness</strong>: (<em>float</em>) Windows length to estimate the silence boundaries</p>
-
 <p>The duration of a window (win<em>len) is relevant for the estimation of the rms values.
 The maximum value of vagueness is win</em>len.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>channel</strong>: (Channel) Input channel object</li>
+<li><strong>win_len</strong>: (<em>float</em>) Duration of a window for the estimation of the volume values</li>
+<li><strong>vagueness</strong>: (<em>float</em>) Windows length to estimate the silence boundaries</li>
+</ul>
 
     </article>
 
@@ -115,17 +111,18 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">vagueness</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.005</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a ChannelSilence instance.</span>
 
-<span class="sd">    :param channel (Channel) Input channel object</span>
-<span class="sd">    :param win_len (float) Duration of a window for the estimation of the volume values</span>
-<span class="sd">    :param vagueness: (float) Windows length to estimate the silence boundaries</span>
-
 <span class="sd">    The duration of a window (win_len) is relevant for the estimation of the rms values.</span>
 <span class="sd">    The maximum value of vagueness is win_len.</span>
 
+<span class="sd">    :param channel: (Channel) Input channel object</span>
+<span class="sd">    :param win_len: (float) Duration of a window for the estimation of the volume values</span>
+<span class="sd">    :param vagueness: (float) Windows length to estimate the silence boundaries</span>
+
 <span class="sd">    &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">=</span> <span class="n">vagueness</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="mf">0.01</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">set_win_length</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">vagueness</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">channel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -138,6 +135,95 @@ View Source
 </section>
 <section>
 <h3 id="#public_fct_ChannelSilences">Public functions</h3>
+<h4>get_win_length</h4>
+
+    <article class="docstring">
+<p><em>Return the window length used to estimate the RMS.</em></p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_win_length</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the window length used to estimate the RMS.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>set_win_length</h4>
+
+    <article class="docstring">
+<p><em>Set a new length of window and perform estimation of volume values.</em></p>
+
+<p>It cancels any previous estimation of volume and silence search.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>w</strong>: (<em>float</em>) between 0.001 and 0.05.</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>ValueError</em>: if w is not a float</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_win_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Set a new length of window and perform estimation of volume values.</span>
+
+<span class="sd">        It cancels any previous estimation of volume and silence search.</span>
+
+<span class="sd">        :param w: (float) between 0.001 and 0.05.</span>
+<span class="sd">        :raises: ValueError: if w is not a float</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">win_len</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ChannelSilences</span><span class="o">.</span><span class="n">MIN_WIN_LEN</span> <span class="o">&lt;=</span> <span class="n">win_len</span> <span class="o">&lt;=</span> <span class="n">ChannelSilences</span><span class="o">.</span><span class="n">MAX_WIN_LEN</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
+    <span class="k">elif</span> <span class="n">win_len</span> <span class="o">&gt;</span> <span class="n">ChannelSilences</span><span class="o">.</span><span class="n">MAX_WIN_LEN</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">ChannelSilences</span><span class="o">.</span><span class="n">MAX_WIN_LEN</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">ChannelSilences</span><span class="o">.</span><span class="n">MIN_WIN_LEN</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_channel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>get_vagueness</h4>
+
+    <article class="docstring">
+<p><em>Return the vagueness value.</em></p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_vagueness</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the vagueness value.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span>
+</code></pre></div>
+
+    </details>
+
+
 <h4>set_vagueness</h4>
 
     <article class="docstring">
@@ -162,16 +248,20 @@ View Source
 <span class="sd">        :param vagueness: (float) Maximum value of vagueness is win_len.</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">vagueness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
+    <span class="n">vagueness</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">vagueness</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">vagueness</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">vagueness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">=</span> <span class="mf">0.0</span>
 </code></pre></div>
 
     </details>
 
 
-<h4>get_vagueness</h4>
+<h4>get_channel</h4>
 
     <article class="docstring">
-<p><em>Return the vagueness value.</em></p>
+<p><em>Return the channel.</em></p>
 
     </article>
 
@@ -180,9 +270,9 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_vagueness</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the vagueness value.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channel</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the channel.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span>
 </code></pre></div>
 
     </details>
@@ -241,7 +331,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_volstats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChannelVolume</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">get_volstats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChannelVolume</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the RMS values estimated on the channel.&quot;&quot;&quot;</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span>
 </code></pre></div>
@@ -252,10 +342,9 @@ View Source
 <h4>set_silences</h4>
 
     <article class="docstring">
-<p><em>Fix manually silences.</em></p>
+<p><em>Fix manually silences; to be use carefully.</em></p>
 
-<p>To be use carefully! Assign manually the list of tuples (start, end)
-of each silence.</p>
+<p>Assign manually the list of tuples (start, end) of each silence.</p>
 
 <h5>Parameters</h5>
 
@@ -277,24 +366,25 @@ of each silence.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_silences</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">silences</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix manually silences.</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix manually silences; to be use carefully.</span>
 
-<span class="sd">        To be use carefully! Assign manually the list of tuples (start, end)</span>
-<span class="sd">        of each silence.</span>
+<span class="sd">        Assign manually the list of tuples (start, end) of each silence.</span>
 
 <span class="sd">        :param silences: (list of tuples (start_pos, end_pos))</span>
 <span class="sd">        :raises: TypeError: Invalid given parameter</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">silences</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list, got </span><span class="si">{:s}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">silences</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">silences</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list, got </span><span class="si">{:s}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">silences</span><span class="p">))))</span>
     <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">silences</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list or tuple, got </span><span class="si">{:s}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
-                <span class="k">raise</span>
-            <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="k">except</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list of 2 int values, got </span><span class="si">{}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span> <span class="o">=</span> <span class="n">silences</span>
 </code></pre></div>
@@ -322,74 +412,17 @@ View Source
     </details>
 
 
-<h4>track_data</h4>
-
-    <article class="docstring">
-<p><em>Estimate the track' data: a set of frames for each track.</em></p>
-
-<h5>Parameters</h5>
-
-<ul>
-<li><strong>tracks</strong>: (<em>list</em> of <em>tuple</em>s) List of (from<em>pos,to</em>pos)</li>
-</ul>
-
-<h5>Raises</h5>
-
-<ul>
-<li><em>TypeError</em>: Invalid given tracks</li>
-<li><em>ValueError</em>: Invalid frame position</li>
-</ul>
-
-    </article>
-
-
-    <details>
-    <summary>
-View Source
-    </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">track_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tracks</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Estimate the track&#39; data: a set of frames for each track.</span>
-
-<span class="sd">        :param tracks: (list of tuples) List of (from_pos,to_pos)</span>
-<span class="sd">        :raises: TypeError: Invalid given tracks</span>
-<span class="sd">        :raises: ValueError: Invalid frame position</span>
-
-<span class="sd">        &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span>
-    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
-                <span class="k">raise</span>
-            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="k">except</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list of 2 int values, got </span><span class="si">{}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
-    <span class="n">nframes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span> <span class="o">-</span> <span class="mi">10</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Position </span><span class="si">%d</span><span class="s1"> not in range(</span><span class="si">%d</span><span class="s1">)&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">nframes</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">from_pos</span> <span class="o">=</span> <span class="n">nframes</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">from_pos</span><span class="p">)</span>
-        <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">to_pos</span> <span class="o">-</span> <span class="n">from_pos</span><span class="p">)</span>
-</code></pre></div>
-
-    </details>
-
-
 <h4>refine</h4>
 
     <article class="docstring">
-<p><em>Increase the precision of the given position of a silence.</em></p>
+<p><em>Improve the precision of the given position of a silence.</em></p>
 
 <h5>Parameters</h5>
 
 <ul>
 <li><strong>pos</strong>: (<em>int</em>) Initial position of the silence</li>
-<li><strong>threshold</strong>: (<em>int</em>) RMS threshold value for a silence</li>
-<li><strong>win_length</strong>: (<em>float</em>) Windows duration to estimate the RMS</li>
+<li><strong>threshold</strong>: (<em>int</em>) rms threshold value for a silence</li>
+<li><strong>win_length</strong>: (<em>float</em>) Windows duration to estimate the rms</li>
 <li><strong>direction</strong>: (<em>int</em>)</li>
 </ul>
 
@@ -407,11 +440,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">refine</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">win_length</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.005</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">int</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Increase the precision of the given position of a silence.</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Improve the precision of the given position of a silence.</span>
 
 <span class="sd">        :param pos: (int) Initial position of the silence</span>
-<span class="sd">        :param threshold: (int) RMS threshold value for a silence</span>
-<span class="sd">        :param win_length: (float) Windows duration to estimate the RMS</span>
+<span class="sd">        :param threshold: (int) rms threshold value for a silence</span>
+<span class="sd">        :param win_length: (float) Windows duration to estimate the rms</span>
 <span class="sd">        :param direction: (int)</span>
 <span class="sd">        :return: (int) updated position</span>
 
@@ -423,7 +456,7 @@ View Source
     <span class="n">c</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="n">frames</span><span class="p">)</span>
     <span class="n">vol_stats</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">win_length</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vol_stats</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vol_stats</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">from_pos</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_length</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
@@ -487,7 +520,7 @@ View Source
     <span class="n">shift_start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">shift_dur_start</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
     <span class="n">shift_end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">shift_dur_end</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
     <span class="n">from_pos</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">to_pos</span><span class="p">,</span> <span class="n">next_from</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">to_pos</span><span class="p">,</span> <span class="n">next_from</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">to_pos</span> <span class="o">-</span> <span class="n">from_pos</span> <span class="o">&gt;=</span> <span class="n">delta</span><span class="p">:</span>
             <span class="n">shift_from_pos</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">from_pos</span> <span class="o">-</span> <span class="n">shift_start</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="n">shift_to_pos</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">to_pos</span> <span class="o">+</span> <span class="n">shift_end</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">())</span>
@@ -505,7 +538,7 @@ View Source
 <h4>fix_threshold_vol</h4>
 
     <article class="docstring">
-<p><em>Fix the threshold for tracks/silences segmentation.</em></p>
+<p><em>Fix automatically the threshold for optimizing tracks/silences search.</em></p>
 
 <p>This is an observation of the distribution of rms values.</p>
 
@@ -522,50 +555,47 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">fix_threshold_vol</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the threshold for tracks/silences segmentation.</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">fix_threshold_vol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix automatically the threshold for optimizing tracks/silences search.</span>
 
 <span class="sd">        This is an observation of the distribution of rms values.</span>
 
-<span class="sd">        :returns: (int) volume value</span>
+<span class="sd">        :return: (int) volume value</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="n">volumes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">volumes</span><span class="p">())</span>
     <span class="n">vmin</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;RMS min=</span><span class="si">{:.2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmin</span><span class="p">))</span>
     <span class="n">vmean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;RMS mean=</span><span class="si">{:.2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmean</span><span class="p">))</span>
     <span class="n">vmedian</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
-    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;RMS median=</span><span class="si">{:2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmedian</span><span class="p">))</span>
     <span class="n">vvar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">coefvariation</span><span class="p">()</span>
-    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;RMS coef. var=</span><span class="si">{:2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vvar</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">vmedian</span> <span class="o">&gt;</span> <span class="n">vmean</span><span class="p">:</span>
-        <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39;The RMS distribution need to be normalized.&#39;</span><span class="p">)</span>
-        <span class="n">rms_threshold</span> <span class="o">=</span> <span class="n">volumes</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.85</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">volumes</span><span class="p">))]</span>
-        <span class="n">nb</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">rms_threshold</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">set_volume_value</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">rms_threshold</span><span class="p">)</span>
-                <span class="n">nb</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="n">vmean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="n">vmedian</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
-        <span class="n">vvar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">coefvariation</span><span class="p">()</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39; ... Due to un-expected outlier values, the automatic threshold estimation requires the rms distribution to be normalized.&#39;</span><span class="p">)</span>
+        <span class="n">vol_stats</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
+        <span class="n">vol_stats</span><span class="o">.</span><span class="n">normalize_volumes</span><span class="p">()</span>
+        <span class="n">vmean</span> <span class="o">=</span> <span class="n">vol_stats</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">vmedian</span> <span class="o">=</span> <span class="n">vol_stats</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+        <span class="n">vvar</span> <span class="o">=</span> <span class="n">vol_stats</span><span class="o">.</span><span class="n">coefvariation</span><span class="p">()</span>
+        <span class="n">volumes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">vol_stats</span><span class="o">.</span><span class="n">volumes</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">volumes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__volume_stats</span><span class="o">.</span><span class="n">volumes</span><span class="p">())</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- rms min=</span><span class="si">{:.2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmin</span><span class="p">))</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- rms mean=</span><span class="si">{:.2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmean</span><span class="p">))</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- rms median=</span><span class="si">{:2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vmedian</span><span class="p">))</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;- rms coef. var=</span><span class="si">{:2f}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">vvar</span><span class="p">))</span>
     <span class="n">vcvar</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">vvar</span>
-    <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmin</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmean</span> <span class="o">-</span> <span class="n">vcvar</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">vmedian</span> <span class="o">&gt;</span> <span class="n">vmean</span><span class="p">:</span>
         <span class="n">median_index</span> <span class="o">=</span> <span class="mf">0.55</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span>
-        <span class="n">threshold</span> <span class="o">=</span> <span class="n">volumes</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">median_index</span><span class="p">)]</span>
-        <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39; ... threshold: estimator exception 1 - median &gt; mean&#39;</span><span class="p">)</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">volumes</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">median_index</span><span class="p">)])</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39; ... Un-expected audio quality. Threshold with estimator exception 1 - median &gt; mean: </span><span class="si">{:d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">threshold</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">vcvar</span> <span class="o">&gt;</span> <span class="n">vmean</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">vmedian</span> <span class="o">&lt;</span> <span class="n">vmean</span> <span class="o">*</span> <span class="mf">0.2</span><span class="p">:</span>
             <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmin</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmean</span> <span class="o">-</span> <span class="n">vmedian</span><span class="p">)</span>
-            <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39; ... threshold: estimator exception 2 - median &lt; 0.2*mean&#39;</span><span class="p">)</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39; ... Un-expected audio quality. Threshold with estimator exception 2 - median &lt; 0.2*mean: </span><span class="si">{:d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">threshold</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmin</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">vmean</span><span class="p">))</span>
-            <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39; ... threshold: estimator exception 3 - vcvar &gt; mean&#39;</span><span class="p">)</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39; ... Un-expected audio quality. Threshold with estimator exception 3 - vcvar &gt; mean: </span><span class="si">{:d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">threshold</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">&#39; ... threshold: normal estimator&#39;</span><span class="p">)</span>
-    <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Threshold value for the search of silences: </span><span class="si">{:d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">threshold</span><span class="p">))</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmin</span><span class="p">)</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">vmean</span> <span class="o">-</span> <span class="n">vcvar</span><span class="p">)</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;Audio of expected quality. Threshold uses the normal estimator: </span><span class="si">{:d}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">threshold</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">threshold</span>
 </code></pre></div>
 
@@ -684,7 +714,7 @@ View Source
     <span class="k">if</span> <span class="n">threshold</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fix_threshold_vol</span><span class="p">()</span>
     <span class="n">adjusted</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
         <span class="n">adjusted_from</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__adjust_bound</span><span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">direction</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">adjusted_to</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__adjust_bound</span><span class="p">(</span><span class="n">to_pos</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">adjusted</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">adjusted_from</span><span class="p">,</span> <span class="n">adjusted_to</span><span class="p">))</span>
@@ -724,7 +754,7 @@ View Source
         <span class="k">return</span>
     <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="n">min_track_dur</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">keep_tracks</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">from_track</span><span class="p">,</span> <span class="n">to_track</span><span class="p">)</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">from_track</span><span class="p">,</span> <span class="n">to_track</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
         <span class="n">delta</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">to_track</span> <span class="o">-</span> <span class="n">from_track</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="n">min_track_dur</span><span class="p">:</span>
             <span class="n">keep_tracks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">from_track</span><span class="p">,</span> <span class="n">to_track</span><span class="p">))</span>
@@ -732,7 +762,7 @@ View Source
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">keep_tracks</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
         <span class="n">filtered_sil</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]))</span>
     <span class="n">prev_track_end</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">from_track</span><span class="p">,</span> <span class="n">to_track</span><span class="p">)</span> <span class="ow">in</span> <span class="n">keep_tracks</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">from_track</span><span class="p">,</span> <span class="n">to_track</span> <span class="ow">in</span> <span class="n">keep_tracks</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">prev_track_end</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">filtered_sil</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">int</span><span class="p">(</span><span class="n">prev_track_end</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">from_track</span><span class="p">)))</span>
         <span class="n">prev_track_end</span> <span class="o">=</span> <span class="n">to_track</span>
@@ -774,7 +804,7 @@ View Source
 
 <span class="sd">        &quot;&quot;&quot;</span>
     <span class="n">filtered_sil</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">start_pos</span><span class="p">,</span> <span class="n">end_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">start_pos</span><span class="p">,</span> <span class="n">end_pos</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__silences</span><span class="p">:</span>
         <span class="n">sil_dur</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">end_pos</span> <span class="o">-</span> <span class="n">start_pos</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">sil_dur</span> <span class="o">&gt;</span> <span class="n">min_sil_dur</span><span class="p">:</span>
             <span class="n">filtered_sil</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">start_pos</span><span class="p">,</span> <span class="n">end_pos</span><span class="p">))</span>
@@ -837,7 +867,7 @@ View Source
     <span class="n">vol_stats</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span><span class="p">)</span>
     <span class="n">new_pos</span> <span class="o">=</span> <span class="n">pos</span>
     <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">for</span> <span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vol_stats</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vol_stats</span><span class="p">):</span>
             <span class="n">shift</span> <span class="o">=</span> <span class="n">idx</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_vagueness</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
             <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
                 <span class="n">new_pos</span> <span class="o">=</span> <span class="n">start_pos</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span>

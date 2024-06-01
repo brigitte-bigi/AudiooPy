@@ -972,7 +972,7 @@ def max(self):
 ```python
 def absmax(self):
     """Return the maximum of the *absolute value* of all samples in the frames."""
-    (val_min, val_max) = self.minmax()
+    val_min, val_max = self.minmax()
     return max(abs(val_min), abs(val_max))
 ```
 
@@ -2953,7 +2953,7 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
     minval = float(ChannelFrames().get_minval(sampwidth))
     maxval = float(ChannelFrames().get_maxval(sampwidth))
     sampsum = 0
-    for (factor, channel) in zip(factors, channels):
+    for factor, channel in zip(factors, channels):
         data = channel.get_frames()[pos:pos + sampwidth]
         data = AudioConverter().unpack_data(data, sampwidth, 1)
         data = data[0]
@@ -2985,9 +2985,30 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
 
 ### Description
 
-*A base class to estimate the volume.*
+*A base class to estimate the rms - root-mean-square.*
 
+It provides a framework for estimating and analyzing the volume (rms)
+of a signal over a specified window length. It includes methods to
+calculate various statistical measures such as mean, median, variance,
+standard deviation, and z-scores of the volume values.
 
+The main functionalities of the BaseVolume class include:
+
+- Estimating the volume (RMS) of a signal.
+- Calculating statistical measures such as mean, median, variance,
+standard deviation, and z-scores.
+- Providing access to individual volume values and the entire list of volumes.
+
+##### Example
+
+    >>> bv = BaseVolume(win_len=0.02)
+    >>> bv._volumes = [0.1, 0.2, 0.3, 0.4, 0.5]
+    >>> print(bv.mean())
+    > 0.3
+    >>> print(bv.max())
+    > 0.5
+    >>> print(bv.zscores())
+    > [-1.2649110640673518, -0.6324555320336759, 0.0, 0.6324555320336759, 1.2649110640673518]
 
 
 ### Constructor
@@ -2995,15 +3016,17 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
 #### __init__
 
 ```python
-def __init__(self, win_len=0.01):
+def __init__(self, win_len: float=0.01):
     """Create a BaseVolume instance.
 
     :param win_len: (float) Size of the window (in seconds)
+    :raises: ValueError: if win_len is not a float
 
     """
     self._volumes = list()
     self._rms = 0.0
-    self._winlen = float(win_len)
+    self._winlen = 0.01
+    self.set_winlen(win_len)
 ```
 
 *Create a BaseVolume instance.*
@@ -3011,6 +3034,11 @@ def __init__(self, win_len=0.01):
 ##### Parameters
 
 - **win_len**: (*float*) Size of the window (in seconds)
+
+
+##### Raises
+
+- *ValueError*: if win_len is not a float
 
 
 
@@ -3022,7 +3050,7 @@ def __init__(self, win_len=0.01):
 def get_winlen(self):
     """Return the windows length used to estimate the volume values.
 
-        :returns: (float) Duration in seconds.
+        :return: (float) Duration in seconds.
 
         """
     return self._winlen
@@ -3033,6 +3061,33 @@ def get_winlen(self):
 ##### Returns
 
 - (*float*) Duration in seconds.
+
+#### set_winlen
+
+```python
+def set_winlen(self, win_len: float):
+    """Fix the windows length used to estimate the volume values.
+
+        :param win_len: (float) Size of the window (in seconds)
+        :return: (float) Assigned value for the window length.
+
+        """
+    win_len = float(win_len)
+    if 0.002 <= win_len <= 0.2:
+        self._winlen = win_len
+    return self._winlen
+```
+
+*Fix the windows length used to estimate the volume values.*
+
+##### Parameters
+
+- **win_len**: (*float*) Size of the window (in seconds)
+
+
+##### Returns
+
+- (*float*) Assigned value for the window length.
 
 #### volume
 
@@ -3055,10 +3110,11 @@ def volume(self):
 #### volume_at
 
 ```python
-def volume_at(self, index):
+def volume_at(self, index: int):
     """Return the value of the volume at a given index.
 
         :return: (float)
+        :raise: IndexError: if index is out of range
 
         """
     return self._volumes[index]
@@ -3069,6 +3125,11 @@ def volume_at(self, index):
 ##### Returns
 
 - (*float*)
+
+
+##### Raises
+
+- *IndexError*: if index is out of range
 
 #### volumes
 
@@ -3194,7 +3255,9 @@ def median(self):
 
 ```python
 def variance(self):
-    """Return the variance of RMS values.
+    """Return the real variance of RMS values.
+
+        variance is 1/N * sum[(i-rms_mean)^2]
 
         :return: (float) Return the variance or 0. if no values.
 
@@ -3202,10 +3265,12 @@ def variance(self):
     if len(self._volumes) == 0:
         return 0.0
     rms_mean = self.mean()
-    return math.fsum((pow(i - rms_mean, 2) for i in self._volumes)) / len(self._volumes)
+    return math.fsum((pow(i - rms_mean, 2) for i in self._volumes)) / float(len(self._volumes))
 ```
 
-*Return the variance of RMS values.*
+*Return the real variance of RMS values.*
+
+variance is 1/N * sum[(i-rms_mean)^2]
 
 ##### Returns
 
@@ -3217,6 +3282,8 @@ def variance(self):
 def stdev(self):
     """Return the standard deviation of RMS values.
 
+        stdev is sqrt(variance)
+
         :return: (float) Return the stdev or 0. if no values.
 
         """
@@ -3226,6 +3293,8 @@ def stdev(self):
 ```
 
 *Return the standard deviation of RMS values.*
+
+stdev is sqrt(variance)
 
 ##### Returns
 
@@ -3240,9 +3309,10 @@ def coefvariation(self):
         :return: (float) coefficient of variation given as a percentage.
 
         """
-    percent_mean = self.mean() * 100.0
-    if round(percent_mean, 2) == 0.0:
+    m = self.mean()
+    if m < 0.001:
         return 0.0
+    percent_mean = m * 100.0
     return self.stdev() / percent_mean
 ```
 
@@ -3264,11 +3334,11 @@ def zscores(self):
 
         """
     if len(self._volumes) == 0:
-        return 0.0
+        return []
     all_scores = [0.0] * len(self._volumes)
     mean = self.mean()
     stdev = self.stdev()
-    for (i, rms_value) in enumerate(self._volumes):
+    for i, rms_value in enumerate(self._volumes):
         all_scores[i] = (rms_value - mean) / stdev
     return all_scores
 ```
@@ -3388,7 +3458,15 @@ def __init__(self, audio, win_len=0.01):
 
 *Estimate stats of the volume of an audio channel.*
 
-The volume is the estimation of RMS values, sampled with a window of Xms.
+It extends the BaseVolume class to estimate and analyze the volume (rms)
+of an audio channel over specified time windows. It calculates rms values
+for segments of audio data and provides statistical measures for these
+values.
+
+Main functionalities:
+
+- Estimate rms values for segments of an audio channel.
+- Calculate statistical measures such as mean, median, variance, standard deviation, and z-scores for the calculated rms values.
 
 
 ### Constructor
@@ -3396,39 +3474,38 @@ The volume is the estimation of RMS values, sampled with a window of Xms.
 #### __init__
 
 ```python
-def __init__(self, channel, win_len=0.01):
-    """Constructor.
+def __init__(self, channel: Channel, win_len: float=0.01):
+    """Create a volume estimator for the given channel.
+
+    Fields:
+
+    - _channel: (Channel) The audio channel being analyzed.
+    - _win_len: (float) The window length used for estimating rms values.
+    - _volumes: (list) List of calculated rms values.
+    - _rms: (float) The global rms value of the channel.
 
     :param channel: (Channel) The channel to work on.
     :param win_len: (float) Window length to estimate the volume.
 
     """
     super(ChannelVolume, self).__init__(win_len)
-    self._channel = channel
-    self._win_len = win_len
     pos = channel.tell()
     channel.rewind()
-    nb_frames = int(win_len * channel.get_framerate())
-    nb_vols = int(channel.get_duration() / win_len) + 1
-    self._volumes = [0.0] * nb_vols
-    previous_rms = 0.0
-    for i in range(nb_vols):
-        frames = channel.get_frames(nb_frames)
-        a = AudioFrames(frames, channel.get_sampwidth(), 1)
-        rms = a.rms()
-        if rms > 0.0:
-            self._volumes[i] = rms
-        elif rms < 0.0:
-            self._volumes[i] = previous_rms
-            logging.warning("Corrupted audio? The RMS shouldn't be a negative value {}".format(rms))
-        previous_rms = rms
-    if self._volumes[-1] == 0:
-        self._volumes.pop()
+    self._channel = channel
+    self._win_len = win_len
+    self._volumes = ChannelVolume.calculate_volumes(channel, win_len)
     channel.seek(pos)
     self._rms = channel.rms()
 ```
 
-*Constructor.*
+*Create a volume estimator for the given channel.*
+
+Fields:
+
+- _channel: (Channel) The audio channel being analyzed.
+- _win_len: (float) The window length used for estimating rms values.
+- _volumes: (list) List of calculated rms values.
+- _rms: (float) The global rms value of the channel.
 
 ##### Parameters
 
@@ -3442,41 +3519,162 @@ def __init__(self, channel, win_len=0.01):
 #### set_volume_value
 
 ```python
-def set_volume_value(self, index, value):
-    """Set manually the rms at a given position."""
+def set_volume_value(self, index: int, value: float) -> None:
+    """Set manually the rms at a given position.
+
+        :param index: (int) The index of the value to set.
+        :param value: (float) The value of the channel.
+
+        """
     self._volumes[index] = value
 ```
 
 *Set manually the rms at a given position.*
 
+##### Parameters
+
+- **index**: (*int*) The index of the value to set.
+- **value**: (*float*) The value of the channel.
+
 #### evaluate
 
 ```python
-def evaluate(self, win_len):
-    """Force to re-estimate the global rms value."""
+def evaluate(self, win_len: float=0.01) -> None:
+    """Force to re-estimate the global rms value and re-assign all members.
+
+        :param win_len: (float) Window length to estimate the volume.
+
+        """
     pos = self._channel.tell()
     self._channel.rewind()
-    nb_frames = int(win_len * self._channel.get_framerate())
-    nb_vols = int(self._channel.get_duration() / win_len) + 1
-    previous_rms = 0
-    for i in range(nb_vols):
-        frames = self._channel.get_frames(nb_frames)
-        a = AudioFrames(frames, self._channel.get_sampwidth(), 1)
-        rms = a.rms()
-        if rms > 0:
-            self._volumes[i] = rms
-        elif rms < 0:
-            self._volumes[i] = previous_rms
-            logging.warning("Corrupted audio? The RMS shouldn't be a negative value {:d}".format(rms))
-        previous_rms = rms
-    if self._volumes[-1] == 0:
-        self._volumes.pop()
+    '\n        nb_frames = int(win_len * self._channel.get_framerate())\n        nb_vols = int(self._channel.get_duration()/win_len) + 1\n        previous_rms = 0\n        for i in range(nb_vols):\n            frames = self._channel.get_frames(nb_frames)\n            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)\n            rms = a.rms()\n            if rms > 0:  # provide negative values of corrupted audio files\n                self._volumes[i] = rms\n            elif rms < 0:\n                self._volumes[i] = previous_rms\n                logging.warning("Corrupted audio? The RMS shouldn\'t be a negative value. Got {}.".format(rms))\n            previous_rms = rms\n        '
+    volumes = ChannelVolume.calculate_volumes(self._channel, self._win_len)
     self._channel.seek(pos)
+    self._volumes = volumes
     self._rms = self._channel.rms()
     self._win_len = win_len
 ```
 
-*Force to re-estimate the global rms value.*
+*Force to re-estimate the global rms value and re-assign all members.*
+
+##### Parameters
+
+- **win_len**: (*float*) Window length to estimate the volume.
+
+#### calculate_volumes
+
+```python
+@staticmethod
+def calculate_volumes(channel: Channel, win_len: float=0.01) -> list:
+    """Estimate the volume values of an audio channel.
+
+        Computes the Root Mean Square (RMS) values of audio frames in a given
+        channel over specified time windows. It handles corrupted audio by
+        logging warnings and using the previous RMS value for negative RMS
+        readings.
+
+        Flow:
+
+        1. Calculate the number of frames per window and the total number of windows.
+        2. Initialize a list to store RMS values and set the initial previous_rms to 0.
+        3. Loop through each window, extract frames, and compute the RMS value.
+        4. If the RMS value is positive, store it; if negative, log a warning and use the previous RMS value.
+        5. Return the list of RMS values.
+
+        :example:
+        >>> channel = Channel(framerate=16000, sampwidth=2, frames=b'\x01\x00\x02\x00\x03\x00\x04\x00')
+        >>> volumes = ChannelVolume.calculate_volumes(channel, win_len=0.01)
+        >>> print(volumes)
+        [2.74]
+
+        :param channel: (Channel) The channel to work on.
+        :param win_len: (float) Window length to estimate the volume.
+        :return: (list) The volume values.
+
+        """
+    nb_frames = int(win_len * channel.get_framerate())
+    nb_vols = int(channel.get_duration() / win_len) + 1
+    volumes = [0.0] * nb_vols
+    previous_rms = 0
+    for i in range(nb_vols):
+        frames = channel.get_frames(nb_frames)
+        a = AudioFrames(frames, channel.get_sampwidth(), 1)
+        rms = a.rms()
+        if rms > 0:
+            volumes[i] = rms
+        elif rms < 0:
+            volumes[i] = previous_rms
+            logging.warning("Corrupted audio? The RMS shouldn't be a negative value but got {}".format(rms))
+        previous_rms = rms
+    if len(volumes) > 0 and volumes[-1] == 0:
+        volumes.pop()
+    return volumes
+```
+
+*Estimate the volume values of an audio channel.*
+
+Computes the Root Mean Square (RMS) values of audio frames in a given
+channel over specified time windows. It handles corrupted audio by
+logging warnings and using the previous RMS value for negative RMS
+readings.
+
+Flow:
+
+1. Calculate the number of frames per window and the total number of windows.
+2. Initialize a list to store RMS values and set the initial previous_rms to 0.
+3. Loop through each window, extract frames, and compute the RMS value.
+4. If the RMS value is positive, store it; if negative, log a warning and use the previous RMS value.
+5. Return the list of RMS values.
+
+##### Example
+
+    >>> channel = Channel(framerate=16000, sampwidth=2, frames=b'    ')
+    >>> volumes = ChannelVolume.calculate_volumes(channel, win_len=0.01)
+    >>> print(volumes)
+    > [2.74]
+
+##### Parameters
+
+- **channel**: (Channel) The channel to work on.
+- **win_len**: (*float*) Window length to estimate the volume.
+
+
+##### Returns
+
+- (*list*) The volume values.
+
+#### normalize_volumes
+
+```python
+def normalize_volumes(self) -> int:
+    """Remove outliers from the volume statistics of the channel.
+
+        It sorts the volume values, determines a threshold at the 85th percentile,
+        and caps any volume values above this threshold to the threshold value.
+
+        :return: (int) Number of modified outliers.
+
+        """
+    if len(self._volumes) == 0:
+        return 0
+    nb = 0
+    sorted_volumes = sorted(self._volumes)
+    rms_threshold = sorted_volumes[int(0.85 * len(sorted_volumes))]
+    for i, v in enumerate(self._volumes):
+        if v > rms_threshold:
+            self._volumes[i] = rms_threshold
+            nb += 1
+    return nb
+```
+
+*Remove outliers from the volume statistics of the channel.*
+
+It sorts the volume values, determines a threshold at the 85th percentile,
+and caps any volume values above this threshold to the threshold value.
+
+##### Returns
+
+- (*int*) Number of modified outliers.
 
 
 
@@ -3495,4 +3693,4 @@ def __repr__(self):
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 1.8 ~
+~ Created using [Clamming](https://clamming.sf.net) version 1.9 ~

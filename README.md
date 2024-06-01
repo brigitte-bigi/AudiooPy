@@ -8,7 +8,7 @@
   ██║  ██║ ╚██████╔╝ ██████╔╝ ██║ ╚██████╔╝ ╚██████╔╝ ██║         ██║   
   ╚═╝  ╚═╝  ╚═════╝  ╚═════╝  ╚═╝  ╚═════╝   ╚═════╝  ╚═╝         ╚═╝  
 
-an Audio manager in Python Object-Oriented Programming
+       an Audio manager in Python Object-Oriented Programming
 
 Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
 -------------------------------------------------------------------------
@@ -21,7 +21,7 @@ Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
 
 ### Uses cases
 
-Either, you have an audio file, and you want to apply some operations the Python `audioop` library was doing before its removal of the distribution.
+Either, you have an audio file, and you want to apply some operations the Python `audioop` library is doing before its removal of the distribution.
 Or, you have a speech audio file, and you want to detect automatically speech segments, also called IPUs - Inter-Pausal Units. 
 
 And... You don't want to install a bunch of other libraries! Then AudiooPy is the library you need.
@@ -48,7 +48,7 @@ Among others, it allows the followings:
 - open-source: easily add new features and functionalities 
 - scalable: no limit to support numerous audio files
 - portable: can be used on any system - as soon as python is available
-- reliable: code is tested at 73%, and the search for IPUs is scientifically validated 
+- reliable: code is tested at 77%, and the search for IPUs is scientifically validated 
 
 
 ## Install AudiooPy
@@ -139,13 +139,14 @@ Let's go:
 >>> searcher.set_vol_threshold(0)  # auto
 >>> searcher.set_win_length(0.02)
 >>> searcher.set_min_sil(0.25)
->>> searcher.set_min_ipu(0.12)
+>>> searcher.set_min_ipu(0.2)
 >>> searcher.set_shift_start(0.02)
 >>> searcher.set_shift_end(0.02)
 >>>  # Process the data and get the list of IPUs
 >>> tracks = searcher.get_tracks(time_domain=True)
->>> # 4 tracks should be found
 ```
+
+Launch 'python scripts/sample.py' to see the results.
 
 
 ## Make the doc

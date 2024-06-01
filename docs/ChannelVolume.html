@@ -76,14 +76,33 @@
     <article class="docstring">
 <p><em>Estimate stats of the volume of an audio channel.</em></p>
 
-<p>The volume is the estimation of RMS values, sampled with a window of Xms.</p>
+<p>It extends the BaseVolume class to estimate and analyze the volume (rms)
+of an audio channel over specified time windows. It calculates rms values
+for segments of audio data and provides statistical measures for these
+values.</p>
+
+<p>Main functionalities:</p>
+
+<ul>
+<li>Estimate rms values for segments of an audio channel.</li>
+<li>Calculate statistical measures such as mean, median, variance, standard deviation, and z-scores for the calculated rms values.</li>
+</ul>
 
     </article>
 </section>
 <section>
 <h3 id="#constructor_ChannelVolume">Constructor</h3>
     <article class="docstring">
-<p><em>Constructor.</em></p>
+<p><em>Create a volume estimator for the given channel.</em></p>
+
+<p>Fields:</p>
+
+<ul>
+<li>_channel: (Channel) The audio channel being analyzed.</li>
+<li><em>win</em>len: (float) The window length used for estimating rms values.</li>
+<li>_volumes: (list) List of calculated rms values.</li>
+<li>_rms: (float) The global rms value of the channel.</li>
+</ul>
 
 <h5>Parameters</h5>
 
@@ -99,34 +118,26 @@
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Constructor.</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a volume estimator for the given channel.</span>
+
+<span class="sd">    Fields:</span>
+
+<span class="sd">    - _channel: (Channel) The audio channel being analyzed.</span>
+<span class="sd">    - _win_len: (float) The window length used for estimating rms values.</span>
+<span class="sd">    - _volumes: (list) List of calculated rms values.</span>
+<span class="sd">    - _rms: (float) The global rms value of the channel.</span>
 
 <span class="sd">    :param channel: (Channel) The channel to work on.</span>
 <span class="sd">    :param win_len: (float) Window length to estimate the volume.</span>
 
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="nb">super</span><span class="p">(</span><span class="n">ChannelVolume</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">channel</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="n">channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-    <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-    <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_vols</span>
-    <span class="n">previous_rms</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_vols</span><span class="p">):</span>
-        <span class="n">frames</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">nb_frames</span><span class="p">)</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">rms</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">rms</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rms</span>
-        <span class="k">elif</span> <span class="n">rms</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_rms</span>
-            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Corrupted audio? The RMS shouldn&#39;t be a negative value </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
-        <span class="n">previous_rms</span> <span class="o">=</span> <span class="n">rms</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">channel</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">)</span>
     <span class="n">channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
 </code></pre></div>
@@ -141,11 +152,12 @@ View Source
 
     <article class="docstring">
 <p><em>Set manually the rms at a given position.</em></p>
+
 <h5>Parameters</h5>
 
 <ul>
-<li><strong>index</strong></li>
-<li><strong>value</strong></li>
+<li><strong>index</strong>: (<em>int</em>) The index of the value to set.</li>
+<li><strong>value</strong>: (<em>float</em>) The value of the channel.</li>
 </ul>
 
     </article>
@@ -155,8 +167,13 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_volume_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Set manually the rms at a given position.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">set_volume_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Set manually the rms at a given position.</span>
+
+<span class="sd">        :param index: (int) The index of the value to set.</span>
+<span class="sd">        :param value: (float) The value of the channel.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 </code></pre></div>
 
@@ -166,11 +183,12 @@ View Source
 <h4>evaluate</h4>
 
     <article class="docstring">
-<p><em>Force to re-estimate the global rms value.</em></p>
+<p><em>Force to re-estimate the global rms value and re-assign all members.</em></p>
+
 <h5>Parameters</h5>
 
 <ul>
-<li><strong>win_len</strong></li>
+<li><strong>win_len</strong>: (<em>float</em>) Window length to estimate the volume.</li>
 </ul>
 
     </article>
@@ -180,28 +198,163 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Force to re-estimate the global rms value.&quot;&quot;&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Force to re-estimate the global rms value and re-assign all members.</span>
+
+<span class="sd">        :param win_len: (float) Window length to estimate the volume.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-    <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-    <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
-    <span class="n">previous_rms</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_vols</span><span class="p">):</span>
-        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">nb_frames</span><span class="p">)</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">rms</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">rms</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rms</span>
-        <span class="k">elif</span> <span class="n">rms</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_rms</span>
-            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Corrupted audio? The RMS shouldn&#39;t be a negative value </span><span class="si">{:d}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
-        <span class="n">previous_rms</span> <span class="o">=</span> <span class="n">rms</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">        nb_frames = int(win_len * self._channel.get_framerate())</span><span class="se">\n</span><span class="s1">        nb_vols = int(self._channel.get_duration()/win_len) + 1</span><span class="se">\n</span><span class="s1">        previous_rms = 0</span><span class="se">\n</span><span class="s1">        for i in range(nb_vols):</span><span class="se">\n</span><span class="s1">            frames = self._channel.get_frames(nb_frames)</span><span class="se">\n</span><span class="s1">            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)</span><span class="se">\n</span><span class="s1">            rms = a.rms()</span><span class="se">\n</span><span class="s1">            if rms &gt; 0:  # provide negative values of corrupted audio files</span><span class="se">\n</span><span class="s1">                self._volumes[i] = rms</span><span class="se">\n</span><span class="s1">            elif rms &lt; 0:</span><span class="se">\n</span><span class="s1">                self._volumes[i] = previous_rms</span><span class="se">\n</span><span class="s1">                logging.warning(&quot;Corrupted audio? The RMS shouldn</span><span class="se">\&#39;</span><span class="s1">t be a negative value. Got </span><span class="si">{}</span><span class="s1">.&quot;.format(rms))</span><span class="se">\n</span><span class="s1">            previous_rms = rms</span><span class="se">\n</span><span class="s1">        &#39;</span>
+    <span class="n">volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">volumes</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>calculate_volumes</h4>
+
+    <article class="docstring">
+<p><em>Estimate the volume values of an audio channel.</em></p>
+
+<p>Computes the Root Mean Square (RMS) values of audio frames in a given
+channel over specified time windows. It handles corrupted audio by
+logging warnings and using the previous RMS value for negative RMS
+readings.</p>
+
+<p>Flow:</p>
+
+<ol>
+<li>Calculate the number of frames per window and the total number of windows.</li>
+<li>Initialize a list to store RMS values and set the initial previous_rms to 0.</li>
+<li>Loop through each window, extract frames, and compute the RMS value.</li>
+<li>If the RMS value is positive, store it; if negative, log a warning and use the previous RMS value.</li>
+<li>Return the list of RMS values.</li>
+</ol>
+
+<h5>Example</h5>
+
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="n">framerate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">sampwidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;    &#39;</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span>
+ <span class="o">&gt;</span> <span class="p">[</span><span class="mf">2.74</span><span class="p">]</span>
+</code></pre></div>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>channel</strong>: (Channel) The channel to work on.</li>
+<li><strong>win_len</strong>: (<em>float</em>) Window length to estimate the volume.</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>list</em>) The volume values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="k">def</span> <span class="nf">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Estimate the volume values of an audio channel.</span>
+
+<span class="sd">        Computes the Root Mean Square (RMS) values of audio frames in a given</span>
+<span class="sd">        channel over specified time windows. It handles corrupted audio by</span>
+<span class="sd">        logging warnings and using the previous RMS value for negative RMS</span>
+<span class="sd">        readings.</span>
+
+<span class="sd">        Flow:</span>
+
+<span class="sd">        1. Calculate the number of frames per window and the total number of windows.</span>
+<span class="sd">        2. Initialize a list to store RMS values and set the initial previous_rms to 0.</span>
+<span class="sd">        3. Loop through each window, extract frames, and compute the RMS value.</span>
+<span class="sd">        4. If the RMS value is positive, store it; if negative, log a warning and use the previous RMS value.</span>
+<span class="sd">        5. Return the list of RMS values.</span>
+
+<span class="sd">        :example:</span>
+<span class="sd">        &gt;&gt;&gt; channel = Channel(framerate=16000, sampwidth=2, frames=b&#39;\x01\x00\x02\x00\x03\x00\x04\x00&#39;)</span>
+<span class="sd">        &gt;&gt;&gt; volumes = ChannelVolume.calculate_volumes(channel, win_len=0.01)</span>
+<span class="sd">        &gt;&gt;&gt; print(volumes)</span>
+<span class="sd">        [2.74]</span>
+
+<span class="sd">        :param channel: (Channel) The channel to work on.</span>
+<span class="sd">        :param win_len: (float) Window length to estimate the volume.</span>
+<span class="sd">        :return: (list) The volume values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
+    <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_vols</span>
+    <span class="n">previous_rms</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_vols</span><span class="p">):</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">nb_frames</span><span class="p">)</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">rms</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">rms</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rms</span>
+        <span class="k">elif</span> <span class="n">rms</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_rms</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Corrupted audio? The RMS shouldn&#39;t be a negative value but got </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
+        <span class="n">previous_rms</span> <span class="o">=</span> <span class="n">rms</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">volumes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">volumes</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">volumes</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>normalize_volumes</h4>
+
+    <article class="docstring">
+<p><em>Remove outliers from the volume statistics of the channel.</em></p>
+
+<p>It sorts the volume values, determines a threshold at the 85th percentile,
+and caps any volume values above this threshold to the threshold value.</p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>int</em>) Number of modified outliers.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">normalize_volumes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove outliers from the volume statistics of the channel.</span>
+
+<span class="sd">        It sorts the volume values, determines a threshold at the 85th percentile,</span>
+<span class="sd">        and caps any volume values above this threshold to the threshold value.</span>
+
+<span class="sd">        :return: (int) Number of modified outliers.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">nb</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">sorted_volumes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+    <span class="n">rms_threshold</span> <span class="o">=</span> <span class="n">sorted_volumes</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.85</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">sorted_volumes</span><span class="p">))]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">rms_threshold</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rms_threshold</span>
+            <span class="n">nb</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">nb</span>
 </code></pre></div>
 
     </details>

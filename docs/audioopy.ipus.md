@@ -9,15 +9,11 @@
 *Silence search on a channel of an audio file.*
 
 Silences are stored in a list of (from_pos,to_pos) values, indicating
-the frame from which each silence is starting and ending.
-
-See the following reference publication:
-
-> Brigitte Bigi, Béatrice Priego-Valverde (2022).
-> The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
-> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI,
-> LNCS 13212, pp. 16-27.
-> <https://hal.archives-ouvertes.fr/hal-03697808>
+the frame from which each silence is starting and ending. The rms -
+root-mean-square, is estimated in windows of 10 ms by default. The silence
+versus sounding intervals are stamped depending on a rms threshold value.
+Consecutive silences then sounding intervals are then grouped and compared
+to given minimum durations allowing to get tracks.
 
 
 ### Constructor
@@ -28,17 +24,18 @@ See the following reference publication:
 def __init__(self, channel: Channel, win_len: float=0.01, vagueness: float=0.005):
     """Create a ChannelSilence instance.
 
-    :param channel (Channel) Input channel object
-    :param win_len (float) Duration of a window for the estimation of the volume values
-    :param vagueness: (float) Windows length to estimate the silence boundaries
-
     The duration of a window (win_len) is relevant for the estimation of the rms values.
     The maximum value of vagueness is win_len.
 
+    :param channel: (Channel) Input channel object
+    :param win_len: (float) Duration of a window for the estimation of the volume values
+    :param vagueness: (float) Windows length to estimate the silence boundaries
+
     """
-    self._win_len = win_len
-    self._vagueness = vagueness
     self._channel = None
+    self._win_len = 0.01
+    self.set_win_length(win_len)
+    self._vagueness = min(float(vagueness), self._win_len)
     self.__volume_stats = None
     self.__silences = list()
     if channel is not None:
@@ -47,36 +44,64 @@ def __init__(self, channel: Channel, win_len: float=0.01, vagueness: float=0.005
 
 *Create a ChannelSilence instance.*
 
-##### Parameters
-
-channel(Channel) Input channel object
-win_len(*float*) Duration of a window for the estimation of the volume values
-- **vagueness**: (*float*) Windows length to estimate the silence boundaries
-
 The duration of a window (win_len) is relevant for the estimation of the rms values.
 The maximum value of vagueness is win_len.
+
+##### Parameters
+
+- **channel**: (Channel) Input channel object
+- **win_len**: (*float*) Duration of a window for the estimation of the volume values
+- **vagueness**: (*float*) Windows length to estimate the silence boundaries
 
 
 
 ### Public functions
 
-#### set_vagueness
+#### get_win_length
 
 ```python
-def set_vagueness(self, vagueness: float) -> None:
-    """Fix the windows length to estimate the boundaries.
-
-        :param vagueness: (float) Maximum value of vagueness is win_len.
-
-        """
-    self._vagueness = min(vagueness, self._win_len)
+def get_win_length(self) -> float:
+    """Return the window length used to estimate the RMS."""
+    return self._win_len
 ```
 
-*Fix the windows length to estimate the boundaries.*
+*Return the window length used to estimate the RMS.*
+
+#### set_win_length
+
+```python
+def set_win_length(self, w: float) -> None:
+    """Set a new length of window and perform estimation of volume values.
+
+        It cancels any previous estimation of volume and silence search.
+
+        :param w: (float) between 0.001 and 0.05.
+        :raises: ValueError: if w is not a float
+
+        """
+    win_len = float(w)
+    if ChannelSilences.MIN_WIN_LEN <= win_len <= ChannelSilences.MAX_WIN_LEN:
+        self._win_len = win_len
+    elif win_len > ChannelSilences.MAX_WIN_LEN:
+        self._win_len = ChannelSilences.MAX_WIN_LEN
+    else:
+        self._win_len = ChannelSilences.MIN_WIN_LEN
+    if self._channel is not None:
+        self.set_channel(self._channel)
+```
+
+*Set a new length of window and perform estimation of volume values.*
+
+It cancels any previous estimation of volume and silence search.
 
 ##### Parameters
 
-- **vagueness**: (*float*) Maximum value of vagueness is win_len.
+- **w**: (*float*) between 0.001 and 0.05.
+
+
+##### Raises
+
+- *ValueError*: if w is not a float
 
 #### get_vagueness
 
@@ -87,6 +112,38 @@ def get_vagueness(self) -> float:
 ```
 
 *Return the vagueness value.*
+
+#### set_vagueness
+
+```python
+def set_vagueness(self, vagueness: float) -> None:
+    """Fix the windows length to estimate the boundaries.
+
+        :param vagueness: (float) Maximum value of vagueness is win_len.
+
+        """
+    vagueness = float(vagueness)
+    if vagueness > 0.0:
+        self._vagueness = min(vagueness, self._win_len)
+    else:
+        self._vagueness = 0.0
+```
+
+*Fix the windows length to estimate the boundaries.*
+
+##### Parameters
+
+- **vagueness**: (*float*) Maximum value of vagueness is win_len.
+
+#### get_channel
+
+```python
+def get_channel(self) -> Channel:
+    """Return the channel."""
+    return self._channel
+```
+
+*Return the channel.*
 
 #### set_channel
 
@@ -119,7 +176,7 @@ def set_channel(self, channel: Channel) -> None:
 #### get_volstats
 
 ```python
-def get_volstats(self) -> ChannelVolume:
+def get_volstats(self) -> ChannelVolume | None:
     """Return the RMS values estimated on the channel."""
     return self.__volume_stats
 ```
@@ -130,32 +187,32 @@ def get_volstats(self) -> ChannelVolume:
 
 ```python
 def set_silences(self, silences: list) -> None:
-    """Fix manually silences.
+    """Fix manually silences; to be use carefully.
 
-        To be use carefully! Assign manually the list of tuples (start, end)
-        of each silence.
+        Assign manually the list of tuples (start, end) of each silence.
 
         :param silences: (list of tuples (start_pos, end_pos))
         :raises: TypeError: Invalid given parameter
 
         """
-    if isinstance(silences, list) is False:
-        raise TypeError('Expected a list, got {:s} instead'.format(type(silences)))
+    if isinstance(silences, (list, tuple)) is False:
+        raise TypeError('Expected a list, got {:s} instead'.format(str(type(silences))))
     for v in silences:
+        if isinstance(v, (list, tuple)) is False:
+            raise TypeError('Expected a list or tuple, got {:s} instead'.format(v))
         try:
             if len(v) != 2:
-                raise
-            v[0] = int(v[0])
-            v[1] = int(v[1])
-        except:
+                raise ValueError
+            int(v[0])
+            int(v[1])
+        except ValueError:
             raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
     self.__silences = silences
 ```
 
-*Fix manually silences.*
+*Fix manually silences; to be use carefully.*
 
-To be use carefully! Assign manually the list of tuples (start, end)
-of each silence.
+Assign manually the list of tuples (start, end) of each silence.
 
 ##### Parameters
 
@@ -176,59 +233,15 @@ def reset_silences(self) -> None:
 
 *Reset silences to an empty list.*
 
-#### track_data
-
-```python
-def track_data(self, tracks: list) -> None:
-    """Estimate the track' data: a set of frames for each track.
-
-        :param tracks: (list of tuples) List of (from_pos,to_pos)
-        :raises: TypeError: Invalid given tracks
-        :raises: ValueError: Invalid frame position
-
-        """
-    if self._channel is None:
-        return
-    for v in tracks:
-        try:
-            if len(v) != 2:
-                raise
-            int(v[0])
-            int(v[1])
-        except:
-            raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
-    nframes = self._channel.get_nframes()
-    for (from_pos, to_pos) in tracks:
-        if nframes < from_pos:
-            if nframes < from_pos - 10:
-                raise ValueError('Position %d not in range(%d)' % (from_pos, nframes))
-            else:
-                from_pos = nframes
-        self._channel.seek(from_pos)
-        yield self._channel.get_frames(to_pos - from_pos)
-```
-
-*Estimate the track' data: a set of frames for each track.*
-
-##### Parameters
-
-- **tracks**: (*list* of *tuple*s) List of (from_pos,to_pos)
-
-
-##### Raises
-
-- *TypeError*: Invalid given tracks
-- *ValueError*: Invalid frame position
-
 #### refine
 
 ```python
 def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: int=1):
-    """Increase the precision of the given position of a silence.
+    """Improve the precision of the given position of a silence.
 
         :param pos: (int) Initial position of the silence
-        :param threshold: (int) RMS threshold value for a silence
-        :param win_length: (float) Windows duration to estimate the RMS
+        :param threshold: (int) rms threshold value for a silence
+        :param win_length: (float) Windows duration to estimate the rms
         :param direction: (int)
         :return: (int) updated position
 
@@ -240,7 +253,7 @@ def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: i
     c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
     vol_stats = ChannelVolume(c, win_length)
     if direction == 1:
-        for (i, v) in enumerate(vol_stats):
+        for i, v in enumerate(vol_stats):
             if v > threshold:
                 return from_pos + i * int(win_length * self._channel.get_framerate())
     if direction == -1:
@@ -252,13 +265,13 @@ def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: i
     return pos
 ```
 
-*Increase the precision of the given position of a silence.*
+*Improve the precision of the given position of a silence.*
 
 ##### Parameters
 
 - **pos**: (*int*) Initial position of the silence
-- **threshold**: (*int*) RMS threshold value for a silence
-- **win_length**: (*float*) Windows duration to estimate the RMS
+- **threshold**: (*int*) rms threshold value for a silence
+- **win_length**: (*float*) Windows duration to estimate the rms
 - **direction**: (*int*)
 
 
@@ -290,7 +303,7 @@ def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur
     shift_start = int(shift_dur_start * self._channel.get_framerate())
     shift_end = int(shift_dur_end * self._channel.get_framerate())
     from_pos = 0
-    for (to_pos, next_from) in self.__silences:
+    for to_pos, next_from in self.__silences:
         if to_pos - from_pos >= delta:
             shift_from_pos = max(from_pos - shift_start, 0)
             shift_to_pos = min(to_pos + shift_end, self._channel.get_nframes())
@@ -320,54 +333,51 @@ Duration is in seconds.
 #### fix_threshold_vol
 
 ```python
-def fix_threshold_vol(self):
-    """Fix the threshold for tracks/silences segmentation.
+def fix_threshold_vol(self) -> int:
+    """Fix automatically the threshold for optimizing tracks/silences search.
 
         This is an observation of the distribution of rms values.
 
-        :returns: (int) volume value
+        :return: (int) volume value
 
         """
-    volumes = sorted(self.__volume_stats.volumes())
     vmin = max(self.__volume_stats.min(), 0)
-    logging.info('RMS min={:.2f}'.format(vmin))
     vmean = self.__volume_stats.mean()
-    logging.info('RMS mean={:.2f}'.format(vmean))
     vmedian = self.__volume_stats.median()
-    logging.info('RMS median={:2f}'.format(vmedian))
     vvar = self.__volume_stats.coefvariation()
-    logging.info('RMS coef. var={:2f}'.format(vvar))
     if vmedian > vmean:
-        logging.debug('The RMS distribution need to be normalized.')
-        rms_threshold = volumes[int(0.85 * len(volumes))]
-        nb = 0
-        for (i, v) in enumerate(self.__volume_stats):
-            if v > rms_threshold:
-                self.__volume_stats.set_volume_value(i, rms_threshold)
-                nb += 1
-        vmean = self.__volume_stats.mean()
-        vmedian = self.__volume_stats.median()
-        vvar = self.__volume_stats.coefvariation()
+        logging.warning(' ... Due to un-expected outlier values, the automatic threshold estimation requires the rms distribution to be normalized.')
+        vol_stats = ChannelVolume(self._channel, self._win_len)
+        vol_stats.normalize_volumes()
+        vmean = vol_stats.mean()
+        vmedian = vol_stats.median()
+        vvar = vol_stats.coefvariation()
+        volumes = sorted(vol_stats.volumes())
+    else:
+        volumes = sorted(self.__volume_stats.volumes())
+    logging.info('- rms min={:.2f}'.format(vmin))
+    logging.info('- rms mean={:.2f}'.format(vmean))
+    logging.info('- rms median={:2f}'.format(vmedian))
+    logging.info('- rms coef. var={:2f}'.format(vvar))
     vcvar = 1.5 * vvar
-    threshold = int(vmin) + int(vmean - vcvar)
     if vmedian > vmean:
         median_index = 0.55 * len(volumes)
-        threshold = volumes[int(median_index)]
-        logging.debug(' ... threshold: estimator exception 1 - median > mean')
+        threshold = int(volumes[int(median_index)])
+        logging.info(' ... Un-expected audio quality. Threshold with estimator exception 1 - median > mean: {:d}'.format(threshold))
     elif vcvar > vmean:
         if vmedian < vmean * 0.2:
             threshold = int(vmin) + int(vmean - vmedian)
-            logging.debug(' ... threshold: estimator exception 2 - median < 0.2*mean')
+            logging.info(' ... Un-expected audio quality. Threshold with estimator exception 2 - median < 0.2*mean: {:d}'.format(threshold))
         else:
             threshold = int(vmin) + int(0.2 * float(vmean))
-            logging.debug(' ... threshold: estimator exception 3 - vcvar > mean')
+            logging.info(' ... Un-expected audio quality. Threshold with estimator exception 3 - vcvar > mean: {:d}'.format(threshold))
     else:
-        logging.debug(' ... threshold: normal estimator')
-    logging.info('Threshold value for the search of silences: {:d}'.format(threshold))
+        threshold = int(vmin) + int(vmean - vcvar)
+        logging.info('Audio of expected quality. Threshold uses the normal estimator: {:d}'.format(threshold))
     return threshold
 ```
 
-*Fix the threshold for tracks/silences segmentation.*
+*Fix automatically the threshold for optimizing tracks/silences search.*
 
 This is an observation of the distribution of rms values.
 
@@ -452,7 +462,7 @@ def filter_silences(self, threshold: int, min_sil_dur: float=0.2) -> int:
     if threshold == 0:
         threshold = self.fix_threshold_vol()
     adjusted = list()
-    for (from_pos, to_pos) in self.__silences:
+    for from_pos, to_pos in self.__silences:
         adjusted_from = self.__adjust_bound(from_pos, threshold, direction=-1)
         adjusted_to = self.__adjust_bound(to_pos, threshold, direction=1)
         adjusted.append((adjusted_from, adjusted_to))
@@ -486,7 +496,7 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
         return
     tracks = self.extract_tracks(min_track_dur, 0.0, 0.0)
     keep_tracks = list()
-    for (from_track, to_track) in tracks:
+    for from_track, to_track in tracks:
         delta = float(to_track - from_track) / float(self._channel.get_framerate())
         if delta > min_track_dur:
             keep_tracks.append((from_track, to_track))
@@ -494,7 +504,7 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
     if self.__silences[0][0] < keep_tracks[0][0]:
         filtered_sil.append((self.__silences[0][0], self.__silences[0][1]))
     prev_track_end = -1
-    for (from_track, to_track) in keep_tracks:
+    for from_track, to_track in keep_tracks:
         if prev_track_end > -1:
             filtered_sil.append((int(prev_track_end), int(from_track)))
         prev_track_end = to_track
@@ -525,7 +535,7 @@ def __filter_silences(self, min_sil_dur: float=0.2) -> None:
 
         """
     filtered_sil = list()
-    for (start_pos, end_pos) in self.__silences:
+    for start_pos, end_pos in self.__silences:
         sil_dur = float(end_pos - start_pos) / float(self._channel.get_framerate())
         if sil_dur > min_sil_dur:
             filtered_sil.append((start_pos, end_pos))
@@ -565,7 +575,7 @@ def __adjust_bound(self, pos: int, threshold: int, direction: int=0) -> int:
     vol_stats = ChannelVolume(c, self._vagueness)
     new_pos = pos
     if direction == 1:
-        for (idx, v) in enumerate(vol_stats):
+        for idx, v in enumerate(vol_stats):
             shift = idx * int(self._vagueness * self._channel.get_framerate())
             if v > threshold:
                 new_pos = start_pos + int(shift)
@@ -658,11 +668,25 @@ See the following reference publication:
 def __init__(self, channel: Channel, win_len: float=0.02):
     """Create a new SearchIPUs instance.
 
+    The class is particularly useful for identifying segments of speech
+    bounded by silent pauses.
+
+    Fields:
+
+    - _win_len (inherited): Window length for RMS estimation.
+    - _vagueness (inherited): Windows length to refine the silence boundaries estimation.
+    - _channel (inherited): Channel instance to use.
+    - _min_sil_dur: Minimum duration for a silence.
+    - _min_ipu_dur: Minimum duration for an IPU.
+    - _vol_threshold: Volume threshold for silence detection.
+    - _auto_threshold: Automatically estimated volume threshold for silence detection.
+    - _shift_start: Start shift value.
+    - _shift_end: End shift value.
+
     :param channel: (Channel)
 
     """
     super(SearchForIPUs, self).__init__(channel, win_len, win_len / 4.0)
-    self._win_length = win_len
     self._min_sil_dur = SearchForIPUs.DEFAULT_MIN_SIL_DUR
     self._min_ipu_dur = SearchForIPUs.DEFAULT_MIN_IPU_DUR
     self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
@@ -672,6 +696,21 @@ def __init__(self, channel: Channel, win_len: float=0.02):
 ```
 
 *Create a new SearchIPUs instance.*
+
+The class is particularly useful for identifying segments of speech
+bounded by silent pauses.
+
+Fields:
+
+- _win_len (inherited): Window length for RMS estimation.
+- _vagueness (inherited): Windows length to refine the silence boundaries estimation.
+- _channel (inherited): Channel instance to use.
+- _min_sil_dur: Minimum duration for a silence.
+- _min_ipu_dur: Minimum duration for an IPU.
+- _vol_threshold: Volume threshold for silence detection.
+- _auto_threshold: Automatically estimated volume threshold for silence detection.
+- _shift_start: Start shift value.
+- _shift_end: End shift value.
 
 ##### Parameters
 
@@ -691,7 +730,7 @@ def get_track_data(self, tracks: list) -> list:
         :return: List of audio data
 
         """
-    return self.track_data(tracks)
+    return self.__track_data(tracks)
 ```
 
 *Return the audio data of tracks.*
@@ -704,26 +743,6 @@ def get_track_data(self, tracks: list) -> list:
 ##### Returns
 
 - List of audio data
-
-#### get_channel
-
-```python
-def get_channel(self) -> Channel:
-    """Return the channel."""
-    return self._channel
-```
-
-*Return the channel.*
-
-#### get_win_length
-
-```python
-def get_win_length(self) -> float:
-    """Return the window' length used to estimate the RMS."""
-    return self._win_length
-```
-
-*Return the window' length used to estimate the RMS.*
 
 #### get_vol_threshold
 
@@ -783,30 +802,6 @@ def get_shift_end(self) -> float:
 
 
 
-#### set_win_length
-
-```python
-def set_win_length(self, w: float) -> None:
-    """Set a new length of window for an estimation of volume values.
-
-        TAKE CARE: it cancels any previous estimation of volume and silence search.
-
-        :param w: (float) between 0.01 and 0.04.
-
-        """
-    self._win_length = max(float(w), 0.002)
-    if self._channel is not None:
-        self.set_channel(self._channel)
-```
-
-*Set a new length of window for an estimation of volume values.*
-
-TAKE CARE: it cancels any previous estimation of volume and silence search.
-
-##### Parameters
-
-- **w**: (*float*) between 0.01 and 0.04.
-
 #### set_vol_threshold
 
 ```python
@@ -818,9 +813,11 @@ def set_vol_threshold(self, vol_threshold: int) -> None:
         :param vol_threshold: (int) RMS value
 
         """
-    self._vol_threshold = int(vol_threshold)
-    if self._vol_threshold < 0:
+    vol_threshold = int(vol_threshold)
+    if vol_threshold < 0:
         self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
+    else:
+        self._vol_threshold = vol_threshold
 ```
 
 *Fix the default minimum volume value to find silences.*
@@ -838,8 +835,10 @@ def set_min_sil(self, min_sil_dur: float) -> None:
     """Fix the default minimum duration of a silence.
 
         :param min_sil_dur: (float) Duration in seconds.
+        :raises: ValueError: Invalid given min_sil_dur value.
 
         """
+    min_sil_dur = float(min_sil_dur)
     self._min_sil_dur = max(float(min_sil_dur), SearchForIPUs.MIN_SIL_DUR)
 ```
 
@@ -849,6 +848,11 @@ def set_min_sil(self, min_sil_dur: float) -> None:
 
 - **min_sil_dur**: (*float*) Duration in seconds.
 
+
+##### Raises
+
+- *ValueError*: Invalid given min_sil_dur value.
+
 #### set_min_ipu
 
 ```python
@@ -856,9 +860,11 @@ def set_min_ipu(self, min_ipu_dur: float) -> None:
     """Fix the default minimum duration of an IPU.
 
         :param min_ipu_dur: (float) Duration in seconds.
+        :raises: ValueError: Invalid given min_ipu_dur value.
 
         """
-    self._min_ipu_dur = max(float(min_ipu_dur), SearchForIPUs.MIN_IPU_DUR)
+    min_ipu_dur = float(min_ipu_dur)
+    self._min_ipu_dur = max(min_ipu_dur, SearchForIPUs.MIN_IPU_DUR)
 ```
 
 *Fix the default minimum duration of an IPU.*
@@ -867,6 +873,11 @@ def set_min_ipu(self, min_ipu_dur: float) -> None:
 
 - **min_ipu_dur**: (*float*) Duration in seconds.
 
+
+##### Raises
+
+- *ValueError*: Invalid given min_ipu_dur value.
+
 #### set_shift_start
 
 ```python
@@ -874,6 +885,7 @@ def set_shift_start(self, s: float) -> None:
     """Fix the default minimum boundary shift value.
 
         :param s: (float) Duration in seconds.
+        :raises: ValueError: Invalid given s value.
 
         """
     s = float(s)
@@ -886,6 +898,11 @@ def set_shift_start(self, s: float) -> None:
 ##### Parameters
 
 - **s**: (*float*) Duration in seconds.
+
+
+##### Raises
+
+- *ValueError*: Invalid given s value.
 
 #### set_shift_end
 
@@ -958,7 +975,7 @@ def get_tracks(self, time_domain: bool=False) -> list:
     tracks = self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
     if time_domain is True:
         time_tracks = []
-        for (i, (from_pos, to_pos)) in enumerate(tracks):
+        for i, (from_pos, to_pos) in enumerate(tracks):
             f = float(from_pos) / float(self._channel.get_framerate())
             t = float(to_pos) / float(self._channel.get_framerate())
             time_tracks.append((f, t))
@@ -991,6 +1008,54 @@ Using this method requires the following members to be fixed:
 
 
 
+### Protected functions
+
+#### __track_data
+
+```python
+def __track_data(self, tracks: list) -> None:
+    """Yield the tracks data: a set of frames for each track.
+
+        :param tracks: (list of tuples) List of (from_pos,to_pos)
+        :raises: TypeError: Invalid given tracks
+        :raises: ValueError: Invalid frame position
+
+        """
+    if self._channel is None:
+        return
+    for v in tracks:
+        try:
+            if len(v) != 2:
+                raise
+            int(v[0])
+            int(v[1])
+        except:
+            raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
+    nframes = self._channel.get_nframes()
+    for from_pos, to_pos in tracks:
+        if nframes < from_pos:
+            if nframes < from_pos - 10:
+                raise ValueError('Position %d not in range(%d)' % (from_pos, nframes))
+            else:
+                from_pos = nframes
+        self._channel.seek(from_pos)
+        yield self._channel.get_frames(to_pos - from_pos)
+```
+
+*Yield the tracks data: a set of frames for each track.*
+
+##### Parameters
+
+- **tracks**: (*list* of *tuple*s) List of (from_pos,to_pos)
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 1.8 ~
+##### Raises
+
+- *TypeError*: Invalid given tracks
+- *ValueError*: Invalid frame position
+
+
+
+
+
+~ Created using [Clamming](https://clamming.sf.net) version 1.9 ~
