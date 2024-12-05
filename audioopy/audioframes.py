@@ -177,11 +177,15 @@ class AudioFrames(object):
 
         :param i: (int) index of the sample to get value
         :return: (int) value
+        :raises: IndexError: Invalid sample index.
 
         """
         # Deprecated: return audioop.getsample(self._frames, self._sampwidth, int(i))
         start = i * self._sampwidth
-        return self.__frame_to_sample(self._frames[start:start + self._sampwidth])
+        end = start + self._sampwidth
+        if end > len(self._frames):
+            raise IndexError("Sample index out of range")
+        return self.__frame_to_sample(self._frames[start:end])
 
     # -----------------------------------------------------------------------
 
@@ -497,6 +501,8 @@ class AudioFrames(object):
             raise FrameRateError(in_rate)
         if out_rate < 8000:
             raise FrameRateError(out_rate)
+        if in_rate == out_rate:
+            return self._frames
 
         try:
             frames = self._re_sample(in_rate, out_rate)
@@ -506,6 +512,7 @@ class AudioFrames(object):
                             "re-sampling will not be fully available from Python 3.13. "
                             "Any help is welcome to implement a self-implemented solution.")
             try:
+                # Python < 3.13
                 import audioop
                 return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
             except ModuleNotFoundError:
@@ -516,6 +523,91 @@ class AudioFrames(object):
     def _re_sample(self, in_rate, out_rate):
         """Do re-sampling, or not if in a not implemented condition.
 
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :return: (bytes) the resampled audio frames.
+
+        """
+        # ... from a sequence of in_n input samples, out_n will be generated.
+        in_nsamples = len(self._frames) // self._sampwidth
+        out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
+
+        # Handle the case of empty input
+        if in_nsamples == 0:
+            return b""
+
+        if AudioFrames._re_sample_valid_16kHz_rates(in_rate, out_rate) is False:
+            frames_out = self._interpolate_samples(in_nsamples, out_nsamples)
+        else:
+            frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+
+        return b"".join(frames_out)
+
+    # -----------------------------------------------------------------------
+
+    def _interpolate_samples(self, in_nsamples, out_nsamples):
+        """
+        Interpolate input samples to produce output samples.
+
+        This method performs linear interpolation between input samples to
+        generate the desired number of output samples. It maps each output
+        sample position to its corresponding position in the input sample sequence.
+
+        :param in_nsamples: (int) The total number of input samples
+        :param out_nsamples: (int) The desired number of output samples
+        :return: (list of bytes) Resampled audio frames as bytes
+        :raises: IndexError: if no input samples
+
+        """
+        # Compute the step size: how much to move in the input space for each output sample
+        step_in = float(in_nsamples) / float(out_nsamples)
+        output_frames = []
+
+        # Iterate over each output sample position
+        for i in range(out_nsamples):
+            # Calculate the exact position in the input space corresponding to this output sample
+            in_pos = i * step_in
+            in_idx = int(in_pos)  # Integer part: the closest input sample index
+            frac = in_pos - in_idx  # Fractional part: distance between in_idx and the exact position
+
+            # Handle edge cases where in_idx + 1 might go out of bounds
+            sample1 = self.get_sample(in_idx)  # Current input sample
+            sample2 = self.get_sample(in_idx + 1) if in_idx + 1 < in_nsamples else sample1
+
+            # If the fractional part is zero, the position aligns exactly with an input sample
+            if frac == 0:
+                interpolated_value = sample1
+            else:
+                # Perform linear interpolation between sample1 and sample2
+                interpolated_value = int(sample1 + (sample2 - sample1) * frac)
+
+            # Convert the interpolated sample value back to a frame (bytes) and store it
+            output_frames.append(self.__sample_to_frame(interpolated_value))
+
+        return output_frames
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _re_sample_valid_16kHz_rates(in_rate, out_rate):
+        """Check if given frame rates are supported for simple re-sampling.
+
+        :return: (bool) False if interpolation needed
+
+        """
+        if in_rate < out_rate:
+            return False
+        if out_rate != 16000:
+            return False
+        if in_rate not in (192000, 96000, 48000, 32000, 16000):
+            return False
+        return True
+
+    # -----------------------------------------------------------------------
+
+    def _re_sample_for_down16kHz(self, in_rate, out_rate, in_nsamples, out_nsamples):
+        """Do re-sampling to 16kHz from a multiple.
+
         Get actual frames, turn into samples, and reduce into the new expected
         number of samples. Implemented solution algorithm is:
 
@@ -524,16 +616,12 @@ class AudioFrames(object):
         3. Go to 1. until the end of the frames is reached.
 
         :param in_rate: (int) The original sample rate of the audio frames
-        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :param out_rate: (int) The desired sample rate to resample the audio frames to (expected 16kHz)
+        :param in_nsamples: (int) The number of samples required for re-sampling
+        :param out_nsamples: (int) The number of re-sampled samples
         :return: (bytes) the resampled audio frames.
 
         """
-        AudioFrames._re_sample_valid_rates(in_rate, out_rate)
-
-        # ... from a sequence of in_n input samples, out_n will be generated.
-        in_nsamples = len(self._frames) // self._sampwidth
-        out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
-
         # Divide in_rate and out_rate by their greatest common divisor. But do not overflow.
         gcd_rates = gcd(in_rate, out_rate)
         in_n = in_rate // gcd_rates
@@ -581,29 +669,7 @@ class AudioFrames(object):
 
                 cur_n = 0
 
-        return b"".join(size_frames)
-
-    # -----------------------------------------------------------------------
-
-    @staticmethod
-    def _re_sample_valid_rates(in_rate, out_rate):
-        """Check if given frame rates are supported for re-sampling.
-
-        :raise: NotImplementedError
-
-        """
-        if in_rate < out_rate:
-            raise NotImplementedError("re-sample error: Only down-sampling is available. "
-                                      "Can't increase framerate from {:d} to {:d}Hz"
-                                      "".format(in_rate, out_rate))
-        if out_rate != 16000:
-            raise NotImplementedError("re-sample error: Only down-sampling to 16kHz is available. "
-                                      "Can't decrease framerate from {:d} to {:d}Hz"
-                                      "".format(in_rate, out_rate))
-        if in_rate not in (192000, 96000, 48000, 32000, 16000):
-            raise NotImplementedError("re-sample error: Only down-sampling from 48 or 32kHz is available. "
-                                      "Can't decrease framerate from the exotic rate of {:d} to {:d}Hz"
-                                      "".format(in_rate, out_rate))
+        return size_frames
 
     # -----------------------------------------------------------------------
 
@@ -634,7 +700,8 @@ class AudioFrames(object):
                 if i < len(samples):
                     buffer.append(samples[i])
         else:
-            raise NotImplementedError("Down-sample is not applicable {:d}%{:d} != 0.".format(len(samples), n))
+            raise NotImplementedError("Down-sample is not applicable {:d}%{:d} != 0."
+                                      "".format(len(samples), n))
         return down
 
     # -----------------------------------------------------------------------

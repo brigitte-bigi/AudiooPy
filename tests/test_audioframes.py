@@ -387,14 +387,14 @@ class TestAudioFrames(unittest.TestCase):
 
     def test_re_sample_valid_rates(self):
         # up-sampling: in-rate can't be greater than out-rate
-        with self.assertRaises(NotImplementedError):
-            AudioFrames._re_sample_valid_rates(8000, 16000)
+        self.assertFalse(AudioFrames._re_sample_valid_16kHz_rates(8000, 16000))
         # down-sampling: supported out-rate is only 16kHz
-        with self.assertRaises(NotImplementedError):
-            AudioFrames._re_sample_valid_rates(48000, 12000)
+        self.assertFalse(AudioFrames._re_sample_valid_16kHz_rates(48000, 12000))
         # down-sampling: supported in-rate is only a multiple of 16kHz
-        with self.assertRaises(NotImplementedError):
-            AudioFrames._re_sample_valid_rates(44100, 16000)
+        self.assertFalse(AudioFrames._re_sample_valid_16kHz_rates(44100, 16000))
+        # ok rates
+        self.assertTrue(AudioFrames._re_sample_valid_16kHz_rates(32000, 16000))
+        self.assertTrue(AudioFrames._re_sample_valid_16kHz_rates(16000, 16000))
 
     # -----------------------------------------------------------------------
 
@@ -458,8 +458,70 @@ class TestAudioFrames(unittest.TestCase):
         audio_sample_4 = audio_open(sample_4)
         frames_4 = audio_sample_4.read_frames(audio_sample_4.get_nframes())
         down_frames = AudioFrames(frames_4, 2, 1)._re_sample(48000, 16000)
-        # to be tested.
+
+        # Integration test: a real audio file
+        down_frames = AudioFrames(self.frames_3, self._sample_3.get_sampwidth(), 1)._re_sample(44100, 16000)
         # audio_out = AudioPCM()
         # audio_out.append_channel(Channel(framerate=16000, sampwidth=2, frames=down_frames))
         # audio_save("test.wav", audio_out)
+
+    # -----------------------------------------------------------------------
+
+    def test_interpolate_samples(self):
+        # No interpolation needed (input and output samples are the same)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+        self.assertEqual(
+            audio._interpolate_samples(4, 4),
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x04\x00']
+        )
+
+        # Interpolation with upsampling (e.g., 2 -> 4 samples)
+        audio = AudioFrames(b'\x01\x00\x03\x00', 2, 1)
+        self.assertEqual(
+            audio._interpolate_samples(2, 4),
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00']  # interpolated values
+        )
+
+        # Interpolation with downsampling (e.g., 4 -> 2 samples)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+        self.assertEqual(
+            audio._interpolate_samples(4, 2),
+            [b'\x01\x00', b'\x03\x00']  # reduced to 2 samples
+        )
+
+        # Input has only one sample, should repeat for the output size
+        audio = AudioFrames(b'\x01\x00', 2, 1)
+        self.assertEqual(
+            audio._interpolate_samples(1, 4),
+            [b'\x01\x00', b'\x01\x00', b'\x01\x00', b'\x01\x00']
+        )
+
+        # Empty input, any output size should return empty
+        audio = AudioFrames(b'', 2, 1)
+        with self.assertRaises(IndexError):
+            audio._interpolate_samples(0, 4)
+
+        # Edge case, fractional interpolation
+        audio = AudioFrames(b'\x01\x00\x03\x00\x05\x00\x07\x00', 2, 1)
+        self.assertEqual(
+            audio._interpolate_samples(4, 6),
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x05\x00', b'\x06\x00', b'\x07\x00']  # fractional interpolation
+        )
+
+    # -----------------------------------------------------------------------
+    # to be verified
+    # -----------------------------------------------------------------------
+
+    def test_resample_vs_interpolation(self):
+        # Input: 48kHz signal (4 samples), expected 16kHz signal (2 samples)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+
+        # Using interpolation
+        interpolated_output = audio._interpolate_samples(4, 2)
+
+        # Using down-sampling
+        downsampled_output = audio._re_sample_for_down16kHz(48000, 16000, 4, 2)
+
+        # Assert the results are the same -- but they are different
+        # self.assertEqual(interpolated_output, downsampled_output)
 
