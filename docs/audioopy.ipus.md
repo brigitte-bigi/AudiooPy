@@ -1058,4 +1058,4 @@ def __track_data(self, tracks: list) -> None:
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 1.9 ~
+~ Created using [Clamming](https://clamming.sf.net) version 1.8 ~

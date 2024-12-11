@@ -8,9 +8,10 @@
   ██║  ██║ ╚██████╔╝ ██████╔╝ ██║ ╚██████╔╝ ╚██████╔╝ ██║         ██║   
   ╚═╝  ╚═╝  ╚═════╝  ╚═════╝  ╚═╝  ╚═════╝   ╚═════╝  ╚═╝         ╚═╝  
 
-       an Audio manager in Python Object-Oriented Programming
+        an Audio manager in Python Object-Oriented Programming
 
-Copyright (C) 2024 Laboratoire Parole et Langage, Aix-en-Provence, France
+                Copyright (C) 2024 Brigitte Bigi, CNRS
+        Laboratoire Parole et Langage, Aix-en-Provence, France
 -------------------------------------------------------------------------
 
 ```
@@ -39,6 +40,8 @@ Among others, it allows the followings:
 - Channels mixer
 - Automated calculation of statistical descriptors for audio data
 - High-fidelity **automatic detection of sounding segments in speech** - also called "Search for IPUs". See: <https://hal.archives-ouvertes.fr/hal-03697808>
+
+AudiooPy is a solution to replace 'audioop' which was part of Python standard library and was unexpectedly removed in 3.13. See PEP 594 (dead batteries) for details. Actually, 'audioop' is one of the 19 removed libraries with no proposed alternative and no explanation.
 
 ### Main advantages
 
@@ -89,15 +92,15 @@ AudiooPy tool includes the following folders and files:
 
 1. "audioopy": the source code package
 2. "docs": the documentation of audioopy library in both HTML and Markdown
-3. "tests": the tests of the source code
-4. "scripts": a few python scripts using `audioopy` to manipulate audio files
+3. "tests": the tests of the source code, including audio sample files
+4. "scripts": scripts using `audioopy` to manipulate audio files
 
 
 ## Quick Start
 
-A few scripts are already available in the `scripts` folder. Try for example:
+Scripts are available in the `scripts` folder. Try for example:
 ```bash
-> python ./scripts/audioinfo.py -w samples/oriana1.wav
+> python ./scripts/audioinfo.py -w tests/samples/oriana1.wav
 ```
 
 ### Operates on audio
@@ -117,7 +120,6 @@ Implement it by yourself! Open an audio file and get some information:
 >>> # Extract the channel
 >>> audio.extract_channel(0)
 ```
-
 
 ### Search for IPUs
 
@@ -146,12 +148,12 @@ Let's go:
 >>> tracks = searcher.get_tracks(time_domain=True)
 ```
 
-Launch 'python scripts/sample.py' to see the results.
+Launch 'python sample.py' and see the results!
 
 
 ## Make the doc
 
-The API documentation is available in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
+The documentation of the API is both available at <https://audioopy.sourceforge.io> and in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
 
 To re-generate the doc, install the required external programs, then launch the doc generator:
 ```bash
@@ -159,12 +161,25 @@ To re-generate the doc, install the required external programs, then launch the 
 >python makedoc.py
 ```
 
+## Test/Analyze source code
+
+Install the optional dependencies with:
+
+```bash
+> python -m pip install ".[tests]"
+```
+
+Code coverage can be analyzed with unittest and coverage. Install them with the command: `python -m pip install ".[tests]"`.
+Then, perform the following steps:
+
+1. `coverage run -m unittest`
+2. `coverage report` to see a summary report into the terminal, or use this command to get the detailed result in XML format: `coverage xml`
+
 
 ## Projects using AudiooPy
 
 AudiooPy was initially developed within SPPAS <https://sppas.org>.
 It was extracted from its original software in 2024 by the author to lead its own life as standalone package.
-
 
 
 ## Help / How to contribute
@@ -223,7 +238,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
     * 'resample()' function is implemented with a linear interpolation
     * 'po' folder migrated into 'audioopy' in order to be included to the whl
-    * new script "audiomixer.py" allowing to mix all channels of several audio files into one
+    * new script "audiomixer.py" allowing to create an all-in-one audio channel from several audio files
+    * 
 
 
 

@@ -46,12 +46,12 @@
                 </ul>
             </nav>
         
-    <h1>AudiooPy 0.4</h1>
+    <h1>AudiooPy 0.5</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.4</h1>
+    <h1>AudiooPy 0.5</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://audioopy.sourceforge.io">https://audioopy.sourceforge.io</a></p>
     <ul>
@@ -267,8 +267,9 @@ View Source
 <span class="sd">        :param newrate: (int) new frame rate of the frames</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">newrate</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">rate</span> <span class="o">!=</span> <span class="n">newrate</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">newrate</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
@@ -302,8 +303,9 @@ View Source
 <span class="sd">        (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
-    <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">change_sampwidth</span><span class="p">(</span><span class="n">newsampwidth</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sampwidth</span> <span class="o">!=</span> <span class="n">newsampwidth</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">change_sampwidth</span><span class="p">(</span><span class="n">newsampwidth</span><span class="p">)</span>
 </code></pre></div>
 
     </details>

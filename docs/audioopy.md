@@ -788,6 +788,33 @@ def __init__(self, frames=b'', sampwidth=2, nchannels=1):
 
 ### Public functions
 
+#### save
+
+```python
+def save(self, filename: str, framerate: int):
+    """Save the audio frames to a file.
+
+        :param filename: (str) output filename
+        :param framerate: (int) frames per second
+
+        """
+    f = wave.Wave_write(filename)
+    f.setnchannels(self.get_nchannels())
+    f.setsampwidth(self.get_sampwidth())
+    f.setframerate(framerate)
+    try:
+        f.writeframes(self._frames)
+    finally:
+        f.close()
+```
+
+*Save the audio frames to a file.*
+
+##### Parameters
+
+- **filename**: (*str*) output filename
+- **framerate**: (*int*) frames per second
+
 #### get_minval
 
 ```python
@@ -902,10 +929,14 @@ def get_sample(self, i):
 
         :param i: (int) index of the sample to get value
         :return: (int) value
+        :raises: IndexError: Invalid sample index.
 
         """
     start = i * self._sampwidth
-    return self.__frame_to_sample(self._frames[start:start + self._sampwidth])
+    end = start + self._sampwidth
+    if end > len(self._frames):
+        raise IndexError('Sample index out of range')
+    return self.__frame_to_sample(self._frames[start:end])
 ```
 
 *Return the value of given sample index.*
@@ -918,6 +949,11 @@ def get_sample(self, i):
 ##### Returns
 
 - (*int*) value
+
+
+##### Raises
+
+- *IndexError*: Invalid sample index.
 
 #### minmax
 
@@ -1315,11 +1351,13 @@ def resample(self, in_rate, out_rate=16000):
         raise FrameRateError(in_rate)
     if out_rate < 8000:
         raise FrameRateError(out_rate)
+    if in_rate == out_rate:
+        return self._frames
     try:
         frames = self._re_sample(in_rate, out_rate)
         return frames
     except NotImplementedError as e:
-        logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, re-sampling will not be fully available from Python 3.13. Any help is welcome to implement a self-implemented solution.")
+        logging.warning("Deprecated. Since 'audioop' is removed of the Python standard library, re-sampling is not fully available from Python 3.13. ")
         try:
             import audioop
             return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
@@ -1356,6 +1394,120 @@ def resample(self, in_rate, out_rate=16000):
 def _re_sample(self, in_rate, out_rate):
     """Do re-sampling, or not if in a not implemented condition.
 
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :return: (bytes) the resampled audio frames.
+
+        """
+    in_nsamples = len(self._frames) // self._sampwidth
+    out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
+    if in_nsamples == 0:
+        return b''
+    if AudioFrames._re_sample_valid_16kHz_rates(in_rate, out_rate) is False:
+        frames_out = self._interpolate_samples(in_nsamples, out_nsamples)
+    else:
+        frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+    return b''.join(frames_out)
+```
+
+*Do re-sampling, or not if in a not implemented condition.*
+
+##### Parameters
+
+- **in_rate**: (*int*) The original sample rate of the audio frames
+- **out_rate**: (*int*) The desired sample rate to resample the audio frames to
+
+
+##### Returns
+
+- (*bytes*) the resampled audio frames.
+
+#### _interpolate_samples
+
+```python
+def _interpolate_samples(self, in_nsamples, out_nsamples):
+    """Interpolate input samples to produce output samples.
+
+        This method performs linear interpolation between input samples to
+        generate the desired number of output samples. It maps each output
+        sample position to its corresponding position in the input sample 
+        sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
+
+        :param in_nsamples: (int) The total number of input samples
+        :param out_nsamples: (int) The desired number of output samples
+        :return: (list of bytes) Resampled audio frames as bytes
+        :raises: IndexError: if no input samples
+
+        """
+    step_in = float(in_nsamples) / float(out_nsamples)
+    output_frames = []
+    for i in range(out_nsamples):
+        in_pos = i * step_in
+        in_idx = int(in_pos)
+        frac = in_pos - in_idx
+        sample1 = self.get_sample(in_idx)
+        sample2 = self.get_sample(in_idx + 1) if in_idx + 1 < in_nsamples else sample1
+        if frac == 0:
+            interpolated_value = sample1
+        else:
+            interpolated_value = int(sample1 + (sample2 - sample1) * frac)
+        output_frames.append(self.__sample_to_frame(interpolated_value))
+    return output_frames
+```
+
+*Interpolate input samples to produce output samples.*
+
+This method performs linear interpolation between input samples to
+generate the desired number of output samples. It maps each output
+sample position to its corresponding position in the input sample
+sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
+
+##### Parameters
+
+- **in_nsamples**: (*int*) The total number of input samples
+- **out_nsamples**: (*int*) The desired number of output samples
+
+
+##### Returns
+
+- (*list* of *bytes*) Resampled audio frames as bytes
+
+
+##### Raises
+
+- *IndexError*: if no input samples
+
+#### _re_sample_valid_16kHz_rates
+
+```python
+@staticmethod
+def _re_sample_valid_16kHz_rates(in_rate, out_rate):
+    """Check if given frame rates are supported for simple re-sampling.
+
+        :return: (bool) False if interpolation needed
+
+        """
+    if in_rate < out_rate:
+        return False
+    if out_rate != 16000:
+        return False
+    if in_rate not in (192000, 96000, 48000, 32000, 16000):
+        return False
+    return True
+```
+
+*Check if given frame rates are supported for simple re-sampling.*
+
+##### Returns
+
+- (*bool*) False if interpolation needed
+
+#### _re_sample_for_down16kHz
+
+```python
+def _re_sample_for_down16kHz(self, in_rate, out_rate, in_nsamples, out_nsamples):
+    """Do re-sampling to 16kHz from a multiple.
+
         Get actual frames, turn into samples, and reduce into the new expected
         number of samples. Implemented solution algorithm is:
 
@@ -1364,13 +1516,12 @@ def _re_sample(self, in_rate, out_rate):
         3. Go to 1. until the end of the frames is reached.
 
         :param in_rate: (int) The original sample rate of the audio frames
-        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :param out_rate: (int) The desired sample rate to resample the audio frames to (expected 16kHz)
+        :param in_nsamples: (int) The number of samples required for re-sampling
+        :param out_nsamples: (int) The number of re-sampled samples
         :return: (bytes) the resampled audio frames.
 
         """
-    AudioFrames._re_sample_valid_rates(in_rate, out_rate)
-    in_nsamples = len(self._frames) // self._sampwidth
-    out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
     gcd_rates = gcd(in_rate, out_rate)
     in_n = in_rate // gcd_rates
     in_n = min(in_n, in_nsamples)
@@ -1401,10 +1552,10 @@ def _re_sample(self, in_rate, out_rate):
                 val = out_buffer[x]
                 size_frames[i // in_n - 1 + x] = self.__sample_to_frame(val)
             cur_n = 0
-    return b''.join(size_frames)
+    return size_frames
 ```
 
-*Do re-sampling, or not if in a not implemented condition.*
+*Do re-sampling to 16kHz from a multiple.*
 
 Get actual frames, turn into samples, and reduce into the new expected
 number of samples. Implemented solution algorithm is:
@@ -1416,36 +1567,14 @@ number of samples. Implemented solution algorithm is:
 ##### Parameters
 
 - **in_rate**: (*int*) The original sample rate of the audio frames
-- **out_rate**: (*int*) The desired sample rate to resample the audio frames to
+- **out_rate**: (*int*) The desired sample rate to resample the audio frames to (expected 16kHz)
+- **in_nsamples**: (*int*) The number of samples required for re-sampling
+- **out_nsamples**: (*int*) The number of re-sampled samples
 
 
 ##### Returns
 
 - (*bytes*) the resampled audio frames.
-
-#### _re_sample_valid_rates
-
-```python
-@staticmethod
-def _re_sample_valid_rates(in_rate, out_rate):
-    """Check if given frame rates are supported for re-sampling.
-
-        :raise: NotImplementedError
-
-        """
-    if in_rate < out_rate:
-        raise NotImplementedError("re-sample error: Only down-sampling is available. Can't increase framerate from {:d} to {:d}Hz".format(in_rate, out_rate))
-    if out_rate != 16000:
-        raise NotImplementedError("re-sample error: Only down-sampling to 16kHz is available. Can't decrease framerate from {:d} to {:d}Hz".format(in_rate, out_rate))
-    if in_rate not in (192000, 96000, 48000, 32000, 16000):
-        raise NotImplementedError("re-sample error: Only down-sampling from 48 or 32kHz is available. Can't decrease framerate from the exotic rate of {:d} to {:d}Hz".format(in_rate, out_rate))
-```
-
-*Check if given frame rates are supported for re-sampling.*
-
-##### Raises
-
-NotImplementedError
 
 #### _down_sample
 
@@ -2315,8 +2444,9 @@ def resample(self, sampwidth, rate, newrate):
         :param newrate: (int) new frame rate of the frames
 
         """
-    a = AudioFrames(self._frames, sampwidth, 1)
-    self._frames = a.resample(rate, newrate)
+    if rate != newrate:
+        a = AudioFrames(self._frames, sampwidth, 1)
+        self._frames = a.resample(rate, newrate)
 ```
 
 *Resample the frames with a new frame rate.*
@@ -2339,8 +2469,9 @@ def change_sampwidth(self, sampwidth, newsampwidth):
         (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 
         """
-    a = AudioFrames(self._frames, sampwidth, 1)
-    self._frames = a.change_sampwidth(newsampwidth)
+    if sampwidth != newsampwidth:
+        a = AudioFrames(self._frames, sampwidth, 1)
+        self._frames = a.change_sampwidth(newsampwidth)
 ```
 
 *Change the number of bytes used to encode the frames.*
@@ -3693,4 +3824,4 @@ def __repr__(self):
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 1.9 ~
+~ Created using [Clamming](https://clamming.sf.net) version 1.8 ~
