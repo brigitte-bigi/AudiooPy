@@ -1404,7 +1404,7 @@ def _re_sample(self, in_rate, out_rate):
     if in_nsamples == 0:
         return b''
     if AudioFrames._re_sample_valid_16kHz_rates(in_rate, out_rate) is False:
-        frames_out = self._interpolate_samples(in_nsamples, out_nsamples)
+        frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
     else:
         frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
     return b''.join(frames_out)
@@ -1422,45 +1422,91 @@ def _re_sample(self, in_rate, out_rate):
 
 - (*bytes*) the resampled audio frames.
 
-#### _interpolate_samples
+#### _ratecv
 
 ```python
-def _interpolate_samples(self, in_nsamples, out_nsamples):
+def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weightA=1, weightB=0):
     """Interpolate input samples to produce output samples.
 
-        This method performs linear interpolation between input samples to
-        generate the desired number of output samples. It maps each output
-        sample position to its corresponding position in the input sample 
-        sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
+        This method is a python implementation of the audioop.ratecv function.
+        This function adjusts the rate of audio samples by interpolating the samples
+        from an input number of samples (in_nsamples) to an output number of samples
+        (out_nsamples). It also performs a simple digital filter using the weights
+        `weightA` and `weightB`.
+
+        Known bug: the first frame is not properly interpolated.
 
         :param in_nsamples: (int) The total number of input samples
         :param out_nsamples: (int) The desired number of output samples
-        :return: (list of bytes) Resampled audio frames as bytes
-        :raises: IndexError: if no input samples
+        :return: (list of bytes) Resampled audio frames
 
         """
-    step_in = float(in_nsamples) / float(out_nsamples)
-    output_frames = []
-    for i in range(out_nsamples):
-        in_pos = i * step_in
-        in_idx = int(in_pos)
-        frac = in_pos - in_idx
-        sample1 = self.get_sample(in_idx)
-        sample2 = self.get_sample(in_idx + 1) if in_idx + 1 < in_nsamples else sample1
-        if frac == 0:
-            interpolated_value = sample1
-        else:
-            interpolated_value = int(sample1 + (sample2 - sample1) * frac)
-        output_frames.append(self.__sample_to_frame(interpolated_value))
+    if in_rate * out_rate * in_nsamples * out_nsamples == 0:
+        raise ValueError('Unexpected zero rate.')
+    if weightA < 1 or weightB < 0:
+        raise ValueError('weightA should be >= 1, weightB should be >= 0')
+    gcd_rates = gcd(in_rate, out_rate)
+    in_n = in_rate // gcd_rates
+    in_nsamples = min(in_n, in_nsamples)
+    out_n = out_rate // gcd_rates
+    out_nsamples = min(out_n, out_nsamples)
+    bytes_per_frame = self._sampwidth * self._nchannels
+    if len(self._frames) % bytes_per_frame != 0:
+        raise ValueError('Fragment is not a whole number of frames')
+    num_frames = len(self._frames) // bytes_per_frame
+    if state is None:
+        prev_i = [0] * self._nchannels
+        cur_i = [0] * self._nchannels
+    else:
+        if not isinstance(state, tuple):
+            raise TypeError('State must be a tuple or None')
+        if len(state) != self._nchannels:
+            raise ValueError('State tuple size must match number of channels')
+        prev_i, cur_i = zip(*state)
+        prev_i = list(prev_i)
+        cur_i = list(cur_i)
+    output_length = math.ceil(num_frames * out_nsamples / in_nsamples)
+    zero_byte = b'\x00' * self._sampwidth
+    output_frames = [zero_byte] * output_length
+    input_idx = 0
+    output_idx = 0
+    d_accumulator = -in_nsamples
+    while input_idx < num_frames:
+        while d_accumulator < 0:
+            for chan in range(self._nchannels):
+                prev_i[chan] = cur_i[chan]
+                first_frame = input_idx * bytes_per_frame
+                last_frame = input_idx * bytes_per_frame + (chan + 1) * self._sampwidth
+                frame = self._frames[first_frame:last_frame]
+                try:
+                    if len(frame) > 0:
+                        cur_i[chan] = self.__frame_to_sample(frame)
+                        cur_i[chan] = (weightA * cur_i[chan] + weightB * prev_i[chan]) // (weightA + weightB)
+                except:
+                    pass
+            input_idx += 1
+            d_accumulator += out_nsamples
+        while d_accumulator >= 0:
+            for chan in range(self._nchannels):
+                val = round((prev_i[chan] * d_accumulator + cur_i[chan] * (out_nsamples - d_accumulator)) / out_nsamples)
+                try:
+                    output_frames[output_idx] = self.__sample_to_frame(val)
+                except IndexError:
+                    pass
+                output_idx += 1
+            d_accumulator -= in_n
     return output_frames
 ```
 
 *Interpolate input samples to produce output samples.*
 
-This method performs linear interpolation between input samples to
-generate the desired number of output samples. It maps each output
-sample position to its corresponding position in the input sample
-sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
+This method is a python implementation of the audioop.ratecv function.
+This function adjusts the rate of audio samples by interpolating the samples
+from an input number of samples (in_nsamples) to an output number of samples
+(out_nsamples). It also performs a simple digital filter using the weights
+`weightA` and `weightB`.
+
+Known bug: the first frame is not properly interpolated.
 
 ##### Parameters
 
@@ -1470,12 +1516,7 @@ sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
 
 ##### Returns
 
-- (*list* of *bytes*) Resampled audio frames as bytes
-
-
-##### Raises
-
-- *IndexError*: if no input samples
+- (*list* of *bytes*) Resampled audio frames
 
 #### _re_sample_valid_16kHz_rates
 
@@ -1677,6 +1718,8 @@ def __sample_to_frame(self, sample):
         :return: (bytes) Frame
 
         """
+    if isinstance(sample, int) is False:
+        raise TypeError('Given sample must be an integer. Got {}'.format(type(sample)))
     if self._sampwidth == 2:
         return struct.pack('<h', sample)
     elif self._sampwidth == 4:
@@ -1709,6 +1752,19 @@ def __zero_frames(self):
 ```
 
 *Return a list of frames with 0 bytes values.*
+
+
+
+### Overloads
+
+#### __len__
+
+```python
+def __len__(self):
+    return len(self._frames) // self._sampwidth
+```
+
+
 
 
 
