@@ -36,6 +36,7 @@
 import logging
 import struct
 import math
+import wave
 
 from .audioopyexc import NumberFramesError
 from .audioopyexc import SampleWidthError
@@ -103,6 +104,24 @@ class AudioFrames(object):
         self._frames = frames
         self._sampwidth = sampwidth
         self._nchannels = nchannels
+
+    # -----------------------------------------------------------------------
+
+    def save(self, filename: str, framerate: int):
+        """Save the audio frames to a file.
+
+        :param filename: (str) output filename
+        :param framerate: (int) frames per second
+
+        """
+        f = wave.Wave_write(filename)
+        f.setnchannels(self.get_nchannels())
+        f.setsampwidth(self.get_sampwidth())
+        f.setframerate(framerate)
+        try:
+            f.writeframes(self._frames)
+        finally:
+            f.close()
 
     # -----------------------------------------------------------------------
     # Utilities
