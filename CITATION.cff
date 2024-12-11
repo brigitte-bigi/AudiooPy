@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: AudiooPy - the automatic annotation and analyses of speech
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - given-names: Brigitte
+    family-names: Bigi
+    email: contact@sppas.org
+    affiliation: CNRS
+    orcid: 'https://orcid.org/0000-0003-1834-6918'
+identifiers:
+  - type: url
+    value: 'https://hal.science/hal-04606009'
+    description: 'HAL open science: Software reference'
+  - type: url
+    value: 'https://hal.science/hal-03697808'
+    description: 'HAL open science: Search for IPUs reference'
+repository-code: 'https://audioopy.sourceforge.io/'
+url: 'https://pypi.org/project/AudiooPy/'
+keywords:
+  - annotation
+  - analysis
+  - file conversion
+  - speech
+  - corpus
+license: AGPL-3.0-or-later
