@@ -177,7 +177,7 @@ Any and all constructive comments are welcome.
 
 See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.
 
-Copyright (C) 2024 Brigitte Bigi - Laboratoire Parole et Langage, Aix-en-Provence, France
+Copyright (C) 2024 Brigitte Bigi, CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by

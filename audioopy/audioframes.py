@@ -1,15 +1,15 @@
 # -*- coding: UTF-8 -*-
 """
 :filename: audioframes.py
-:authors:  Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Manipulate frames of an Audio()
+:authors: Nicolas Chazeau, Brigitte Bigi
+:contact: contact@sppas.org
+:summary: Manipulate frames of an Audio()
 
 .. _This file is part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -508,9 +508,8 @@ class AudioFrames(object):
             frames = self._re_sample(in_rate, out_rate)
             return frames
         except NotImplementedError as e:
-            logging.warning("Deprecated. Since 'audioop' will be removed of the Python standard library, "
-                            "re-sampling will not be fully available from Python 3.13. "
-                            "Any help is welcome to implement a self-implemented solution.")
+            logging.warning("Deprecated. Since 'audioop' is removed of the Python standard library, "
+                            "re-sampling is not fully available from Python 3.13. ")
             try:
                 # Python < 3.13
                 import audioop
@@ -546,12 +545,12 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     def _interpolate_samples(self, in_nsamples, out_nsamples):
-        """
-        Interpolate input samples to produce output samples.
+        """Interpolate input samples to produce output samples.
 
         This method performs linear interpolation between input samples to
         generate the desired number of output samples. It maps each output
-        sample position to its corresponding position in the input sample sequence.
+        sample position to its corresponding position in the input sample 
+        sequence. This algorithm was proposed by ChatGPT-4, on Dec. 2024.
 
         :param in_nsamples: (int) The total number of input samples
         :param out_nsamples: (int) The desired number of output samples

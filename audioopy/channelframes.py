@@ -8,7 +8,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi
+    Copyright (C) 2024 Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -109,8 +109,9 @@ class ChannelFrames(object):
         :param newrate: (int) new frame rate of the frames
 
         """
-        a = AudioFrames(self._frames, sampwidth, 1)
-        self._frames = a.resample(rate, newrate)
+        if rate != newrate:
+            a = AudioFrames(self._frames, sampwidth, 1)
+            self._frames = a.resample(rate, newrate)
 
     # ----------------------------------------------------------------------------
 
@@ -123,8 +124,9 @@ class ChannelFrames(object):
         (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
 
         """
-        a = AudioFrames(self._frames, sampwidth, 1)
-        self._frames = a.change_sampwidth(newsampwidth)
+        if sampwidth != newsampwidth:
+            a = AudioFrames(self._frames, sampwidth, 1)
+            self._frames = a.change_sampwidth(newsampwidth)
 
     # ----------------------------------------------------------------------------
 
