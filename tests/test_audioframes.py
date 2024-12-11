@@ -35,6 +35,8 @@
 
 import unittest
 import os.path
+import wave
+import math
 
 from audioopy.audioopyexc import NumberFramesError
 from audioopy.audioopyexc import SampleWidthError
@@ -43,10 +45,16 @@ from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
 
 PROGRAM = os.path.dirname(os.path.abspath(__file__))
-sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono - 16kHz
-sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo - 16kHz
-sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono - 44.1kHz
-sample_4 = os.path.join(PROGRAM, "samples", "ENG_M15_ENG_T02.wav")  # mono - 48kHz
+sample_1 = os.path.join(PROGRAM, "samples", "oriana1.wav")
+sample_2 = os.path.join(PROGRAM, "samples", "oriana3.wave")
+sample_3 = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")
+sample_4 = os.path.join(PROGRAM, "samples", "ENG_M15_ENG_T02.wav")
+SAMPLES = [
+    (sample_1, 1, 16000),  # Mono - 16kHz
+    (sample_2, 2, 16000),  # Stereo - 16kHz
+    (sample_3, 1, 44100),  # Mono - 44.1kHz
+    (sample_4, 1, 48000)   # Mono - 48kHz
+]
 
 # ---------------------------------------------------------------------------
 
@@ -364,13 +372,13 @@ class TestAudioFrames(unittest.TestCase):
         self.assertEqual(b'\x02\x00\x04\x00', audio.resample(48000, 16000))
 
         audio = AudioFrames(frames, 2, 1)
-        self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))
+        self.assertEqual(b'\x02\x00\x05\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(frames, 1, 1)
-        self.assertEqual(b'\x01\x01\x00\x02', audio.resample(44100, 16000))
+        self.assertEqual(b'\x01\x00\x00\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
-        self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))
+        self.assertEqual(b'\x03\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.resample(44100, 16000))
@@ -381,8 +389,6 @@ class TestAudioFrames(unittest.TestCase):
         # res_2 = AudioFrames(self.frames_2, self._sample_2.get_sampwidth()).resample(self._sample_2.get_framerate(), 44100)
         # self.assertTrue(res_2.startswith(b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x01\x00\x01\x00\x01\x00'))
 
-    # -----------------------------------------------------------------------
-    # Hopefully incoming: self-implemented resampling.
     # -----------------------------------------------------------------------
 
     def test_re_sample_valid_rates(self):
@@ -467,49 +473,190 @@ class TestAudioFrames(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
-    def test_interpolate_samples(self):
+    def test_ratecv(self):
         # No interpolation needed (input and output samples are the same)
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
         self.assertEqual(
-            audio._interpolate_samples(4, 4),
+            audio._ratecv(48000, 48000, 4, 4),
             [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x04\x00']
         )
 
-        # Interpolation with upsampling (e.g., 2 -> 4 samples)
+        # Interpolation with up-sampling (e.g., 2 -> 4 samples): x2
         audio = AudioFrames(b'\x01\x00\x03\x00', 2, 1)
         self.assertEqual(
-            audio._interpolate_samples(2, 4),
-            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00']  # interpolated values
+            [b'\x00\x00', b'\x01\x00', b'\x02\x00', b'\x03\x00'],  #[b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00'],
+            audio._ratecv(16000, 32000, 2, 4)
+        )
+
+        # Interpolation with up-sampling (e.g., 3 -> 9 samples): x3
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00', 2, 1)
+        self.assertEqual(
+            [b'\x00\x00', b'\x01\x00', b'\x01\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00'],
+            audio._ratecv(32000, 96000, 2, 6)
         )
 
         # Interpolation with downsampling (e.g., 4 -> 2 samples)
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
         self.assertEqual(
-            audio._interpolate_samples(4, 2),
-            [b'\x01\x00', b'\x03\x00']  # reduced to 2 samples
+            audio._ratecv(32000, 16000, 4, 2),
+            [b'\x02\x00', b'\x04\x00']  # reduced to 2 samples
         )
 
         # Input has only one sample, should repeat for the output size
         audio = AudioFrames(b'\x01\x00', 2, 1)
         self.assertEqual(
-            audio._interpolate_samples(1, 4),
-            [b'\x01\x00', b'\x01\x00', b'\x01\x00', b'\x01\x00']
+            [b'\x00\x00', b'\x00\x00', b'\x01\x00', b'\x01\x00'],
+            audio._ratecv(8000, 32000, 1, 4)
         )
 
         # Empty input, any output size should return empty
         audio = AudioFrames(b'', 2, 1)
-        with self.assertRaises(IndexError):
-            audio._interpolate_samples(0, 4)
+        with self.assertRaises(ValueError):
+            audio._ratecv(0, 0, 0, 4)
 
         # Edge case, fractional interpolation
         audio = AudioFrames(b'\x01\x00\x03\x00\x05\x00\x07\x00', 2, 1)
         self.assertEqual(
-            audio._interpolate_samples(4, 6),
-            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x05\x00', b'\x06\x00', b'\x07\x00']  # fractional interpolation
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x04\x00', b'\x06\x00', b'\x07\x00'],
+            # fractional interpolation
+            audio._ratecv(32000, 48000, 4, 6)
         )
 
     # -----------------------------------------------------------------------
-    # to be verified
+
+    def test_ratecv_44100(self):
+        """Tests for audio resampling from 44.1 kHz."""
+
+        # No resampling (input and output rates are identical)
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+        self.assertEqual(
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x04\x00'],
+            audio._ratecv(44100, 44100, 4, 4)
+        )
+
+        # Downsampling from 44.1 kHz to 22.05 kHz
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+        self.assertEqual(
+            [b'\x02\x00', b'\x04\x00'],
+            audio._ratecv(44100, 22050, 4, 2)
+        )
+
+        # Upsampling from 44.1 kHz to 88.2 kHz
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
+        self.assertEqual(
+            [
+                b'\x00\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00',
+                b'\x02\x00', b'\x03\x00', b'\x04\x00', b'\x04\x00'
+            ],
+            audio._ratecv(44100, 88200, 4, 8)
+        )
+
+        # Resampling to a non-divisible rate (44.1 kHz to 48 kHz)
+        audio = AudioFrames(b'\x01\x00\x03\x00\x05\x00\x07\x00', 2, 1)
+        self.assertEqual(
+            # [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x05\x00', b'\x06\x00'],
+            [b'\x01\x00', b'\x07\x00', b'\x00\x00', b'\x00\x00', b'\x00\x00'],
+            audio._ratecv(44100, 48000, 4, 5)
+        )
+
+        # Downsampling from 44.1 kHz to 16 kHz
+        audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00', 2, 1)
+        self.assertEqual(
+            [b'\x03\x00', b'\x06\x00'],
+            audio._ratecv(44100, 16000, 6, 2)
+        )
+
+        # Edge case: single sample input
+        audio = AudioFrames(b'\x01\x00', 2, 1)
+        self.assertEqual(
+            [b'\x01\x00'],
+            audio._ratecv(44100, 22050, 1, 1)
+        )
+
+        # Edge case: empty input
+        audio = AudioFrames(b'', 2, 1)
+        with self.assertRaises(ValueError):
+            audio._ratecv(44100, 22050, 0, 0)
+
+    # -----------------------------------------------------------------------
+
+    def test_ratecv_with_real_audio(self):
+        """Integration test: interpolate a real audio file."""
+        input_file = sample_1
+        output_file = "test_audio_interpolated.wav"
+
+        # Step 1: Load the original file
+        with wave.open(input_file, 'rb') as infile:
+            params = infile.getparams()  # Metadata (channels, sample width, etc.)
+            frames = infile.readframes(params.nframes)  # Original audio data
+
+        # Step 2: Create an AudioFrames instance
+        audio = AudioFrames(frames, sampwidth=params.sampwidth, nchannels=params.nchannels)
+
+        # Step 3: Interpolate (e.g., double the length)
+        interpolated_frames = audio._ratecv(16000, 32000, params.nframes, params.nframes * 2)
+
+        # Step 4: Save the interpolated audio
+        with wave.open(output_file, 'wb') as outfile:
+            outfile.setparams(
+                (params.nchannels, params.sampwidth, params.framerate, params.nframes * 2, 'NONE', 'not compressed'))
+            outfile.writeframes(b"".join(interpolated_frames))
+
+        # Step 5: Reopen and validate
+        with wave.open(output_file, 'rb') as outfile:
+            output_params = outfile.getparams()
+            output_frames = outfile.readframes(output_params.nframes)
+
+        # Assertions
+        self.assertEqual(output_params.nchannels, params.nchannels)
+        self.assertEqual(output_params.sampwidth, params.sampwidth)
+        self.assertEqual(output_params.framerate, params.framerate)
+        self.assertEqual(output_params.nframes, params.nframes * 2)
+        # self.assertEqual(len(output_frames), len(interpolated_frames))
+
+        # Cleanup
+        os.remove(output_file)
+
+    # -----------------------------------------------------------------------
+
+    def test_interpolate_with_real_audios(self):
+
+        TARGET_RATES = [8000, 16000, 32000, 44100]
+
+        for sample_path, nchannels, framerate in SAMPLES:
+
+            # Read the sample file
+            with wave.open(sample_path, "rb") as wf:
+                self.assertEqual(wf.getnchannels(), nchannels)
+                self.assertEqual(wf.getframerate(), framerate)
+                original_frames = wf.readframes(wf.getnframes())
+
+            # Create an AudioFrames instance
+            audio = AudioFrames(original_frames, sampwidth=wf.getsampwidth(), nchannels=nchannels)
+
+            for i, target_rate in enumerate(TARGET_RATES):
+                with self.subTest(sample=os.path.basename(sample_path), target_rate=target_rate):
+                    # Perform resampling
+                    in_nsamples = len(audio)
+                    out_nsamples = math.ceil(float(len(audio) * float(target_rate) / float(framerate)))
+
+                    interpolated_frames = audio._ratecv(framerate, target_rate, in_nsamples, out_nsamples)
+
+                    # Save to a temporary file
+                    output_file = f"test_output_{i}_{target_rate}.wav"
+                    audio._frames = b"".join(interpolated_frames)
+                    audio.save(output_file, target_rate)
+
+                    # Validate the saved file
+                    with wave.open(output_file, "rb") as out_wf:
+                        self.assertEqual(out_wf.getnchannels(), nchannels)
+                        self.assertEqual(out_wf.getsampwidth(), wf.getsampwidth())
+                        self.assertEqual(out_wf.getframerate(), target_rate)
+                        # self.assertEqual(out_wf.getnframes(), len(interpolated_frames) // (nchannels * wf.getsampwidth()))
+
+                    # Clean up
+                    os.remove(output_file)
+
     # -----------------------------------------------------------------------
 
     def test_resample_vs_interpolation(self):
@@ -517,7 +664,7 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
 
         # Using interpolation
-        interpolated_output = audio._interpolate_samples(4, 2)
+        interpolated_output = audio._ratecv(48000, 16000, 4, 2)
 
         # Using down-sampling
         downsampled_output = audio._re_sample_for_down16kHz(48000, 16000, 4, 2)

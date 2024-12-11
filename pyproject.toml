@@ -38,6 +38,7 @@
     audioformat = "scripts.audioformat:audioformat"
     audiomixer = "scripts.audiomixer:audiomixer"
     audiofragment = "scripts.audiofragment:audiofragment"
+    audioresample = "scripts.audioresample:audioresample"
 
 [project.urls]
     "Homepage" = "https://audioopy.sourceforge.io/"

@@ -36,15 +36,13 @@
 
 import sys
 import os
-import wave
 from argparse import ArgumentParser
 
 PROGRAM = os.path.abspath(__file__)
 AUDIOOPY = os.path.dirname(os.path.dirname(PROGRAM))
-sys.path.append(AUDIOOPY)
+sys.path.insert(0, AUDIOOPY)
 
 import audioopy.aio
-from audioopy import AudioPCM
 from audioopy import AudioFrames
 
 # ----------------------------------------------------------------------------
@@ -86,9 +84,10 @@ def audioresample():
     frames = audio.read_frames(audio.get_nframes())
 
     # Create an AudioFrames() allowing to manipulate frames of an audio
-    af = AudioFrames(frames)
-    af.resample(in_rate=audio.get_framerate(), out_rate=args.r)
-    af.save(args.o, args.r)
+    resampled_frames = AudioFrames(frames).resample(in_rate=audio.get_framerate(), out_rate=args.r)
+
+    # Save resampled frames
+    AudioFrames(resampled_frames).save(args.o, args.r)
 
 # ----------------------------------------------------------------------------
 
