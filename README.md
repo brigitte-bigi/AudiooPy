@@ -236,11 +236,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 - Version 0.5:
 
-    * 'resample()' function is implemented with a linear interpolation
+    * 'resample()' function is implemented
     * 'po' folder migrated into 'audioopy' in order to be included to the whl
     * new script "audiomixer.py" allowing to create an all-in-one audio channel from several audio files
-    * 
-
-
-
+    * new script "audiofragment.py" allowing to extract a fragment of audio
+    * new script "audioresample.py" allowing to resample an audio
 
