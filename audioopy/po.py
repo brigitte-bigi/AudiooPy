@@ -59,12 +59,13 @@ class textTranslate(object):
     >>> error_message = translator.error(2000)
     >>> print(error_message)
 
-    The locale is used to set the language, default is 'en'.
-    The path to search for a domain translation is the one of the 'po' folder.
+    The locale is used to set the language; default value is 'en'.
+    The path to search for a domain translation is the one of the 'po' folder
+    of the 'audioopy' package.
 
     """
 
-    def __init__(self, lang: str = "en"):
+    def __init__(self, default_lang: str = "en"):
         """Create a textTranslate instance.
 
         Fields:
@@ -73,12 +74,12 @@ class textTranslate(object):
         - __default: List containing the default language.
         - __lang: List of languages derived from the system's locale and the specified default language.
 
-        :param lang: (str) The default language to fall back on
+        :param default_lang: (str) The default language to fall back on
 
         """
-        self.__po = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "po")
-        self.__default = [lang]
-        self.__lang = textTranslate.get_lang_list(lang)
+        self.__po = os.path.join(os.path.dirname(os.path.abspath(__file__)), "po")
+        self.__default = [default_lang]
+        self.__lang = textTranslate.get_lang_list(default_lang)
 
     # ------------------------------------------------------------------------
 
@@ -189,8 +190,7 @@ class textTranslate(object):
         except:
             return _msg_id + str(msg)
 
-
 # ---------------------------------------------------------------------------
 
 
-tt = textTranslate("en")
+tt = textTranslate(default_lang="en")

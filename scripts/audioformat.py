@@ -43,8 +43,8 @@ AUDIOOPY = os.path.dirname(os.path.dirname(PROGRAM))
 sys.path.append(AUDIOOPY)
 
 import audioopy.aio
-from audioopy.channelformatter import ChannelFormatter
-from audioopy.audio import AudioPCM
+from audioopy import ChannelFormatter
+from audioopy import AudioPCM
 
 # ---------------------------------------------------------------------------
 

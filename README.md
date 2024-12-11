@@ -28,7 +28,7 @@ And... You don't want to install a bunch of other libraries! Then AudiooPy is th
 
 ### Features
 
-AudiooPy contains some useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
+AudiooPy contains self-implemented useful operations on sound files and sound fragments. It operates on sound frames, meaning they consist of signed integer samples 8, 16, or 32 bits wide, stored in bytes-like objects.
 
 Among others, it allows the followings:
 
@@ -63,7 +63,7 @@ Among others, it allows the followings:
 
 ### From its wheel package:
 
-Download the wheel file (AudiooPy-xxx.whl) and install it in your python environment with:
+Download the wheel file (AudiooPy-xxx.whl) from SourceForge and install it in your python environment with:
 
 ```bash
 > python -m pip install <AudiooPy-xxx.whl>
@@ -71,7 +71,7 @@ Download the wheel file (AudiooPy-xxx.whl) and install it in your python environ
 
 ### From its repo:
 
-Download the repository and unpack it, or clone with `git`. Optionally, it can be installed with:
+Download the repository from SourceForge and unpack it, or clone with `git`. Optionally, it can be installed with:
 
 ```bash
 > python -m pip install .
@@ -102,7 +102,7 @@ A few scripts are already available in the `scripts` folder. Try for example:
 
 ### Operates on audio
 
-Or, you can implement it yourself! Open an audio file and get some information with:
+Implement it by yourself! Open an audio file and get some information:
 
 ```python
 >>> import audioopy.aio
@@ -200,6 +200,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * Initial version, extracted from SPPAS 4.17.
     * A few self-implemented functions into AudioFrames() instead of using 'audioop' standard library.
   
+
 - Version 0.2:
 
     * Self-implemented functions into AudioFrames(), except for resample() which is only partially self-implemented.
@@ -209,11 +210,21 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 - Version 0.3:
 
-    * self-implemented resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
+    * Self-implemented resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
 
 
 - Version 0.4:
 
-    * included the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
-    * changed license to AGPL.
+    * Include the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
+    * License changed to AGPL, v3.
+
+
+- Version 0.5:
+
+    * 'resample()' function is implemented with a linear interpolation
+    * 'po' folder migrated into 'audioopy' in order to be included to the whl
+    * new script "audiomixer.py" allowing to mix all channels of several audio files into one
+
+
+
 

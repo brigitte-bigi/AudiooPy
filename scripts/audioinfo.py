@@ -43,9 +43,11 @@ AUDIOOPY = os.path.dirname(os.path.dirname(PROGRAM))
 sys.path.append(AUDIOOPY)
 
 import audioopy.aio
-from audioopy.audiovolume import AudioVolume
-from audioopy.channelvolume import ChannelVolume
+from audioopy import AudioVolume
+from audioopy import ChannelVolume
 from audioopy import AudioFrames
+
+# ----------------------------------------------------------------------------
 
 
 def get_args_from_cmd():
@@ -152,6 +154,8 @@ def audioinfo():
             print("  - median:        {:.2f}".format(cv.median()))
             print("  - stdev:         {:.2f}".format(cv.stdev()))
             print("  - coefvariation: {:.2f}".format(cv.coefvariation()))
+
+# ----------------------------------------------------------------------------
 
 
 if __name__ == "__main__":

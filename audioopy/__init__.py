@@ -47,7 +47,7 @@ import audioopy.aio
 
 __author__ = "Brigitte Bigi"
 __copyright__ = "Copyright (C) 2024 Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France"
-__version__ = "0.4"
+__version__ = "0.5"
 __all__ = [
     "AudioPCM",
     "AudioFrames",

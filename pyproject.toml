@@ -1,12 +1,18 @@
-# Tom's Obvious Minimal Language - for Clamming library
-# https://toml.io/en/
-# Allows to create the Clamming distribution with:
-# python -m build
+# ---------------------------------------------------------------------------
+# Filename: pyproject.toml
+# Copyright: Copyright (c) 2024 Brigitte Bigi, CNRS
+# License: AGPL, v3
+# Summary: Tom's Obvious Minimal Language - for AudiooPy library
+#
+# This file allows to create the AudiooPy distribution with:
+# > python -m build
+# and to install dependencies with:
+# > python -m pip install .
 # ---------------------------------------------------------------------------
 
 [project]
     name = "AudiooPy"
-    version = "0.4"
+    version = "0.5"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
@@ -14,7 +20,7 @@
     readme = "README.md"
     requires-python = ">=2.7"
     license = {file = "LICENSE"}
-    keywords = ["python", "class", "module", "audio", "mixer", "wav", "channel", "frames", "extract"]
+    keywords = ["python", "class", "module", "audio", "mixer", "wav", "channel", "frames", "extract", "ipus"]
     classifiers = [
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
@@ -30,9 +36,10 @@
     audioinfo = "scripts.audioinfo:audioinfo"
     audioextract = "scripts.audioextract:audioextract"
     audioformat = "scripts.audioformat:audioformat"
+    audiomixer = "scripts.audiomixer:audiomixer"
 
 [project.urls]
-    "Homepage" = "https://audioopy.sf.net/"
+    "Homepage" = "https://audioopy.sourceforge.io/"
 
 [project.optional-dependencies]
     docs = [
@@ -41,7 +48,6 @@
         "Clamming == 1.8"]
     tests = [
         "coverage ~=7.3.0",
-        "selenium ~=4.18.0",
         "python-dotenv ~=1.0.0"]
 
 [build-system]
