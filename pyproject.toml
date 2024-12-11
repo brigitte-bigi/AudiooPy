@@ -62,7 +62,7 @@
 
 [tool.setuptools.package-data]
     # Data files included in the package that need to be installed
-    po = ["*.mo"]
+    audioopy = ["po/**/*.mo"]
     # "*" = ["*"]
 
 # -------------------
