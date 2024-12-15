@@ -58,7 +58,7 @@ packages.append(audioopy.ipus)
 opts_export = ExportOptions()
 opts_export.software = 'AudiooPy ' + audioopy.__version__
 opts_export.copyright = audioopy.__copyright__
-opts_export.url = 'https://audioopy.sourceforge.io'
+opts_export.url = 'https://sourceforge.net/projects/audioopy/'
 opts_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
 opts_export.wexa_statics = './wexa_statics'

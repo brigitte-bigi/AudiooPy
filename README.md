@@ -223,6 +223,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * Added the error number 2090: NumberFramesError.
     * Updated scripts.
 
+
 - Version 0.3:
 
     * Self-implemented resample() is continued: it works with output=16kHz, input=(32kHz, 48kHz).
