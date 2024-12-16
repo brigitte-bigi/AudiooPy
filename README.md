@@ -245,4 +245,4 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * new script "audiomixer.py" allowing to create an all-in-one audio channel from several audio files
     * new script "audiofragment.py" allowing to extract a fragment of audio
     * new script "audioresample.py" allowing to resample an audio
-
+    * new script "audioipus.py" allowing to search for IPUs in an audio
