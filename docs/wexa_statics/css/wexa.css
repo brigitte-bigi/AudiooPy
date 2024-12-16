@@ -4,31 +4,29 @@
 :contact: contact@sppas.org
 :summary: a CSS framework to make nice accessible web content
 
-.. _This file is part of Whakerexa: https://whakerexa.sf.net/
-..
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
-    Copyright (C) 2023-2024 Brigitte Bigi
-    Laboratoire Parole et Langage, Aix-en-Provence, France
+This file is part of Whakerexa: https://whakerexa.sf.net/
 
-    Use of this software is governed by the GNU Public License, version 3.
+Copyright (C) 2023-2024 Brigitte Bigi, CNRS
+Laboratoire Parole et Langage, Aix-en-Provence, France
 
-    Whakerexa is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-    Whakerexa is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Whakerexa. If not, see <http://www.gnu.org/licenses/>.
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-    This banner notice must not be removed.
+This banner notice must not be removed.
 
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
 */
 
@@ -239,16 +237,32 @@
 /* All global variables for any screen or condition */
 /* ------------------------------------------------ */
 
+@media not print {
+    :root {
+        /* Sizes */
+        --screen-width: calc(1024px / var(--size-divisor));
+        /* Animations and transitions */
+        --header-slidein: slideInFromBottom;
+        --footer-slidein: animDisabled;
+        --transition: 0.4s ease-in-out;
+    }
+}
+
+@media print {
+    :root {
+        /* Sizes */
+        --screen-width: 720px;
+        /* Animations and transitions */
+        --header-slidein: none;
+        --footer-slidein: none;
+        --transition: none;
+    }
+}
+
 :root {
     /* Sizes */
-    --screen-width: calc(1024px / var(--size-divisor));
     --header-height: 60vh;
     --footer-height: 20vh;
-
-    /* Animations and transitions */
-    --header-slidein: slideInFromBottom;
-    --footer-slidein: animDisabled;
-    --transition: 0.4s ease-in-out;
 
     /* Font definitions */
     --font-family-sans: SansFont, Commissioner, 'Verdana', sans-serif;
@@ -293,8 +307,8 @@
     /* Thin borders */
     --border-width: 1px;
     --border-radius: 2px;
-    --outline-size: 2px;
     --table-border-width: 1px;
+    --outline-size: 2px;
 }
 
 /* Re-define some global variables for disabilities */
@@ -309,7 +323,7 @@
        - Word spacing to at least 0.16 times the font size.
 
     Conforming to this criteria provides accommodation for people to modify
-    their text styles according to their needs.*/
+    their text styles according to their needs. */
 
     --font-family-sans: ContrastFont, SansFont, 'Verdana', sans-serif;
     --font-weight-thin: 300;
@@ -318,17 +332,14 @@
     --font-weight-semibold: 600;
     --font-weight-bold: 750;
     --font-weight-black: 800;
-    --font-size: calc(16px / var(--size-divisor));
     --line-height: 1.5;
-    --typography-spacing-vertical: calc(1.2 * 16px / var(--size-divisor));
-    --typography-spacing-horizontal: calc(0.8 * 16px / var(--size-divisor));
     --letter-spacing: 0.12rem;
     --word-spacing: 0.16rem;
 
     /* Larger borders */
-    --border-width: 3px;
-    --border-radius: 6px;
-    --table-border-width: 3px;
+    --border-width: 2px;
+    --border-radius: 4px;
+    --table-border-width: 2px;
     --outline-size: 3px;
 }
 
@@ -336,7 +347,7 @@
 /*      COLORS: Default color scheme is light       */
 /* ------------------------------------------------ */
 
-:root:not([data-theme=dark]), [data-theme=light] {
+:root:not([data-theme=dark]), [data-theme=light], .light {
     /* Main colors */
     --bg-color: rgb(250, 250, 252);
     --bg-color-alt: rgb(240, 240, 240);
@@ -808,7 +819,7 @@ body > main > h1,
 body > main > * h1
 {
     font-size: calc(2.25*var(--font-size));
-    line-height: calc(3*var(--font-size));
+    line-height: calc(2.25*var(--typography-spacing-vertical));
     padding-bottom: calc(1.5 * var(--typography-spacing-vertical));
 }
 
@@ -821,7 +832,7 @@ h2 {
 body > main > h2,
 body > main > * h2 {
     font-size: calc(1.8 * var(--font-size));
-    line-height: calc(2 * var(--font-size));
+    line-height: calc(1.8 * var(--typography-spacing-vertical));
     padding-bottom: var(--typography-spacing-vertical);
     position: relative;
 }
@@ -834,7 +845,7 @@ body > footer > h2
 
 h3 {
     font-size: calc(1.5 * var(--font-size));
-    line-height: calc(1.8 * var(--font-size));
+    line-height: calc(1.5 * var(--typography-spacing-vertical));
     font-weight: var(--font-weight-semibold);
     color: var(--h3-color);
     letter-spacing: calc(2*var(--letter-spacing));
@@ -992,7 +1003,7 @@ a, [role=link] {
 }
 
 :where(a:not([role=button])), [role=link] {
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.25em;
 }
 
 a:hover {
@@ -1013,6 +1024,87 @@ a.external-link::after {
     text-decoration: underline;
 }
 
+/* ----------------- Button, Label and Input tags ----------------------- */
+
+button, input, a[role=button], select, textarea {
+    overflow: visible;
+}
+
+button, select, a[role=button], select, textarea {
+    text-transform: none;
+    text-decoration: none;
+}
+
+button, [type=button], [type=reset], [type=submit], [role=button] {
+    -webkit-appearance: button;
+}
+
+button, *[role=button], *[role=menuitem], summary {
+    background-color: var(--buttons-bg-color);
+    color: var(--buttons-fg-color);
+
+    cursor: pointer;
+    transition: all 0.4s;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    padding: 0.2rem;
+    margin: 0;
+}
+
+button, *[role=button], *[role=menuitem] {
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--border-radius);
+
+    /* Ensure a minimum of character + padding */
+    min-height: calc(var(--font-size) * 1.2);
+    min-width: calc(var(--font-size) * 1.2);
+
+    font-weight: normal;
+    font-style: normal;
+    font-variant: normal;
+    font-size: 0.9rem;
+    overflow: hidden;
+
+    /* a button is a box with centered elements */
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+
+    /* for the buttons embedded in a box */
+    flex-grow: 0;      /* default is 0 */
+    flex-shrink: 1;    /* default is 1 */
+    flex-basis: auto;  /* default is auto */
+}
+
+[role=button]:is(:hover,:active,:focus),
+[role=button]:is([aria-current]:not([aria-current=false])),
+[type=button]:is(:hover,:active,:focus),
+[type=button]:is([aria-current]:not([aria-current=false])),
+[type=file]::file-selector-button:is(:hover,:active,:focus),
+[type=file]::file-selector-button:is([aria-current]:not([aria-current=false])),
+[type=reset]:is(:hover,:active,:focus),
+[type=reset]:is([aria-current]:not([aria-current=false])),
+[type=submit]:is(:hover,:active,:focus),
+[type=submit]:is([aria-current]:not([aria-current=false])),
+button:enabled:is(:hover,:active,:focus),
+button:enabled:is([aria-current]:not([aria-current=false])),
+summary:is(:hover,:active,:focus) {
+    opacity: 75%;
+}
+
+button:enabled img:hover {
+    /*transform: scale(1.2);*/
+    opacity: 75%;
+}
+
+/* Propagate button colors to its children */
+button *, *[role=button] *, *[role=menuitem] * {
+    background-color: transparent;
+    color: var(--buttons-fg-color);
+}
 
 /* --------------------------------- List(s) ----------------------------- */
 
@@ -1125,6 +1217,10 @@ table[role=grid] thead * {
     font-weight: var(--font-weight-bold);
 }
 
+thead td, thead th {
+    padding: var(--typography-spacing-horizontal) calc(var(--typography-spacing-vertical)) ;
+}
+
 tfoot td, tfoot th {
     border-top: var(--table-border-width) solid var(--table-border-color);
     border-bottom: 0;
@@ -1156,86 +1252,28 @@ caption span {
     color: inherit;
 }
 
-/* ----------------- Button, Label and Input tags ----------------------- */
-
-button, input, a[role=button], select, textarea {
-    overflow: visible;
+[role=presentation], table[role=presentation] td {
+    border: none;
+    text-align: left;
 }
 
-button, select, a[role=button], select, textarea {
-    text-transform: none;
-    text-decoration: none;
+table[role="grid"] {
+    width: 100%;
+    table-layout: fixed; /* All columns will have equal width based on the table width */
+    border-collapse: collapse;
 }
 
-button, [type=button], [type=reset], [type=submit], [role=button] {
-    -webkit-appearance: button;
+table[role="grid"] th,
+table[role="grid"] td {
+    width: 10%; /* Set a default width for each column */
+    max-width: 50%; /* Limit the width of any column */
+    overflow: hidden; /* Prevent content from overflowing */
+    word-wrap: break-word; /* Break words to avoid overflow */
 }
 
-button, *[role=button], *[role=menuitem], summary {
-    background-color: var(--buttons-bg-color);
-    color: var(--buttons-fg-color);
-
-    cursor: pointer;
-    transition: all 0.4s;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    padding: 0.2rem;
-    margin: 0;
-}
-
-button, *[role=button], *[role=menuitem] {
-    border: var(--border-width) solid var(--border-color);
-    border-radius: var(--border-radius);
-
-    /* Ensure a minimum of character + padding */
-    min-height: calc(var(--font-size) * 2);
-    min-width: calc(var(--font-size) * 2);
-
-    font-weight: normal;
-    font-style: normal;
-    font-variant: normal;
-    font-size: 0.9rem;
-    overflow: hidden;
-
-    /* a button is a box with centered elements */
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: row;
-
-    /* for the buttons embedded in a box */
-    flex-grow: 0;      /* default is 0 */
-    flex-shrink: 1;    /* default is 1 */
-    flex-basis: auto;  /* default is auto */
-}
-
-[role=button]:is(:hover,:active,:focus),
-[role=button]:is([aria-current]:not([aria-current=false])),
-[type=button]:is(:hover,:active,:focus),
-[type=button]:is([aria-current]:not([aria-current=false])),
-[type=file]::file-selector-button:is(:hover,:active,:focus),
-[type=file]::file-selector-button:is([aria-current]:not([aria-current=false])),
-[type=reset]:is(:hover,:active,:focus),
-[type=reset]:is([aria-current]:not([aria-current=false])),
-[type=submit]:is(:hover,:active,:focus),
-[type=submit]:is([aria-current]:not([aria-current=false])),
-button:enabled:is(:hover,:active,:focus),
-button:enabled:is([aria-current]:not([aria-current=false])),
-summary:is(:hover,:active,:focus) {
-    opacity: 75%;
-}
-
-button:enabled img:hover {
-    /*transform: scale(1.2);*/
-    opacity: 75%;
-}
-
-/* Propagate button colors to its children */
-button *, *[role=button] *, *[role=menuitem] * {
-    background-color: transparent;
-    color: var(--buttons-fg-color);
+table {
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 
@@ -1304,12 +1342,12 @@ summary {
     font-weight: var(--font-weight-semibold);
     border: none;
     margin: 0;
-    height: 2.4rem;
+    vertical-align: middle;
+    /*height: 2.4rem;*/
 
-    /* Ensure a minimum of semibold-character + padding */
-    min-height: calc(var(--font-size) * 3);
+    /* Ensure a minimum of semibold-character + padding*/
+    min-height: calc(var(--font-size) * 1.2);
     min-width: calc(var(--font-size) * 3);
-
 }
 
 details[open] summary {
@@ -1325,9 +1363,13 @@ details[open] > *:not(summary) {
 summary button, summary a[role=button] {
     float: right;
     margin: 0;
+    padding: 0;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
     margin-left: 0.2rem;
+    margin-rigth: 0.2rem;
     vertical-align: center;
-    height: 90%;
+    max-height: 90%;
     width: auto;
 }
 
@@ -1441,7 +1483,7 @@ textarea {
 
 select::-ms-expand {
     border:0;
-    background-color:transparent
+    background-color: transparent
 }
 
 select[multiple] option:checked {
@@ -1462,7 +1504,7 @@ select[multiple] option:checked::before {
 }
 
 select {
-    padding: calc(var(--typography-spacing-vertical) * 0.5) calc(var(--typography-spacing-horizontal) * 0.5);
+    padding: calc(var(--typography-spacing-vertical) * 0.25) calc(var(--typography-spacing-horizontal) * 0.25);
     text-transform: none;
 }
 
@@ -1624,4 +1666,53 @@ dialog[role=alertdialog] * {
     backdrop-filter: grayscale(90%) blur(0.3rem);
 }
 
+/* =======================================================================
+                           Printing rules
+   ======================================================================= */
 
+/* ------------ Override any already defined properties ------------------ */
+
+@media print {
+
+    html {
+        background: white;  /* For toner saving */
+    }
+
+    body {
+        background: white;  /* For toner saving */
+        display: block;
+    }
+
+    main > section, main > * section {
+        padding: 0;
+    }
+
+    figure, table, img, svg {
+        break-inside: avoid;
+        break-before: region;
+    }
+
+    section, article, article p {
+        orphans: 2; /* no less than 2 lines at the bottom of the page */
+        widows: 2;  /* no less than 2 lines at the top of next page */
+    }
+
+    /* ---------------- Optional formatting rules ------------------------ */
+
+    /* Force a page break immediately prior to any "chapter" section. */
+    .chapter {
+        break-before: always;
+    }
+
+    /* For any element to force adding a blank page */
+    .blank-page {
+        page: blank;
+        page-break-after: always;
+    }
+
+    /* For any element that will be hidden when printing: */
+    .print-off {
+        display: none;
+    }
+
+}

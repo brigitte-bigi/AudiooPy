@@ -8,6 +8,7 @@
 build
 venv
 dist/*
+docs/*
 tests/tmp
 *.egg-info
 tests/.coverage

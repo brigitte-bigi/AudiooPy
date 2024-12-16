@@ -5,31 +5,29 @@
 :contact: contact@sppas.org
 :summary: Layouts and size classes.
 
-.. _This file is part of Whakerexa: https://whakerexa.sf.net/
-..
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
-    Copyright (C) 2023-2024 Brigitte Bigi
-    Laboratoire Parole et Langage, Aix-en-Provence, France
+This file is part of Whakerexa: https://whakerexa.sf.net/
 
-    Use of this software is governed by the GNU Public License, version 3.
+Copyright (C) 2023-2024 Brigitte Bigi, CNRS
+Laboratoire Parole et Langage, Aix-en-Provence, France
 
-    Whakerexa is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-    Whakerexa is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Whakerexa. If not, see <http://www.gnu.org/licenses/>.
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-    This banner notice must not be removed.
+This banner notice must not be removed.
 
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
 */
 
@@ -52,12 +50,61 @@
     --card-border-radius: 12px;
 }
 
+.hidden {
+    display: none;
+}
+
+.block {
+    display: block;
+}
 
 /* =======================================================================
                             CLASSES FOR SIZES
   ======================================================================== */
 
+.width_10 {
+    min-width: 18%;
+}
 
+.width_20 {
+    min-width: 18%;
+}
+
+.width_30 {
+    min-width: 28%;
+}
+
+.width_40 {
+    width: 38%;
+}
+
+.width_50 {
+    width: 48%;
+}
+
+.width_60 {
+    width: 58%;
+}
+
+.width_70 {
+    width: 68%;
+}
+
+.width_80 {
+    width: 78%;
+}
+
+.width_90 {
+    width: 88%;
+}
+
+.width_95 {
+    width: 95%;
+}
+
+.width_full {
+    width: 100%;
+}
 
 /* =======================================================================
                             CLASSES FOR CONTAINERS
@@ -107,11 +154,14 @@ main > .panel-item:nth-child(even) * {
 /* ----------------------------------------------------------------------- */
 
 .flex-panel {
+    display: -webkit-box;
+    display: -ms-flexbox;
     display: flex;
     justify-content: space-evenly;
     row-gap: 0.5rem;
     column-gap: 0.5rem;
     flex-wrap: wrap;
+    -ms-flex-wrap: wrap;
 }
 
 .flex-panel > * {
@@ -398,14 +448,6 @@ li.enumerate-cards-item::before {
     align-items: center;
 }
 
-/*
-li.enumerate-cards-item:nth-child(even) {
-    background: var(--table-row-stripped-bg-color);
-    flex-direction: row-reverse;
-    margin-right: -2rem;
-    margin-left: 2rem;
-}*/
-
 
 /* ----------------------------------------------------------------------- */
 
@@ -414,14 +456,13 @@ li.enumerate-cards-item:nth-child(even) {
 summary button.accordion-action, summary a[role=button].accordion-action {
     flex: 1;
     max-width: 2.5rem;
-    border: var(--outline-size) solid transparent;
-    border-radius: calc(2 * var(--outline-size));
+    border: none;
     position: relative;
-    margin: 0.1rem;
+    margin: 0;
+    display: block;
+    height: 100%;
 }
 
-/* Like the main :hover */
-summary button.accordion-action:hover, summary a[role=button].accordion-action:hover {
-    border: var(--outline-size) dashed var(--outline-color);
-    border-radius: calc(2 * var(--outline-size));
+summary button.accordion-action img, summary a[role=button].accordion-action img{
+    max-height: 100%;
 }

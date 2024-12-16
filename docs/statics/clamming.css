@@ -47,10 +47,17 @@ html {
 }
 
 .light {
-    --nav-bg-color: rgb(40, 40, 70);
-    --nav-fg-color: rgb(230, 230, 230);
+    --nav-bg-color: rgb(20, 20, 40);
+    --nav-fg-color: rgb(230, 230, 220);
     --header-bg-color: rgb(20, 20, 40);
     --footer-bg-color: rgb(20, 20, 40);
+}
+
+.dark {
+    --nav-bg-color: rgb(220, 230, 240);
+    --nav-fg-color: rgb(30, 30, 20);
+    --header-bg-color: rgb(220, 230, 240);
+    --footer-bg-color: rgb(220, 230, 240);
 }
 
 /* too small titles ... make them bigger */
@@ -174,8 +181,8 @@ nav.side-nav a[role=button], nav.side-nav button {
     opacity: 0;
     background-color: var(--buttons-bg-color);
     position: fixed;
-    top: var(--focus-border-width);
-    left: var(--focus-border-width);
+    top: var(--border-width);
+    left: var(--border-width);
     padding: 0.5rem;
     transition: opacity 0.3s ease;
 }
@@ -193,8 +200,8 @@ pre.python {
     background-color: var(--bg-color-alt);
     color: var(--fg-color-alt);
     padding: 0.2rem;
-    border-top: var(--focus-border-width) solid var(--fg-color-alt);
-    border-bottom: var(--focus-border-width) solid var(--fg-color-alt);
+    border-top: var(--border-width) solid var(--fg-color-alt);
+    border-bottom: var(--border-width) solid var(--fg-color-alt);
     border-radius: 0;
     overflow-x: auto;
 }

@@ -1,34 +1,33 @@
 /**
 :filename: statics.js.accessibility.js
-:author: Florian Lopitaux
+:author: Brigitte Bigi
+:contributor: Florian Lopitaux
 :contact: contact@sppas.org
 :summary: A class to manage the color and contrast scheme of the body.
 
-.. _This file is part of Whakerexa: https://sourceforge.net/projects/whakerexa/ ,
-.. on 2024-03-01.
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
-    Copyright (C) 2011-2024  Brigitte Bigi
-    Laboratoire Parole et Langage, Aix-en-Provence, France
+This file is part of Whakerexa: https://whakerexa.sf.net/
 
-    Use of this software is governed by the GNU Public License, version 3.
+Copyright (C) 2023-2024 Brigitte Bigi, CNRS
+Laboratoire Parole et Langage, Aix-en-Provence, France
 
-    Whakerexa is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-    Whakerexa is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Whakerexa. If not, see <https://www.gnu.org/licenses/>.
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-    This banner notice must not be removed.
+This banner notice must not be removed.
 
-    -------------------------------------------------------------------------
+-------------------------------------------------------------------------
 
 */
 
@@ -323,19 +322,29 @@ class AccessibilityScheme {
             return;
         }
 
-        // it's an internal link, we add get parameters for the color and contrast scheme
-        let custom_url = new URL(element.href);
+        // set the new url to redirect the client
+        document.location.href = this.set_url_with_parameters(element.href);
+    }
 
+    // -----------------------------------------------------------------------
+
+    set_url_with_parameters(url) {
+        let custom_url = new URL(url);
+
+        // it's an internal link, we add get parameters for the color and contrast scheme
         if (this.#activated_color !== "") {
             custom_url.searchParams.set(AccessibilityScheme.COLOR_PARAMETER_NAME, this.#activated_color);
+        } else {
+            custom_url.searchParams.delete(AccessibilityScheme.COLOR_PARAMETER_NAME);
         }
 
         if (this.#activated_contrast !== "") {
             custom_url.searchParams.set(AccessibilityScheme.CONTRAST_PARAMETER_NAME, this.#activated_contrast);
+        } else {
+            custom_url.searchParams.delete(AccessibilityScheme.CONTRAST_PARAMETER_NAME);
         }
 
-        // set the new url to redirect the client
-        document.location.href = custom_url.href;
+        return custom_url.href;
     }
 
 
