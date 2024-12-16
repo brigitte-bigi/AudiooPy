@@ -100,7 +100,7 @@ class AudioConverter(object):
         first index is the index of the channel, second is the index of the sample.
         :param samples_width: (int) sample width of the frames.
         :param nchannels: (int) number of channels in the samples
-        :return: (str) frames
+        :return: (bytes) frames
 
         """
         samples_width = int(samples_width)
@@ -164,7 +164,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def amp2db(value):
+    def amp2db(value: int):
         """Return the equivalent value in a dB scale, from an amplitude value.
 
         Decibels express a power ratio, not an amount. They tell how many times
@@ -176,6 +176,8 @@ class AudioConverter(object):
         :return: (float) the value in dB
 
         """
+        if value == 0:
+            return 0.
         if value < 3:
             return 0.
         return round(20. * math.log10(value), 2)

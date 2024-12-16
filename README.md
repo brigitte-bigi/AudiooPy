@@ -175,7 +175,7 @@ Install the optional dependencies with:
 Code coverage can be analyzed with unittest and coverage. Install them with the command: `python -m pip install ".[tests]"`.
 Then, perform the following steps:
 
-1. `coverage run -m unittest`
+1. `coverage run`
 2. `coverage report` to see a summary report into the terminal, or use this command to get the detailed result in XML format: `coverage xml`
 
 
@@ -238,11 +238,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * License changed to AGPL, v3.
 
 
-- Version 0.5:
+- master branch - Version 0.5:
 
-    * 'resample()' function is implemented
-    * 'po' folder migrated into 'audioopy' in order to be included to the whl
-    * new script "audiomixer.py" allowing to create an all-in-one audio channel from several audio files
-    * new script "audiofragment.py" allowing to extract a fragment of audio
-    * new script "audioresample.py" allowing to resample an audio
-    * new script "audioipus.py" allowing to search for IPUs in an audio
+    * A `resample()` function is implemented
+    * The `po` folder migrated into 'audioopy' in order to be included to the whl
+    * The `scripts` folder migrated into 'audioopy'
+    * new script `audiomixer.py` allowing to create an all-in-one audio channel from several audio files
+    * new script `audiofragment.py` allowing to extract a fragment of audio
+    * new script `audioresample.py` allowing to resample an audio
+    * new script `audioipus.py` allowing to search for IPUs in an audio
+    * Test coverage is 79%
+
+
+- develop branch - Version 0.6:
+
+    * Increased tests coverage (current: 82%)
+    * Corrected bugs in 'mul' and 'bias' of ChannelFormatter()
+

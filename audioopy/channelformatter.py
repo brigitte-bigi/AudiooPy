@@ -1,6 +1,6 @@
 """
 :filename: audioopy.channelformatter.py
-:author: Nicolas Chazeau, Brigitte Bigi
+:author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: Tools to apply on frames of a channel.
 
@@ -49,7 +49,7 @@ class ChannelFormatter(object):
         """Create a ChannelFormatter instance.
 
         :param channel: (Channel) The channel to work on.
-        :raise: TypeError: if channel is not a Channel instance.
+        :raises: TypeError: if channel is not a Channel instance.
 
         """
         if isinstance(channel, Channel) is False:
@@ -151,13 +151,9 @@ class ChannelFormatter(object):
         bias_value = int(bias_value)
         if bias_value == 0:
             return
-        new_channel = Channel()
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
-        new_channel.set_frames(a.bias(bias_value))
-
-        self._channel = new_channel
+        current_frames = self._channel.get_frames()
+        a = AudioFrames(current_frames, self._channel.get_sampwidth(), 1)
+        self._channel.set_frames(a.bias(bias_value))
 
     # -----------------------------------------------------------------------
 
@@ -171,15 +167,13 @@ class ChannelFormatter(object):
         :param factor: (float) the factor to multiply the frames
 
         """
+        factor = float(factor)
         if factor == 1.:
             return
-        new_channel = Channel()
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
-        new_channel.set_frames(a.mul(factor))
 
-        self._channel = new_channel
+        current_frames = self._channel.get_frames()
+        a = AudioFrames(current_frames, self._channel.get_sampwidth(), 1)
+        self._channel.set_frames(a.mul(factor))
 
     # ----------------------------------------------------------------------
 
@@ -187,14 +181,10 @@ class ChannelFormatter(object):
         """Convert the channel by removing the offset in the channel.
 
         """
-        new_channel = Channel()
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        a = AudioFrames(self._channel.get_frames(self._channel.get_nframes()), self._channel.get_sampwidth(), 1)
+        current_frames = self._channel.get_frames()
+        a = AudioFrames(current_frames, self._channel.get_sampwidth(), 1)
         avg = round(a.avg(), 0)
-        new_channel.set_frames(a.bias(- avg))
-
-        self._channel = new_channel
+        self._channel.set_frames(a.bias(- avg))
 
     # ----------------------------------------------------------------------
 
@@ -213,58 +203,83 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def remove_frames(self, begin, end):
+    def remove_frames(self, begin: int, end: int):
         """Convert the channel by removing frames.
 
-        :param begin: (int) the position of the beginning of the frames to remove
-        :param end: (int) the position of the end of the frames to remove
+        :param begin: (int) the position of the beginning of the frames to remove (included)
+        :param end: (int) the position of the end of the frames to remove (included)
+        :raises: ValueError: invalid begin or end
 
         """
-        if begin == end:
-            return
-        if end < begin:
-            raise ValueError
-        new_channel = Channel()
-        f = self._channel.get_frames()
-        new_channel.set_frames(f[:begin*self._sampwidth] + f[end*self._sampwidth:])
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        self._channel = new_channel
+        begin = int(begin)
+        end = int(end)
+        if begin > end:
+            raise ValueError("The 'end' index must be greater than 'begin'.")
+        if begin < 0 or end+1 < 0:
+            raise ValueError("Indices 'begin' and 'end' must be non-negative.")
+
+        frame_length = len(self._channel.get_frames()) // self._sampwidth
+        if end+1 > frame_length:
+            raise ValueError(f"'end' index {end} exceeds the number of frames {frame_length}.")
+
+        # Compute byte positions
+        byte_begin = begin * self._sampwidth
+        byte_end = (end+1) * self._sampwidth
+
+        # Update frames
+        current_frames = self._channel.get_frames()
+        updated_frames = current_frames[:byte_begin] + current_frames[byte_end:]
+
+        self._channel.set_frames(updated_frames)
 
     # ----------------------------------------------------------------------
 
-    def add_frames(self, frames: str, position: int):
+    def add_frames(self, frames: bytes, position: int):
         """Convert the channel by adding frames.
 
-        :param frames: (str) Audio frames
+        :param frames: (bytes) Audio frames
         :param position: (int) the position where the frames will be inserted
+        :raises: ValueError: invalid frames
 
         """
         position = int(position)
-        if len(frames) == 0:
-            return
-        new_channel = Channel()
-        f = self._channel.get_frames()
-        new_channel.set_frames(f[:position*self._sampwidth] + frames + f[position*self._sampwidth:])
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        self._channel = new_channel
+        if isinstance(frames, bytes) is False:
+            raise TypeError("'frames' must be of type bytes.")
+        if len(frames) % self._sampwidth != 0:
+            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({self._sampwidth}).")
+        if position < 0:
+            raise ValueError("Position must be non-negative.")
+
+        frame_length = len(self._channel.get_frames()) // self._sampwidth
+        if position > frame_length:
+            raise ValueError(f"Position {position} exceeds the number of frames {frame_length}.")
+
+        # Compute byte position
+        byte_position = position * self._sampwidth
+
+        # Update frames: Inserting frames at the given position
+        current_frames = self._channel.get_frames()
+        updated_frames = current_frames[:byte_position] + frames + current_frames[byte_position:]
+
+        self._channel.set_frames(updated_frames)
 
     # ----------------------------------------------------------------------
 
-    def append_frames(self, frames: str):
+    def append_frames(self, frames: bytes):
         """Convert the channel by appending frames.
 
-        :param frames: (str) the frames to append
+        :param frames: (bytes) the frames to append
 
         """
+        if isinstance(frames, bytes) is False:
+            raise TypeError("'frames' must be of type bytes.")
+        if len(frames) % self._sampwidth != 0:
+            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({self._sampwidth}).")
         if len(frames) == 0:
             return
-        new_channel = Channel()
-        new_channel.set_frames(self._channel.get_frames() + frames)
-        new_channel.set_sampwidth(self._sampwidth)
-        new_channel.set_framerate(self._framerate)
-        self._channel = new_channel
+        current_frames = self._channel.get_frames()
+        updated_frames = current_frames + frames
+        self._channel.set_frames(updated_frames)
 
     # ----------------------------------------------------------------------
     # Private

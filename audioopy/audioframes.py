@@ -445,7 +445,7 @@ class AudioFrames(object):
         Samples are truncated in case of overflow.
 
         :param value: (int) the bias which will be applied to each sample.
-        :return: (bytes) converted frames
+        :return: (str) converted frames
 
         """
         if len(self._frames) == 0:

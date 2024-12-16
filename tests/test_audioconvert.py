@@ -1,5 +1,5 @@
 """
-:filename: tests.test_audioconverter.py
+:filename: tests.test_audioconvert.py
 :author: Nicolas Chazeau, Brigitte Bigi
 :contact: contact@sppas.org
 :summary: Test the conversion of audio.
@@ -37,6 +37,8 @@ import os
 
 from audioopy.aio import open as audio_open
 from audioopy.audioconvert import AudioConverter
+from audioopy.audioopyexc import SampleWidthError
+from audioopy.audioopyexc import ChannelIndexError
 
 sample_1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
 sample_2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
@@ -45,7 +47,7 @@ sample_3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "
 # ---------------------------------------------------------------------------
 
 
-class TestAudioUtils(unittest.TestCase):
+class TestAudioConvert(unittest.TestCase):
 
     def setUp(self):
         self._sample_1 = audio_open(sample_1)
@@ -57,7 +59,29 @@ class TestAudioUtils(unittest.TestCase):
         self._sample_2.close()
         self._sample_3.close()
 
-    def test_Samples2Frames(self):
+    # -----------------------------------------------------------------------
+    def test_unpack(self):
+        with self.assertRaises(SampleWidthError):
+            AudioConverter().unpack_data(b'\x01\x02\x03', 5)  # Invalid sample width
+
+        # Test unpacking frames with 2-byte sample width (16-bit integers)
+        frames = b'\x01\x02\x03\x04'
+        samples = AudioConverter().unpack_data(frames, 2)  # Using 2-byte sample width
+        self.assertEqual([[513, 1027]], samples)
+
+        # Test unpacking frames with 2-byte sample width and 2 channels
+        frames = b'\x01\x02\x03\x04\x05\x06\x07\x08'
+        samples = AudioConverter().unpack_data(frames, 2, 2)  # 2 channels
+        self.assertEqual([[513, 1541], [1027, 2055]], samples)
+
+    # -----------------------------------------------------------------------
+
+    def test_samples2frames(self):
+        with self.assertRaises(SampleWidthError):
+            AudioConverter().samples2frames([[1, 2, 3]], 5, 1)  # Invalid sample width
+        with self.assertRaises(ChannelIndexError):
+            AudioConverter().samples2frames([[1, 2, 3]], 2, 0)  # Invalid channel index
+
         s1 = self._sample_1.read_samples(10)
         s2 = self._sample_2.read_samples(10)
         s3 = self._sample_3.read_samples(10)
@@ -76,7 +100,13 @@ class TestAudioUtils(unittest.TestCase):
         self.assertEqual(s2, [[-26, -54, -57, -70, -56, -54, -28, -33, -14, 1]])
         self.assertEqual(s3, [[0, 1, 1, 0, 1, -2, 2, -1, 1, -2], [0, 1, -5, 5, -8, 14, -76, -169, -139, -149]])
 
-    def test_Frames2Samples(self):
+        samples = [[1, 2, 3], [-1, -2, -3]]
+        frames = AudioConverter().samples2frames(samples, 2, 2)  # 2 channels
+        self.assertEqual(b'\x01\x00\xff\xff\x02\x00\xfe\xff\x03\x00\xfd\xff', frames)
+
+    # -----------------------------------------------------------------------
+
+    def test_frames2samples(self):
         f1 = self._sample_1.read_frames(10)
         self._sample_1.rewind()
         f2 = self._sample_2.read_frames(10)
