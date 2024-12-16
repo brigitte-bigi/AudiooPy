@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 """
-:filename: scripts.audioinfo.py
+:filename: audioopy.scripts.audioinfo.py
 :author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: A script to get information about an audio file.
@@ -39,8 +39,8 @@ import os
 from argparse import ArgumentParser
 
 PROGRAM = os.path.abspath(__file__)
-AUDIOOPY = os.path.dirname(os.path.dirname(PROGRAM))
-sys.path.append(AUDIOOPY)
+AUDIOOPY = os.path.dirname(os.path.dirname(os.path.dirname(PROGRAM)))
+sys.path.insert(0, AUDIOOPY)
 
 import audioopy.aio
 from audioopy import AudioVolume

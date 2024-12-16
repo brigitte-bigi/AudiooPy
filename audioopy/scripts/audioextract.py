@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 """
-:filename: scripts.audioresample.py
+:filename: audioopy.scripts.audioextract.py
 :author: Brigitte Bigi
 :contact: contact@sppas.org
-:summary: A script to change framerate of an audio file.
+:summary: A script to extract a channel from an audio file.
 
 .. _This file is part of AudiooPy:
 ..
@@ -34,63 +34,62 @@
 
 """
 
-import sys
-import os
 from argparse import ArgumentParser
+import os
+import sys
 
 PROGRAM = os.path.abspath(__file__)
-AUDIOOPY = os.path.dirname(os.path.dirname(PROGRAM))
+AUDIOOPY = os.path.dirname(os.path.dirname(os.path.dirname(PROGRAM)))
 sys.path.insert(0, AUDIOOPY)
 
-import audioopy.aio
-from audioopy import AudioFrames
+from audioopy.audio import AudioPCM
+from audioopy.aio import open as aio_open
+from audioopy.aio import save as aio_save
 
 # ----------------------------------------------------------------------------
 
 
 def get_args_from_cmd():
-    """Get args from the command-line interface with ArgumentParser."""
-    parser = ArgumentParser(usage="%s -w file [options]" % os.path.basename(PROGRAM),
-                            description="... a script to resample an audio file.")
+    parser = ArgumentParser(usage="%s -w input file -o output file -c channel" % os.path.basename(PROGRAM),
+                            description="... a script to extract a channel from an audio file.")
 
     parser.add_argument("-w",
                         metavar="file",
                         required=True,
-                        help='Input audio file name')
-
-    parser.add_argument("-r",
-                        metavar="value",
-                        default=16000,
-                        type=int,
-                        help='Framerate (default: 16000)')
+                        help='Audio Input file name')
 
     parser.add_argument("-o",
                         metavar="file",
                         required=True,
-                        help='Output audio filename')
+                        help='Audio Output file name')
+
+    parser.add_argument("-c",
+                        metavar="value",
+                        default=1,
+                        type=int,
+                        required=False,
+                        help='Number of the channel to extract (default: 1=first=left)')
 
     if len(sys.argv) <= 1:
         sys.argv.append('-h')
 
     return parser.parse_args()
 
-# ---------------------------------------------------------------------------
-
-
-def audioresample():
-
-    args = get_args_from_cmd()
-    audio = audioopy.aio.open(args.w)
-    frames = audio.read_frames(audio.get_nframes())
-
-    # Create an AudioFrames() allowing to manipulate frames of an audio
-    resampled_frames = AudioFrames(frames).resample(in_rate=audio.get_framerate(), out_rate=args.r)
-
-    # Save resampled frames
-    AudioFrames(resampled_frames).save(args.o, args.r)
-
 # ----------------------------------------------------------------------------
 
 
+def audioextract():
+    args = get_args_from_cmd()
+    audio = aio_open(args.w)
+    idx = audio.extract_channel(args.c - 1)
+
+    # Save the converted channel
+    audio_out = AudioPCM()
+    audio_out.append_channel(audio.get_channel(idx))
+    aio_save(args.o, audio_out)
+
+# ---------------------------------------------------------------------------
+
+
 if __name__ == "__main__":
-    audioresample()
+    audioextract()

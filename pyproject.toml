@@ -39,9 +39,11 @@
     audiomixer = "scripts.audiomixer:audiomixer"
     audiofragment = "scripts.audiofragment:audiofragment"
     audioresample = "scripts.audioresample:audioresample"
+    audioipus = "scripts.audioipus:audioipus"
 
 [project.urls]
     "Homepage" = "https://audioopy.sourceforge.io/"
+    "Repository" = "https://sourceforge.net/projects/audioopy/"
 
 [project.optional-dependencies]
     docs = [

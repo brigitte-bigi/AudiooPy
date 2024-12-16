@@ -90,17 +90,17 @@ Install all the optional dependencies with:
 
 AudiooPy tool includes the following folders and files:
 
-1. "audioopy": the source code package
+1. "audioopy": the source code of the API
 2. "docs": the documentation of audioopy library in both HTML and Markdown
 3. "tests": the tests of the source code, including audio sample files
-4. "scripts": scripts using `audioopy` to manipulate audio files
 
 
 ## Quick Start
 
-Scripts are available in the `scripts` folder. Try for example:
+Scripts are available in the `audioopy/scripts` folder. Try for example:
 ```bash
-> python ./scripts/audioinfo.py -w tests/samples/oriana1.wav
+> python audioopy/scripts/audioinfo.py -w tests/samples/oriana1.wav
+> python audioopy/scripts/audioipus.py -w tests/samples/oriana1.wav -s 0.25
 ```
 
 ### Operates on audio
@@ -121,17 +121,11 @@ Implement it by yourself! Open an audio file and get some information:
 >>> audio.extract_channel(0)
 ```
 
-### Search for IPUs
+### Search for IPUs: sound segments in speech
 
-Below is an example of the automatic detection of sounding segments, like described in the following reference:
+You can launch 'python sample.py' and see the results!
 
-> Brigitte Bigi, Béatrice Priego-Valverde (2022).
-> The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
-> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI,
-> LNCS 13212, pp. 16-27.
-> <https://hal.archives-ouvertes.fr/hal-03697808>
-
-Let's go:
+To get IPUs from an audio into your python program, see the following example:
 
 ```python
 >>> from audioopy.ipus import SearchForIPUs
@@ -148,7 +142,16 @@ Let's go:
 >>> tracks = searcher.get_tracks(time_domain=True)
 ```
 
-Launch 'python sample.py' and see the results!
+The following reference presents the 'Search for IPUs' initially implemented in SPPAS and migrated in AudiooPy, 
+describing the method and focusing on its evaluation on the Cheese! corpus, a corpus of both reading and 
+conversational speech between two participants. 
+It reports the number of manual actions performed by the annotators to achieve the expected segmentation: 
+adding new IPUs, ignoring irrelevant ones, splitting an IPU, merging two consecutive ones, and moving boundaries.
+
+> Brigitte Bigi, Béatrice Priego-Valverde (2022).
+> The automatic search for sounding segments of SPPAS: application to Cheese! corpus.
+> Human Language Technology. Challenges for Computer Science and Linguistics, LNAI, LNCS 13212, pp. 16-27. 
+> <https://hal.science/hal-03697808>
 
 
 ## Make the doc
