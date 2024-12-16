@@ -91,10 +91,12 @@
 
 [tool.coverage.run]
     source_pkgs = ["audioopy"]
-    command_line = "-m pytest"
+    command_line = "-m unittest discover"
     omit = [
         "*/test*",
-        "**/__init__.py"]
+        "**/__init__.py",
+        "audioopy/scripts/*"
+    ]
 
 [tool.coverage.xml]
     output = "tests/coverage.xml"
