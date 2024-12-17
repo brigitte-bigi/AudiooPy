@@ -154,6 +154,19 @@ adding new IPUs, ignoring irrelevant ones, splitting an IPU, merging two consecu
 > <https://hal.science/hal-03697808>
 
 
+
+## How to cite AudiooPy
+
+By using AudiooPy, you are encouraged to mention it in your publications 
+or products, in accordance with the best practices of the AGPL license.
+
+Use one of the following reference to cite AudiooPy:
+
+> Brigitte Bigi. AudiooPy, a Python library to manipulate audio files. 
+> Version 0.5. 2024. <https://hal.science/hal-04606009>
+
+
+
 ## Make the doc
 
 The documentation of the API is both available at <https://audioopy.sourceforge.io> and in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
