@@ -49,7 +49,7 @@
     docs = [
         "pygments",
         "markdown2",
-        "Clamming == 1.8"]
+        "Clamming == 2.0"]
     tests = [
         "coverage ~=7.3.0",
         "python-dotenv ~=1.0.0"]

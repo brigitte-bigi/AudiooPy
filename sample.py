@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 """
-:filename: scripts.sample.py
+:filename: sample.py
 :author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: A script to demonstrate AudiooPy capabilities.
@@ -10,7 +10,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-205 Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.

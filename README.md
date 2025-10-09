@@ -10,7 +10,7 @@
 
         an Audio manager in Python Object-Oriented Programming
 
-                Copyright (C) 2024 Brigitte Bigi, CNRS
+                Copyright (C) 2024-2025 Brigitte Bigi, CNRS
         Laboratoire Parole et Langage, Aix-en-Provence, France
 -------------------------------------------------------------------------
 
@@ -25,7 +25,7 @@
 Either, you have an audio file, and you want to apply some operations the Python `audioop` library is doing before its removal of the distribution.
 Or, you have a speech audio file, and you want to detect automatically speech segments, also called IPUs - Inter-Pausal Units. 
 
-And... You don't want to install a bunch of other libraries! Then AudiooPy is the library you need.
+And... You don't want to install a bunch of other libraries! Then `AudiooPy` is the library you need.
 
 ### Features
 
@@ -43,15 +43,35 @@ Among others, it allows the followings:
 
 AudiooPy is a solution to replace 'audioop' which was part of Python standard library and was unexpectedly removed in 3.13. See PEP 594 (dead batteries) for details. Actually, 'audioop' is one of the 19 removed libraries with no proposed alternative and no explanation.
 
+### Scientific and technical relevance
+
+`AudiooPy` implements from scratch all key audio operations, including a scientifically validated algorithm for automatic detection of sounding segments (also known as speech activity detection, voiced segment detection, voice activity detection, pause detection, inter-pausal unit segmentation, or silence detection).
+
+Unlike typical silence-based methods, `AudiooPy` focuses on detecting sounding intervals directly, relying on an adaptive RMS-based thresholding strategy described and evaluated in:
+
+> Bigi, B., & Priego-Valverde, B. (2022). The Automatic Search for Sounding Segments of SPPAS: Application to Cheese! Corpus.
+> Human Language Technology. Challenges for Computer Science and Linguistics, LNCS 13212, Springer.
+> <https://hal.science/hal-03697808>
+
+This study demonstrated that the algorithm achieves highly reliable segmentation of Inter-Pausal Units (IPUs) in real conversational speech, with fewer than 1 % missed segments — confirming its scientific validity and practical efficiency.
+
+In short, `AudiooPy` offers a rare combination of:
+
+1. full self-implementation (no external dependencies),
+2. advanced, empirically validated sounding-segment detection,
+3. and transparent, reproducible algorithms for speech and audio processing.
+
+
 ### Main advantages
 
-> AudiooPy is self-implemented, **it does not require any other external library**.
+> **AudiooPy** is fully self-implemented — it requires no external dependencies.
 
-- easily customizable: it's a pure python library in Object-Oriented Programming
-- open-source: easily add new features and functionalities 
-- scalable: no limit to support numerous audio files
-- portable: can be used on any system - as soon as python is available
-- reliable: code is tested at 77%, and the search for IPUs is scientifically validated 
+- ⚙️ **Lightweight and transparent** — pure-Python, object-oriented design, no black boxes or external libraries.  
+- 💻 **Portable** — runs on any platform where Python ≥ 3.9 is available.  
+- 🧩 **Customizable** — easy to extend or adapt for research and specialized audio workflows.  
+- ✅ **Reliable** — 77 % code coverage, tested and documented algorithms.  
+- 🔁 **Sustainable** — long-term replacement for the deprecated `audioop` module.
+- 🧠 **Scientifically validated** — robust detection of sounding segments (IPUs, speech activity, silence boundaries) proven effective on real conversational speech.  
 
 
 ## Install AudiooPy
@@ -154,29 +174,6 @@ adding new IPUs, ignoring irrelevant ones, splitting an IPU, merging two consecu
 > <https://hal.science/hal-03697808>
 
 
-
-## How to cite AudiooPy
-
-By using AudiooPy, you are encouraged to mention it in your publications 
-or products, in accordance with the best practices of the AGPL license.
-
-Use one of the following reference to cite AudiooPy:
-
-> Brigitte Bigi. AudiooPy, a Python library to manipulate audio files. 
-> Version 0.5. 2024. <https://hal.science/hal-04606009>
-
-
-
-## Make the doc
-
-The documentation of the API is both available at <https://audioopy.sourceforge.io> and in the `docs` folder. Click the file `index.html` to browse throw the documented classes.
-
-To re-generate the doc, install the required external programs, then launch the doc generator:
-```bash
->python -m pip install ".[docs]"
->python makedoc.py
-```
-
 ## Test/Analyze source code
 
 Install the optional dependencies with:
@@ -188,7 +185,7 @@ Install the optional dependencies with:
 Code coverage can be analyzed with unittest and coverage. Install them with the command: `python -m pip install ".[tests]"`.
 Then, perform the following steps:
 
-1. `coverage run`
+1. `coverage run -m unittest`
 2. `coverage report` to see a summary report into the terminal, or use this command to get the detailed result in XML format: `coverage xml`
 
 
@@ -200,15 +197,48 @@ It was extracted from its original software in 2024 by the author to lead its ow
 
 ## Help / How to contribute
 
-If you plan to contribute to the code or to report a bug, please send an e-mail to the author.
+If you want to report a bug, please send an e-mail to the author.
 Any and all constructive comments are welcome.
 
+If you plan to contribute to the code, please read carefully and agree both the 
+code of conduct and the code style guide.
+If you are contributing code or documentation to the AudiooPy project, you are 
+agreeing to the DCO certificate <http://developercertificate.org>. 
+Copy/paste the DCO, then you just add a line saying:
+```
+Signed-off-by: Random J Developer <random@developer.example.org>
+```
+Send this file by e-mail to the author.
+
+
+## AudiooPy Documentation
+
+The documentation of the API is available at <https://audioopy.sourceforge.io>.
+
+To generate the doc locally, install the required external programs, then launch the doc generator:
+```bash
+>python -m pip install ".[docs]"
+>python makedoc.py
+```
+
+Starting from Whakerexa 1.0, browsing the HTML documentation of `AudiooPy`
+requires running an HTTP server. This can easily be done with **uWSGI**
+(for instance, using WSL under Windows):
+
+```bash
+# Install the external libraries:
+python3 -m pip install pycryptodome --break-system-packages
+python3 -m pip install uwsgi
+# Launch the HTTP service:
+uwsgi --http :9090 --wsgi-file docs/uwsgi.py
+```
 
 ## License/Copyright
 
 See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.
 
-Copyright (C) 2024 Brigitte Bigi, CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France
+Copyright (C) 2024-2025 Brigitte Bigi, CNRS, 
+Laboratoire Parole et Langage, Aix-en-Provence, France
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -251,7 +281,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * License changed to AGPL, v3.
 
 
-- master branch - Version 0.5:
+- Version 0.5:
 
     * A `resample()` function is implemented
     * The `po` folder migrated into 'audioopy' in order to be included to the whl
@@ -263,8 +293,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * Test coverage is 79%
 
 
-- develop branch - Version 0.6:
+- master branch - Version 0.6:
 
     * Increased tests coverage (current: 82%)
     * Corrected bugs in 'mul' and 'bias' of ChannelFormatter()
-
+    * The documentation makes use of Clamming-2.0 and Whakerexa-1.0.

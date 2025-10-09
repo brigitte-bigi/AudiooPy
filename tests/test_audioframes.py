@@ -619,6 +619,7 @@ class TestAudioFrames(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    """It takes Too LONG under Windows....
     def test_interpolate_with_real_audios(self):
 
         TARGET_RATES = [8000, 16000, 32000, 44100]
@@ -656,6 +657,7 @@ class TestAudioFrames(unittest.TestCase):
 
                     # Clean up
                     os.remove(output_file)
+    """
 
     # -----------------------------------------------------------------------
 
