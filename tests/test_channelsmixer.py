@@ -1,6 +1,7 @@
 """
 :filename: tests.test_channelsmixer.py
-:author: Nicolas Chazeau, Brigitte Bigi
+:author: Brigitte Bigi
+:contributor: Nicolas Chazeau
 :contact: contact@sppas.org
 :summary: Test of the channel mixer.
 
@@ -8,7 +9,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.

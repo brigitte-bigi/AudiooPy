@@ -1,23 +1,17 @@
 # -*- coding: UTF-8 -*-
 """
 :filename: aio.audiofactory.py
-:author: Nicolas Chazeau, Brigitte Bigi
+:author: Brigitte Bigi
+:contributor: Nicolas Chazeau
 :contact: contact@sppas.org
 :summary: Factory class for creating an AudioPCM.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024-2025  Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.

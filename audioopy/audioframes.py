@@ -1,15 +1,17 @@
 # -*- coding: UTF-8 -*-
 """
-:filename: audioframes.py
-:authors: Nicolas Chazeau, Brigitte Bigi
+:filename: audioopy.audioframes.py
+:author: Brigitte Bigi
+:contributor: Nicolas Chazeau
 :contact: contact@sppas.org
 :summary: Manipulate frames of an Audio()
 
-.. _This file is part of AudiooPy:
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
