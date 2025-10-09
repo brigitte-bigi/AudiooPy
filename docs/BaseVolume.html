@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html>
+
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+            <title>AudiooPy doc</title>
+            <link rel="logo icon" href="./statics/audioopy32x32.ico" />
+            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/wexa.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/book.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
+
+            <script src="./Whakerexa-1.0/wexa_statics/js/wexa.js" type="module"></script>
+            <script src="./Whakerexa-1.0/wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
+            <script src="./Whakerexa-1.0/wexa_statics/js/book.js" type="application/javascript"></script>
+            <script type="module">
+                window.Wexa.OnLoadManager.addLoadFunction(() => {
+                    let book = new Book("main-content");
+                    book.fill_table(false);
+                });
+            </script>
+       </head>
+       
+       <body class="light">
+        <header>
+
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+                Go to main content
+            </a>
+            <nav>
+                <ul>
+                    <li>
+                        <button role="menuitem" class="print-off" onclick="AccessibilityManager.switch_contrast_scheme()" aria-label="Change contrast">
+                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="print-off" role="menuitem" onclick="AccessibilityManager.switch_color_scheme()" aria-label="Change theme color" >
+                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        
+    <h1>AudiooPy 0.6</h1>
+        <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    </header>
+    <nav id="nav-book" class="side-nav">
+    <h1>AudiooPy 0.6</h1>
+    <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    <ul>
+<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="ChannelMixer.html"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" href="AudioVolume.html"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
+    </ul>
+    <h2>Table of Contents</h2>
+    <ul id="toc"></ul>
+    <hr>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
+</nav>
+    <main id="main-content">
+    <section id="#audioopy">    <h1>Module audioopy</h1>
+<section id="#BaseVolume">
+<h2>Class BaseVolume</h2>
+
+<section>
+<h3 id="#description_BaseVolume">Description</h3>
+    <article class="docstring">
+<p><em>A base class to estimate the rms - root-mean-square.</em></p>
+
+<p>It provides a framework for estimating and analyzing the volume (rms)
+of a signal over a specified window length. It includes methods to
+calculate various statistical measures such as mean, median, variance,
+standard deviation, and z-scores of the volume values.</p>
+
+<p>The main functionalities of the BaseVolume class include:</p>
+
+<ul>
+<li>Estimating the volume (RMS) of a signal.</li>
+<li>Calculating statistical measures such as mean, median, variance,
+standard deviation, and z-scores.</li>
+<li>Providing access to individual volume values and the entire list of volumes.</li>
+</ul>
+
+<h5>Example</h5>
+
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">bv</span> <span class="o">=</span> <span class="n">BaseVolume</span><span class="p">(</span><span class="n">win_len</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">bv</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">bv</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+ <span class="o">&gt;</span> <span class="mf">0.3</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">bv</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+ <span class="o">&gt;</span> <span class="mf">0.5</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">bv</span><span class="o">.</span><span class="n">zscores</span><span class="p">())</span>
+ <span class="o">&gt;</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.2649110640673518</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6324555320336759</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.6324555320336759</span><span class="p">,</span> <span class="mf">1.2649110640673518</span><span class="p">]</span>
+</code></pre></div>
+
+    </article>
+</section>
+<section>
+<h3 id="#constructor_BaseVolume">Constructor</h3>
+    <article class="docstring">
+<p><em>Create a BaseVolume instance.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>win_len</strong>: (<em>float</em>) Size of the window (in seconds)</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>ValueError</em>: if win_len is not a float</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a BaseVolume instance.</span>
+
+<span class="sd">    :param win_len: (float) Size of the window (in seconds)</span>
+<span class="sd">    :raises: ValueError: if win_len is not a float</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span> <span class="o">=</span> <span class="mf">0.01</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">set_winlen</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#public_fct_BaseVolume">Public functions</h3>
+<h4>get_winlen</h4>
+
+    <article class="docstring">
+<p><em>Return the windows length used to estimate the volume values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Duration in seconds.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_winlen</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the windows length used to estimate the volume values.</span>
+
+<span class="sd">        :return: (float) Duration in seconds.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>set_winlen</h4>
+
+    <article class="docstring">
+<p><em>Fix the windows length used to estimate the volume values.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>win_len</strong>: (<em>float</em>) Size of the window (in seconds)</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Assigned value for the window length.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_winlen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the windows length used to estimate the volume values.</span>
+
+<span class="sd">        :param win_len: (float) Size of the window (in seconds)</span>
+<span class="sd">        :return: (float) Assigned value for the window length.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">win_len</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
+    <span class="k">if</span> <span class="mf">0.002</span> <span class="o">&lt;=</span> <span class="n">win_len</span> <span class="o">&lt;=</span> <span class="mf">0.2</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span> <span class="o">=</span> <span class="n">win_len</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_winlen</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>volume</h4>
+
+    <article class="docstring">
+<p><em>Return the global volume value (rms).</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>)</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">volume</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the global volume value (rms).</span>
+
+<span class="sd">        :return: (float)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>volume_at</h4>
+
+    <article class="docstring">
+<p><em>Return the value of the volume at a given index.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>)</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>IndexError</em>: if index is out of range</li>
+</ul>
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>index</strong></li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">volume_at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the value of the volume at a given index.</span>
+
+<span class="sd">        :return: (float)</span>
+<span class="sd">        :raise: IndexError: if index is out of range</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>volumes</h4>
+
+    <article class="docstring">
+<p><em>Return the list of volume values (rms).</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>list</em> of <em>float</em>)</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">volumes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the list of volume values (rms).</span>
+
+<span class="sd">        :return: (list of float)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>len</h4>
+
+    <article class="docstring">
+<p><em>Return the number of RMS values that were estimated.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>int</em>)</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">len</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the number of RMS values that were estimated.</span>
+
+<span class="sd">        :return: (int)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>min</h4>
+
+    <article class="docstring">
+<p><em>Return the minimum of RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the min rms or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the minimum of RMS values.</span>
+
+<span class="sd">        :return: (float) Return the min rms or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>max</h4>
+
+    <article class="docstring">
+<p><em>Return the maximum of RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the max rms or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the maximum of RMS values.</span>
+
+<span class="sd">        :return: (float) Return the max rms or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>mean</h4>
+
+    <article class="docstring">
+<p><em>Return the mean of RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the mean rms or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the mean of RMS values.</span>
+
+<span class="sd">        :return: (float) Return the mean rms or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>median</h4>
+
+    <article class="docstring">
+<p><em>Return the median of RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the median rms or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the median of RMS values.</span>
+
+<span class="sd">        :return: (float) Return the median rms or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">middle</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">middle</span><span class="p">]</span>
+    <span class="n">newlist</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">newlist</span><span class="p">[</span><span class="n">middle</span><span class="p">]</span> <span class="o">+</span> <span class="n">newlist</span><span class="p">[</span><span class="n">middle</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mf">2.0</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>variance</h4>
+
+    <article class="docstring">
+<p><em>Return the real variance of RMS values.</em></p>
+
+<p>variance is 1/N * sum[(i-rms_mean)^2]</p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the variance or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">variance</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the real variance of RMS values.</span>
+
+<span class="sd">        variance is 1/N * sum[(i-rms_mean)^2]</span>
+
+<span class="sd">        :return: (float) Return the variance or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">rms_mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">((</span><span class="nb">pow</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">rms_mean</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">))</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">))</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>stdev</h4>
+
+    <article class="docstring">
+<p><em>Return the standard deviation of RMS values.</em></p>
+
+<p>stdev is sqrt(variance)</p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) Return the stdev or 0. if no values.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stdev</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the standard deviation of RMS values.</span>
+
+<span class="sd">        stdev is sqrt(variance)</span>
+
+<span class="sd">        :return: (float) Return the stdev or 0. if no values.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">variance</span><span class="p">())</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>coefvariation</h4>
+
+    <article class="docstring">
+<p><em>Return the coefficient of variation of RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>) coefficient of variation given as a percentage.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">coefvariation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the coefficient of variation of RMS values.</span>
+
+<span class="sd">        :return: (float) coefficient of variation given as a percentage.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">m</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">percent_mean</span> <span class="o">=</span> <span class="n">m</span> <span class="o">*</span> <span class="mf">100.0</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span> <span class="o">/</span> <span class="n">percent_mean</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>zscores</h4>
+
+    <article class="docstring">
+<p><em>Return the z-scores of RMS values.</em></p>
+
+<p>The z-score determines the relative location of a data value.</p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>list</em> of <em>float</em>)</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">zscores</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the z-scores of RMS values.</span>
+
+<span class="sd">        The z-score determines the relative location of a data value.</span>
+
+<span class="sd">        :return: (list of float)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">all_scores</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">stdev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">rms_value</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">):</span>
+        <span class="n">all_scores</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">rms_value</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">stdev</span>
+    <span class="k">return</span> <span class="n">all_scores</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>stderr</h4>
+
+    <article class="docstring">
+<p><em>Calculate the standard error of the RMS values.</em></p>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>float</em>)</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stderr</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the standard error of the RMS values.</span>
+
+<span class="sd">        :return: (float)</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stdev</span><span class="p">()</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)))</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#overloads_BaseVolume">Overloads</h3>
+<h4>__len__</h4>
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>__iter__</h4>
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">x</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>__getitem__</h4>
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+</section>    </section>    </main>
+    
+            <footer>
+                <p class="copyright">Copyright (C) 2024-2025  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+            </footer>
+        
+</body>
+</html>
