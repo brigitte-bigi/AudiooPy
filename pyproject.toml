@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Filename: pyproject.toml
-# Copyright: Copyright (c) 2024-2026 Brigitte Bigi, CNRS
+# Copyright: Copyright (C) 2024-2025  Brigitte Bigi, CNRS
 # License: AGPL, v3
 # Summary: Tom's Obvious Minimal Language - for AudiooPy library
 #
@@ -12,7 +12,7 @@
 
 [project]
     name = "AudiooPy"
-    version = "0.7"
+    version = "0.6"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
@@ -49,7 +49,7 @@
     docs = [
         "pygments",
         "markdown2",
-        "Clamming == 1.8"]
+        "Clamming == 2.0"]
     tests = [
         "coverage ~=7.3.0",
         "python-dotenv ~=1.0.0"]

@@ -1,14 +1,16 @@
 """
 :filename: audioopy.channelmixer.py
-:author: Nicolas Chazeau, Brigitte Bigi
+:author: Brigitte Bigi
+:contributor: Nicolas Chazeau
 :contact: contact@sppas.org
 :summary: A channel utility class to mix several channels in one.
 
-.. _This file is part of AudiooPy:
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.

@@ -61,7 +61,7 @@ opts_export.copyright = audioopy.__copyright__
 opts_export.url = 'https://sourceforge.net/projects/audioopy/'
 opts_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
-opts_export.wexa_statics = './wexa_statics'
+opts_export.wexa_statics = './Whakerexa-1.0/wexa_statics'
 opts_export.statics = './statics'
 # ... the theme must correspond to a statics/<theme>.css file
 opts_export.theme = 'light'

@@ -1,23 +1,17 @@
 # -*- coding: UTF-8 -*-
 """
 :filename: aio.__init__.py
-:author:   Nicolas Chazeau, Brigitte Bigi
-:contact:  contact@sppas.org
-:summary:  Readers and writers of audio data.
+:author: Brigitte Bigi
+:contributor: Nicolas Chazeau
+:contact: contact@sppas.org
+:summary: Readers and writers of audio data.
 
-.. _This file is part of SPPAS: https://sppas.org/
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
     ---------------------------------------------------------------------
 
-     ######   ########   ########      ###      ######
-    ##    ##  ##     ##  ##     ##    ## ##    ##    ##     the automatic
-    ##        ##     ##  ##     ##   ##   ##   ##            annotation
-     ######   ########   ########   ##     ##   ######        and
-          ##  ##         ##         #########        ##        analysis
-    ##    ##  ##         ##         ##     ##  ##    ##         of speech
-     ######   ##         ##         ##     ##   ######
-
-    Copyright (C) 2011-2024  Brigitte Bigi
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.

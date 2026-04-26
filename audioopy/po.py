@@ -1,14 +1,15 @@
 # -*- coding: UTF-8 -*-
 """
-:filename: po.py
+:filename: audioopy.po.py
 :author: Brigitte Bigi
 :contact: contact@sppas.org
 :summary: Translation system based on gettext with po/mo files.
 
-.. _This file is part of AudiooPy
+.. _This file was initially part of SPPAS: <https://sppas.org>
+.. _This file is now part of AudiooPy:
 ..
 
-    Copyright (C) 2024  Brigitte Bigi
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.

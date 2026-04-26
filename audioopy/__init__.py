@@ -8,7 +8,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Public License, version 3.
@@ -46,8 +46,8 @@ import audioopy.ipus
 import audioopy.aio
 
 __author__ = "Brigitte Bigi"
-__copyright__ = "Copyright (C) 2024 Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France"
-__version__ = "0.5"
+__copyright__ = "Copyright (C) 2024-2025  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France"
+__version__ = "0.6"
 __all__ = [
     "AudioPCM",
     "AudioFrames",

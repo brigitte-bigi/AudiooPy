@@ -6,10 +6,9 @@
 */*/__pycache__*
 */*/*/__pycache__*
 build
-venv
 dist/*
-docs/*
 tests/tmp
 *.egg-info
 tests/.coverage
 .scannerwork
+.venv
