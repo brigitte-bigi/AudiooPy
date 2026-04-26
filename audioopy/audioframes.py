@@ -45,6 +45,10 @@ from .audioopyexc import FrameRateError
 
 # ---------------------------------------------------------------------------
 
+# Pre-compiled struct formats for bulk pack/unpack (1, 2, 4 bytes per sample).
+# Keyed by sampwidth; value is the struct format character.
+_FMT_CHAR = {1: 'b', 2: 'h', 4: 'l'}
+
 
 def gcd(a, b):
     """Return the greatest common divisor."""
@@ -73,7 +77,7 @@ class AudioFrames(object):
     (1,5)
 
     Supported sample width is only either 1 (8bits) or 2 (16bits) or 4 (32bits).
-    
+
     Note that operations such as rms() or mul() make no distinction between
     mono and stereo fragments, i.e. all samples are treated equal. If this is
     a problem the stereo fragment should be split into two mono fragments first
@@ -199,7 +203,6 @@ class AudioFrames(object):
         :raises: IndexError: Invalid sample index.
 
         """
-        # Deprecated: return audioop.getsample(self._frames, self._sampwidth, int(i))
         start = i * self._sampwidth
         end = start + self._sampwidth
         if end > len(self._frames):
@@ -214,38 +217,27 @@ class AudioFrames(object):
         :return: (int, int) Min and max amplitude values, or (0,0) if empty frames.
 
         """
-        if len(self._frames) > 0:
-            # Deprecated: return audioop.minmax(self._frames, self._sampwidth)
-            val_min = self.get_maxval(self._sampwidth)
-            val_max = self.get_minval(self._sampwidth)
-            for i in range(len(self._frames) // self._sampwidth):
-                val = self.get_sample(i)
-                if val > val_max:
-                    val_max = val
-                if val < val_min:
-                    val_min = val
-            return val_min, val_max
-        return 0, 0
+        if not self._frames:
+            return 0, 0
+        samples = self._unpack_samples()
+        return min(samples), max(samples)
 
     # -----------------------------------------------------------------------
 
     def min(self):
         """Return the minimum of the values of all samples in the frames."""
-        # Deprecated: return audioop.minmax(self._frames, self._sampwidth)[0]
         return self.minmax()[0]
 
     # -----------------------------------------------------------------------
 
     def max(self):
         """Return the maximum of the values of all samples in the frames."""
-        # Deprecated: return audioop.minmax(self._frames, self._sampwidth)[1]
         return self.minmax()[1]
 
     # -----------------------------------------------------------------------
 
     def absmax(self):
         """Return the maximum of the *absolute value* of all samples in the frames."""
-        # Deprecated: return audioop.max(self._frames, self._sampwidth)
         val_min, val_max = self.minmax()
         return max(abs(val_min), abs(val_max))
 
@@ -257,15 +249,10 @@ class AudioFrames(object):
         :return: (float) Average value rounded to 2 digits.
 
         """
-        # Deprecated: return audioop.avg(self._frames, self._sampwidth)
-        if len(self._frames) == 0:
+        if not self._frames:
             return 0
-        samples_sum = 0.
-        nb_samples = len(self._frames) / self._sampwidth
-        for i in range(int(nb_samples)):
-            samples_sum += self.get_sample(i)
-
-        return round(samples_sum / nb_samples, 2)
+        samples = self._unpack_samples()
+        return round(sum(samples) / len(samples), 2)
 
     # -----------------------------------------------------------------------
 
@@ -275,17 +262,11 @@ class AudioFrames(object):
         :return: (float) sqrt(sum(S_i^2) / n) rounded to 2 digits
 
         """
-        if len(self._frames) == 0:
+        if not self._frames:
             return 0.
-
-        # Deprecated: return audioop.rms(self._frames, self._sampwidth)
-        square_sum = 0.
-        nb_samples = len(self._frames) / self._sampwidth
-        for i in range(int(nb_samples)):
-            val = self.get_sample(i)
-            square_sum += (val*val)
-
-        return round(math.sqrt(square_sum / nb_samples), 2)
+        samples = self._unpack_samples()
+        n = len(samples)
+        return round(math.sqrt(sum(s * s for s in samples) / n), 2)
 
     # -----------------------------------------------------------------------
 
@@ -295,16 +276,16 @@ class AudioFrames(object):
         :return: (int) Number of zero crossing or -1 if empty frames
 
         """
-        # Deprecated: return audioop.cross(self._frames, self._sampwidth)
+        samples = self._unpack_samples()
+        if not samples:
+            return -1
         n_cross = -1
-        prev_val = 17  # Anything but 0 or 1.
-        for i in range(len(self._frames) // self._sampwidth):
-            # The sample is a negative value?
-            val = self.get_sample(i) < 0
-            # Compare to the previous sample value: if changed, there's a cross.
-            if val != prev_val:
+        prev_neg = 17  # sentinel: neither True nor False
+        for s in samples:
+            neg = s < 0
+            if neg != prev_neg:
                 n_cross += 1
-            prev_val = val
+            prev_neg = neg
         return n_cross
 
     # -----------------------------------------------------------------------
@@ -318,12 +299,8 @@ class AudioFrames(object):
         """
         max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
         min_val = int(AudioFrames.get_minval(self._sampwidth) * float(factor))
-        n_clip = 0
-        for i in range(len(self._frames) // self._sampwidth):
-            val = self.get_sample(i)
-            if val >= max_val or val <= min_val:
-                n_clip += 1
-        return n_clip
+        samples = self._unpack_samples()
+        return sum(1 for s in samples if s >= max_val or s <= min_val)
 
     # -----------------------------------------------------------------------
 
@@ -337,9 +314,10 @@ class AudioFrames(object):
         :return: (float) clipping rate value. To be multiplied by 100 to get the percentage!
 
         """
-        if len(self._frames) == 0:
+        if not self._frames:
             return 0.
-        return float(self.clip(factor)) / (len(self._frames) // self._sampwidth)
+        n = len(self._frames) // self._sampwidth
+        return float(self.clip(factor)) / n
 
     # -----------------------------------------------------------------------
     # Getters returning frames, as bytes.
@@ -380,16 +358,12 @@ class AudioFrames(object):
         """
         if self._sampwidth != 2:
             raise SampleWidthError(self._sampwidth)
-        n = len(self._frames) // 2
-        sum_ri_2 = 0.0
-        sum_aij_ri = 0.0
-        for i in range(n):
-            r = reference.get_sample(i)
-            sum_ri_2 += r * r
-            sum_aij_ri += self.get_sample(i) * r
+        s1 = self._unpack_samples()
+        s2 = reference._unpack_samples()
+        sum_ri_2 = sum(r * r for r in s2)
         if sum_ri_2 < 1e-10:
             return 0.0
-        return sum_aij_ri / sum_ri_2
+        return sum(a * r for a, r in zip(s1, s2)) / sum_ri_2
 
     # -----------------------------------------------------------------------
 
@@ -399,11 +373,8 @@ class AudioFrames(object):
         :return: (bytes) reversed frames
 
         """
-        n = len(self._frames) // self._sampwidth
-        result = self.__zero_frames()
-        for i in range(n):
-            result[n - 1 - i] = self.__sample_to_frame(self.get_sample(i))
-        return b"".join(result)
+        samples = self._unpack_samples()
+        return self._pack_samples(samples[::-1])
 
     # -----------------------------------------------------------------------
 
@@ -417,22 +388,14 @@ class AudioFrames(object):
         :return: (bytes) converted frames
 
         """
-        if len(self._frames) == 0:
+        if not self._frames:
             return b""
         factor = float(factor)
-        # Deprecated: return audioop.mul(self._frames, self._sampwidth, factor)
-
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
-        mul_frames = self.__zero_frames()
-
-        # Multiply each sample, providing clipping.
-        for i in range(len(self._frames) // self._sampwidth):
-            val = float(self.get_sample(i))
-            mul_val = max(val_min, min(val_max, int(val * factor)))
-            mul_frames[i] = self.__sample_to_frame(mul_val)
-
-        return b"".join(mul_frames)
+        samples = self._unpack_samples()
+        out = [max(val_min, min(val_max, int(s * factor))) for s in samples]
+        return self._pack_samples(out)
 
     # -----------------------------------------------------------------------
 
@@ -446,23 +409,14 @@ class AudioFrames(object):
         :return: (str) converted frames
 
         """
-        if len(self._frames) == 0:
+        if not self._frames:
             return b""
         value = int(value)
-        # Deprecated: return audioop.bias(self._frames, self._sampwidth, value)
-        # Difference with our: audioop wraps around in case of overflow
-
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
-        mul_frames = self.__zero_frames()
-
-        # Multiply each sample, providing clipping.
-        for i in range(len(self._frames) // self._sampwidth):
-            val = self.get_sample(i)
-            mul_val = max(val_min, min(val_max, val + value))
-            mul_frames[i] = self.__sample_to_frame(mul_val)
-
-        return b"".join(mul_frames)
+        samples = self._unpack_samples()
+        out = [max(val_min, min(val_max, s + value)) for s in samples]
+        return self._pack_samples(out)
 
     # -----------------------------------------------------------------------
 
@@ -476,26 +430,13 @@ class AudioFrames(object):
         """
         if size not in (1, 2, 4):
             raise SampleWidthError(size)
-        # Deprecated: return audioop.lin2lin(self._frames, self._sampwidth, size)
-
-        # List of '0' values
-        zero_byte = b"\x00" * size
-        size_frames = [zero_byte] * (len(self._frames) // self._sampwidth)
-
-        # Get actual sample, and turn into a frame of new size
-        for i in range(len(self._frames) // self._sampwidth):
-            # Get sample and force it to 32 bits.
-            val = self.get_sample(i)
-            val = val << ((4 - self._sampwidth)*8)
-            # Turn sample into the expected size and convert back to frames
-            if size == 2:
-                size_frames[i] = struct.pack("<h", val >> 16)
-            elif size == 4:
-                size_frames[i] = struct.pack("<l", val)
-            elif size == 1:
-                size_frames[i] = struct.pack("<b", val >> 24)
-
-        return b"".join(size_frames)
+        samples = self._unpack_samples()
+        shift_in = (4 - self._sampwidth) * 8   # normalise to 32 bits
+        shift_out = {1: 24, 2: 16, 4: 0}[size]  # truncate to target width
+        fmt_char = _FMT_CHAR[size]
+        n = len(samples)
+        out = [(s << shift_in) >> shift_out for s in samples]
+        return struct.pack('<%d%s' % (n, fmt_char), *out)
 
     # -----------------------------------------------------------------------
 
@@ -510,7 +451,7 @@ class AudioFrames(object):
         :raise: NotImplementedError: can't resample from in_rate to out_rate
 
         """
-        if len(self._frames) == 0:
+        if not self._frames:
             return b""
         in_rate = int(in_rate)
         out_rate = int(out_rate)
@@ -617,8 +558,6 @@ class AudioFrames(object):
         # Process the frames
         input_idx = 0
         output_idx = 0
-        # d_accumulator = -out_nsamples  # 'audioop' solution but one frame is missing in the result
-        # d_accumulator = 0              # one extra frame in the result
         d_accumulator = -in_nsamples
 
         while input_idx < num_frames:
@@ -634,7 +573,7 @@ class AudioFrames(object):
                             cur_i[chan] = self.__frame_to_sample(frame)
                             # Simple filtering: implements a simple digital filter
                             cur_i[chan] = (weightA * cur_i[chan] + weightB * prev_i[chan]) // (weightA + weightB)
-                    except:
+                    except Exception:
                         pass
                 input_idx += 1
                 d_accumulator += out_nsamples
@@ -700,16 +639,15 @@ class AudioFrames(object):
         zero_byte = b"\x00" * self._sampwidth
         size_frames = [zero_byte] * out_nsamples
 
-        # Get actual sample(s), and reduce into the new expected nb of samples.
-        # Implemented solution:
-        #   - add "in_n" samples into a buffer from frames, then, reduce the buffer to "out_n" samples.
-        #   - do it again until the end of the frames is reached.
+        # Bulk-unpack all samples once instead of per-sample get_sample() calls.
+        all_samples = self._unpack_samples()
+
         in_buffer = [0] * in_n
         cur_n = 0
         i = 0
         while i < in_nsamples:
             # Fill-in buffer. Get sample from frames.
-            in_buffer[cur_n] = self.get_sample(i)
+            in_buffer[cur_n] = all_samples[i]
             cur_n = cur_n + 1
             i = i + 1
 
@@ -755,14 +693,14 @@ class AudioFrames(object):
             down = [0] * n
             # One sample over x is kept. No approximation needed.
             step = len(samples) // n
-            buffer = list()
+            buffer = []
             cur = 0
             for i in range(len(samples) + 1):
                 if len(buffer) == step:
                     # Full buffer is full.
                     # --> interpolation method is 'average' ...
                     down[cur] = int(sum(buffer) / len(buffer))
-                    buffer = list()
+                    buffer = []
                     cur = cur + 1
                 if i < len(samples):
                     buffer.append(samples[i])
@@ -787,12 +725,10 @@ class AudioFrames(object):
         """
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
-        n = len(self._frames) // self._sampwidth
-        result = self.__zero_frames()
-        for i in range(n):
-            val = self.get_sample(i) + other.get_sample(i)
-            result[i] = self.__sample_to_frame(max(val_min, min(val_max, val)))
-        return b"".join(result)
+        s1 = self._unpack_samples()
+        s2 = other._unpack_samples()
+        out = [max(val_min, min(val_max, a + b)) for a, b in zip(s1, s2)]
+        return self._pack_samples(out)
 
     # -----------------------------------------------------------------------
 
@@ -805,17 +741,17 @@ class AudioFrames(object):
         :return: (int) average peak-to-peak amplitude, or 0 if flat/empty.
 
         """
-        n = len(self._frames) // self._sampwidth
+        samples = self._unpack_samples()
+        n = len(samples)
         if n < 2:
             return 0
-        prevval = self.get_sample(0)
+        prevval = samples[0]
         prevdiff = 17  # anything != 0
         prevextreme = 0
         prevextreme_valid = False
         total = 0.0
         count = 0
-        for i in range(1, n):
-            val = self.get_sample(i)
+        for val in samples[1:]:
             diff = val - prevval
             if diff * prevdiff < 0:
                 extreme = prevval
@@ -840,16 +776,16 @@ class AudioFrames(object):
         :return: (int) maximum peak-to-peak amplitude, or 0 if flat/empty.
 
         """
-        n = len(self._frames) // self._sampwidth
+        samples = self._unpack_samples()
+        n = len(samples)
         if n < 2:
             return 0
-        prevval = self.get_sample(0)
+        prevval = samples[0]
         prevdiff = 17
         prevextreme = 0
         prevextreme_valid = False
         max_pp = 0
-        for i in range(1, n):
-            val = self.get_sample(i)
+        for val in samples[1:]:
             diff = val - prevval
             if diff * prevdiff < 0:
                 extreme = prevval
@@ -880,24 +816,22 @@ class AudioFrames(object):
         """
         if self._sampwidth != 2:
             raise SampleWidthError(self._sampwidth)
-        n_frag = len(self._frames) // 2
-        n_ref = len(reference._frames) // 2
+        s_frag = self._unpack_samples()
+        s_ref = reference._unpack_samples()
+        n_frag = len(s_frag)
+        n_ref = len(s_ref)
         if n_ref == 0 or n_frag < n_ref:
             return (0, 0.0)
-        sum_ri_2 = sum(reference.get_sample(j) ** 2 for j in range(n_ref))
+        sum_ri_2 = sum(r * r for r in s_ref)
         if sum_ri_2 < 1e-10:
             return (0, 0.0)
         best_offset = 0
         best_error = float('inf')
         best_factor = 0.0
         for i in range(n_frag - n_ref + 1):
-            sum_aij_2 = 0.0
-            sum_aij_ri = 0.0
-            for j in range(n_ref):
-                a = self.get_sample(i + j)
-                r = reference.get_sample(j)
-                sum_aij_2 += a * a
-                sum_aij_ri += a * r
+            window = s_frag[i:i + n_ref]
+            sum_aij_2 = sum(a * a for a in window)
+            sum_aij_ri = sum(a * r for a, r in zip(window, s_ref))
             factor = sum_aij_ri / sum_ri_2
             error = sum_aij_2 - sum_aij_ri * sum_aij_ri / sum_ri_2
             if error < best_error:
@@ -922,15 +856,16 @@ class AudioFrames(object):
         """
         if self._sampwidth != 2:
             raise SampleWidthError(self._sampwidth)
-        n = len(self._frames) // 2
+        samples = self._unpack_samples()
+        n = len(samples)
         length = int(length)
         if length <= 0 or n < length:
             raise ValueError("length {} out of range for {} samples".format(length, n))
-        energy = sum(self.get_sample(i) ** 2 for i in range(length))
+        energy = sum(s * s for s in samples[:length])
         best_energy = energy
         best_offset = 0
         for i in range(1, n - length + 1):
-            energy += self.get_sample(i + length - 1) ** 2 - self.get_sample(i - 1) ** 2
+            energy += samples[i + length - 1] ** 2 - samples[i - 1] ** 2
             if energy > best_energy:
                 best_energy = energy
                 best_offset = i
@@ -956,13 +891,12 @@ class AudioFrames(object):
         rfactor = float(rfactor)
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
-        n = len(self._frames) // (self._sampwidth * 2)
-        zero_byte = b"\x00" * self._sampwidth
-        result = [zero_byte] * n
-        for i in range(n):
-            val = self.get_sample(i * 2) * lfactor + self.get_sample(i * 2 + 1) * rfactor
-            result[i] = self.__sample_to_frame(int(max(val_min, min(val_max, val))))
-        return b"".join(result)
+        samples = self._unpack_samples()
+        n = len(samples) // 2
+        fmt_char = _FMT_CHAR[self._sampwidth]
+        out = [int(max(val_min, min(val_max, samples[i * 2] * lfactor + samples[i * 2 + 1] * rfactor)))
+               for i in range(n)]
+        return struct.pack('<%d%s' % (n, fmt_char), *out)
 
     # -----------------------------------------------------------------------
 
@@ -984,14 +918,14 @@ class AudioFrames(object):
         rfactor = float(rfactor)
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
-        n = len(self._frames) // self._sampwidth
-        zero_byte = b"\x00" * self._sampwidth
-        result = [zero_byte] * (n * 2)
-        for i in range(n):
-            val = self.get_sample(i)
-            result[i * 2] = self.__sample_to_frame(int(max(val_min, min(val_max, val * lfactor))))
-            result[i * 2 + 1] = self.__sample_to_frame(int(max(val_min, min(val_max, val * rfactor))))
-        return b"".join(result)
+        samples = self._unpack_samples()
+        fmt_char = _FMT_CHAR[self._sampwidth]
+        n = len(samples)
+        out = [0] * (n * 2)
+        for i, s in enumerate(samples):
+            out[i * 2] = int(max(val_min, min(val_max, s * lfactor)))
+            out[i * 2 + 1] = int(max(val_min, min(val_max, s * rfactor)))
+        return struct.pack('<%d%s' % (n * 2, fmt_char), *out)
 
     # -----------------------------------------------------------------------
     # µ-law codec (ITU-T G.711)
@@ -1024,10 +958,10 @@ class AudioFrames(object):
         """
         if self._sampwidth != 2:
             raise SampleWidthError(self._sampwidth)
-        n = len(self._frames) // 2
+        samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+        n = len(samples)
         result = bytearray(n)
-        for i in range(n):
-            pcm = self.get_sample(i)
+        for i, pcm in enumerate(samples):
             if pcm < 0:
                 pcm = self._ULAW_BIAS - pcm
                 mask = 0x7F
@@ -1053,20 +987,21 @@ class AudioFrames(object):
         """
         if out_sampwidth not in (1, 2, 4):
             raise SampleWidthError(out_sampwidth)
+        fmt_char = _FMT_CHAR[out_sampwidth]
         n = len(self._frames)
-        result = [b"\x00" * out_sampwidth] * n
+        out = [0] * n
         for i in range(n):
             u_val = (~self._frames[i]) & 0xFF
             t = ((u_val & 0x0F) << 3) + self._ULAW_BIAS
             t <<= (u_val & 0x70) >> 4
             linear = self._ULAW_BIAS - t if (u_val & 0x80) else t - self._ULAW_BIAS
             if out_sampwidth == 1:
-                result[i] = struct.pack("<b", max(-128, min(127, linear >> 8)))
+                out[i] = max(-128, min(127, linear >> 8))
             elif out_sampwidth == 2:
-                result[i] = struct.pack("<h", max(-32768, min(32767, linear)))
+                out[i] = max(-32768, min(32767, linear))
             else:
-                result[i] = struct.pack("<l", linear << 16)
-        return b"".join(result)
+                out[i] = linear << 16
+        return struct.pack('<%d%s' % (n, fmt_char), *out)
 
     # -----------------------------------------------------------------------
     # a-law codec (ITU-T G.711)
@@ -1081,10 +1016,10 @@ class AudioFrames(object):
         """
         if self._sampwidth != 2:
             raise SampleWidthError(self._sampwidth)
-        n = len(self._frames) // 2
+        samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+        n = len(samples)
         result = bytearray(n)
-        for i in range(n):
-            pcm = self.get_sample(i)
+        for i, pcm in enumerate(samples):
             if pcm >= 0:
                 mask = 0xD5
             else:
@@ -1114,8 +1049,9 @@ class AudioFrames(object):
         """
         if out_sampwidth not in (1, 2, 4):
             raise SampleWidthError(out_sampwidth)
+        fmt_char = _FMT_CHAR[out_sampwidth]
         n = len(self._frames)
-        result = [b"\x00" * out_sampwidth] * n
+        out = [0] * n
         for i in range(n):
             a_val = self._frames[i] ^ 0x55
             t = (a_val & 0x0F) << 4
@@ -1128,12 +1064,12 @@ class AudioFrames(object):
                 t = (t + 0x108) << (seg - 1)
             linear = t if (a_val & 0x80) else -t
             if out_sampwidth == 1:
-                result[i] = struct.pack("<b", max(-128, min(127, linear >> 8)))
+                out[i] = max(-128, min(127, linear >> 8))
             elif out_sampwidth == 2:
-                result[i] = struct.pack("<h", max(-32768, min(32767, linear)))
+                out[i] = max(-32768, min(32767, linear))
             else:
-                result[i] = struct.pack("<l", linear << 16)
-        return b"".join(result)
+                out[i] = linear << 16
+        return struct.pack('<%d%s' % (n, fmt_char), *out)
 
     # -----------------------------------------------------------------------
     # IMA/DVI ADPCM codec
@@ -1202,13 +1138,14 @@ class AudioFrames(object):
             raise SampleWidthError(self._sampwidth)
         valpred, index = state if state is not None else (0, 0)
         index = max(0, min(88, index))
-        n = len(self._frames) // 2
+        samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+        n = len(samples)
         result = bytearray((n + 1) // 2)
         outputbuffer = 0
         bufferstep = False  # False = buffer low nibble; True = pack and flush
         out_idx = 0
-        for i in range(n):
-            diff = self.get_sample(i) - valpred
+        for pcm in samples:
+            diff = pcm - valpred
             sign = 8 if diff < 0 else 0
             delta, vpdiff = self._adpcm_quantize(abs(diff), self._ADPCM_STEP_TABLE[index])
             valpred = max(-32768, min(32767, valpred + (vpdiff if not sign else -vpdiff)))
@@ -1240,7 +1177,7 @@ class AudioFrames(object):
         valpred, index = state if state is not None else (0, 0)
         index = max(0, min(88, index))
         n = len(self._frames)
-        result = bytearray(n * 4)  # 2 samples per byte × 2 bytes per sample
+        out = [0] * (n * 2)
         out_idx = 0
         for i in range(n):
             byte = self._frames[i]
@@ -1250,12 +1187,35 @@ class AudioFrames(object):
                 vpdiff = self._adpcm_reconstruct(delta, step)
                 valpred = max(-32768, min(32767, valpred + (vpdiff if not (delta & 8) else -vpdiff)))
                 index = max(0, min(88, index + self._ADPCM_INDEX_TABLE[delta]))
-                result[out_idx:out_idx + 2] = struct.pack("<h", valpred)
-                out_idx += 2
-        return bytes(result), (valpred, index)
+                out[out_idx] = valpred
+                out_idx += 1
+        return struct.pack('<%dh' % len(out), *out), (valpred, index)
 
     # -----------------------------------------------------------------------
     # Private.
+    # -----------------------------------------------------------------------
+
+    def _unpack_samples(self):
+        """Bulk-unpack all samples from _frames in a single C-level call.
+
+        :return: (tuple of int) all sample values
+
+        """
+        n = len(self._frames) // self._sampwidth
+        return struct.unpack('<%d%s' % (n, _FMT_CHAR[self._sampwidth]), self._frames)
+
+    # -----------------------------------------------------------------------
+
+    def _pack_samples(self, samples):
+        """Bulk-pack sample values into bytes in a single C-level call.
+
+        :param samples: (sequence of int) sample values matching self._sampwidth
+        :return: (bytes)
+
+        """
+        n = len(samples)
+        return struct.pack('<%d%s' % (n, _FMT_CHAR[self._sampwidth]), *samples)
+
     # -----------------------------------------------------------------------
 
     def __frame_to_sample(self, frame):
@@ -1296,13 +1256,6 @@ class AudioFrames(object):
         elif self._sampwidth == 1:
             return struct.pack("<b", sample)
         return b""
-
-    # -----------------------------------------------------------------------
-
-    def __zero_frames(self):
-        """Return a list of frames with 0 bytes values."""
-        zero_byte = b"\x00" * self._sampwidth
-        return [zero_byte] * (len(self._frames) // self._sampwidth)
 
     # -----------------------------------------------------------------------
 

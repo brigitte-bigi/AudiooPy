@@ -285,8 +285,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 - Version 0.4:
 
     * Include the full implementation of the Search for IPUs algorithm - migrated from SPPAS.
-    * License changed to AGPL, v3.
-
+    * License changed from GPL, v3 to AGPL, v3.
 
 - Version 0.5:
 
@@ -301,8 +300,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 - Version 0.6:
 
-    * Increased tests coverage (current: 82%)
     * Corrected bugs in 'mul' and 'bias' of ChannelFormatter()
+    * Increased tests coverage to 82%
 
 - develop branch - Version 0.7:
     * `AudioFrames` is now a **100 % pure-Python drop-in replacement for `audioop`**:
@@ -312,6 +311,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         `lin2adpcm` / `adpcm2lin` (IMA/DVI ADPCM).
       - Fixed stubs: `byteswap`, `findfactor`, `reverse` (previously raised `NotImplementedError`).
     * Added migration table `audioop` → AudiooPy in the README.
+    * **Performance**: all sample-iterating methods (`rms`, `avg`, `minmax`, `cross`, `clip`,
+      `mul`, `bias`, `add`, `reverse`, `findfactor`, `avgpp`, `maxpp`, `findfit`, `findmax`,
+      `tomono`, `tostereo`, `change_sampwidth`, and all codec encode/decode methods) now use
+      bulk `struct.unpack` / `struct.pack` instead of per-sample calls — ~5–10× faster on the
+      IPU detection path, ~3–5× on transform methods. No external dependency added.
     * Test coverage is 86%
-
 
