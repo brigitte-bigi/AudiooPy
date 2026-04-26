@@ -9,7 +9,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024 Brigitte Bigi, CNRS
+    Copyright (C) 2024-2026 Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -33,6 +33,7 @@
 
 """
 
+import struct
 import unittest
 import os.path
 import wave
@@ -672,3 +673,338 @@ class TestAudioFrames(unittest.TestCase):
         # Assert the results are the same -- but they are different
         # self.assertEqual(interpolated_output, downsampled_output)
 
+    # -----------------------------------------------------------------------
+    # Tests for methods completing the audioop API
+    # -----------------------------------------------------------------------
+
+    def _s16(self, *values):
+        """Pack signed 16-bit values into bytes (little-endian)."""
+        return struct.pack("<%dh" % len(values), *values)
+
+    # -----------------------------------------------------------------------
+
+    def test_byteswap(self):
+        # sw=1: a byteswap of 1-byte samples is a no-op
+        audio = AudioFrames(b'\x01\x02\x03', 1, 1)
+        self.assertEqual(b'\x01\x02\x03', audio.byteswap())
+
+        # sw=2: each 2-byte chunk is reversed
+        audio = AudioFrames(b'\x01\x00\x02\x00', 2, 1)
+        self.assertEqual(b'\x00\x01\x00\x02', audio.byteswap())
+
+        # sw=4: each 4-byte chunk is reversed
+        audio = AudioFrames(b'\x01\x02\x03\x04', 4, 1)
+        self.assertEqual(b'\x04\x03\x02\x01', audio.byteswap())
+
+        # Applying twice gives back the original
+        orig = b'\x01\x00\x02\x00\x03\x00'
+        audio = AudioFrames(orig, 2, 1)
+        self.assertEqual(orig, AudioFrames(audio.byteswap(), 2, 1).byteswap())
+
+        # Empty
+        self.assertEqual(b'', AudioFrames(b'', 2, 1).byteswap())
+
+    # -----------------------------------------------------------------------
+
+    def test_reverse(self):
+        frames = self._s16(1, 2, 3, 4)
+        audio = AudioFrames(frames, 2, 1)
+        self.assertEqual(self._s16(4, 3, 2, 1), audio.reverse())
+
+        # Single sample: unchanged
+        audio = AudioFrames(self._s16(42), 2, 1)
+        self.assertEqual(self._s16(42), audio.reverse())
+
+        # Applying twice gives back the original
+        audio = AudioFrames(frames, 2, 1)
+        self.assertEqual(frames, AudioFrames(audio.reverse(), 2, 1).reverse())
+
+        # Empty
+        self.assertEqual(b'', AudioFrames(b'', 2, 1).reverse())
+
+        # Real audio file
+        af = AudioFrames(self.frames_1, 2, 1)
+        self.assertEqual(self.frames_1, AudioFrames(af.reverse(), 2, 1).reverse())
+
+    # -----------------------------------------------------------------------
+
+    def test_findfactor(self):
+        # Identical fragment: factor must be 1.0
+        frames = self._s16(1, 2, 3, 4)
+        audio = AudioFrames(frames, 2, 1)
+        self.assertAlmostEqual(1.0, audio.findfactor(audio), places=6)
+
+        # Reference = 2 × self: factor must be 0.5
+        ref = AudioFrames(self._s16(2, 4, 6, 8), 2, 1)
+        self.assertAlmostEqual(0.5, audio.findfactor(ref), places=6)
+
+        # Zero reference: must not raise, returns 0.0
+        zero = AudioFrames(self._s16(0, 0, 0, 0), 2, 1)
+        self.assertEqual(0.0, audio.findfactor(zero))
+
+        # Only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).findfactor(
+                AudioFrames(b'\x01\x00\x00\x00', 4, 1))
+
+    # -----------------------------------------------------------------------
+
+    def test_add(self):
+        a = AudioFrames(self._s16(1, 2, 3, 4), 2, 1)
+        b = AudioFrames(self._s16(1, 1, 1, 1), 2, 1)
+        self.assertEqual(self._s16(2, 3, 4, 5), a.add(b))
+
+        # Clipping on overflow (16-bit max = 32767)
+        a = AudioFrames(self._s16(32767), 2, 1)
+        b = AudioFrames(self._s16(1), 2, 1)
+        self.assertEqual(self._s16(32767), a.add(b))
+
+        # Clipping on underflow (16-bit min = -32768)
+        a = AudioFrames(self._s16(-32768), 2, 1)
+        b = AudioFrames(self._s16(-1), 2, 1)
+        self.assertEqual(self._s16(-32768), a.add(b))
+
+        # Adding zero leaves the signal unchanged
+        zero = AudioFrames(self._s16(0, 0, 0, 0), 2, 1)
+        a = AudioFrames(self._s16(1, 2, 3, 4), 2, 1)
+        self.assertEqual(self._s16(1, 2, 3, 4), a.add(zero))
+
+        # Empty
+        self.assertEqual(b'', AudioFrames(b'', 2, 1).add(AudioFrames(b'', 2, 1)))
+
+    # -----------------------------------------------------------------------
+
+    def test_avgpp(self):
+        # Flat signal: no extrema → 0
+        audio = AudioFrames(self._s16(100, 100, 100, 100), 2, 1)
+        self.assertEqual(0, audio.avgpp())
+
+        # Empty / single sample → 0
+        self.assertEqual(0, AudioFrames(b'', 2, 1).avgpp())
+        self.assertEqual(0, AudioFrames(self._s16(0), 2, 1).avgpp())
+
+        # Signal with regular ±100 oscillations:
+        # extrema at +100 and -100 → all peak-to-peak distances = 200 → avg = 200
+        vals = [0, 100, 0, -100, 0, 100, 0, -100, 0]
+        audio = AudioFrames(self._s16(*vals), 2, 1)
+        self.assertEqual(200, audio.avgpp())
+
+        # Real audio file must return a positive value
+        self.assertGreater(
+            AudioFrames(self.frames_1, self._sample_1.get_sampwidth()).avgpp(), 0)
+
+    # -----------------------------------------------------------------------
+
+    def test_maxpp(self):
+        # Flat signal → 0
+        audio = AudioFrames(self._s16(100, 100, 100, 100), 2, 1)
+        self.assertEqual(0, audio.maxpp())
+
+        # Empty / single sample → 0
+        self.assertEqual(0, AudioFrames(b'', 2, 1).maxpp())
+        self.assertEqual(0, AudioFrames(self._s16(0), 2, 1).maxpp())
+
+        # Regular ±100 oscillations → max peak-to-peak = 200
+        vals = [0, 100, 0, -100, 0, 100, 0, -100, 0]
+        audio = AudioFrames(self._s16(*vals), 2, 1)
+        self.assertEqual(200, audio.maxpp())
+
+        # Mixed amplitudes: one large excursion should dominate
+        vals = [0, 50, 0, -50, 0, 200, 0, -200, 0]
+        audio = AudioFrames(self._s16(*vals), 2, 1)
+        self.assertEqual(400, audio.maxpp())
+
+        # maxpp is always >= avgpp
+        af = AudioFrames(self.frames_1, self._sample_1.get_sampwidth())
+        self.assertGreaterEqual(af.maxpp(), af.avgpp())
+
+    # -----------------------------------------------------------------------
+
+    def test_findfit(self):
+        # Reference is a sub-slice of the fragment: must find offset=1, factor≈1.0
+        frag = AudioFrames(self._s16(1, 2, 3, 4, 5), 2, 1)
+        ref = AudioFrames(self._s16(2, 3), 2, 1)
+        offset, factor = frag.findfit(ref)
+        self.assertEqual(1, offset)
+        self.assertAlmostEqual(1.0, factor, places=5)
+
+        # Empty reference: must not raise
+        empty_ref = AudioFrames(b'', 2, 1)
+        offset, factor = frag.findfit(empty_ref)
+        self.assertEqual(0, offset)
+        self.assertAlmostEqual(0.0, factor, places=6)
+
+        # Only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).findfit(
+                AudioFrames(b'\x01\x00\x00\x00', 4, 1))
+
+    # -----------------------------------------------------------------------
+
+    def test_findmax(self):
+        # Highest energy is in the [4, 5] window (at offset 3)
+        # energies: [1²+0²=1, 0²+0²=0, 0²+4²=16, 4²+5²=41, 5²+0²=25, 0²+1²=1]
+        audio = AudioFrames(self._s16(1, 0, 0, 4, 5, 0, 1), 2, 1)
+        self.assertEqual(3, audio.findmax(2))
+
+        # Window covering the whole fragment
+        audio = AudioFrames(self._s16(1, 2, 3, 4), 2, 1)
+        self.assertEqual(0, audio.findmax(4))
+
+        # Invalid length raises ValueError
+        with self.assertRaises(ValueError):
+            audio.findmax(0)
+        with self.assertRaises(ValueError):
+            audio.findmax(10)
+
+        # Only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).findmax(1)
+
+    # -----------------------------------------------------------------------
+
+    def test_tomono(self):
+        # Stereo [L=100, R=200], equal factors → mono = 150
+        stereo = AudioFrames(self._s16(100, 200), 2, 2)
+        mono = AudioFrames(stereo.tomono(0.5, 0.5), 2, 1)
+        self.assertEqual(150, mono.get_sample(0))
+
+        # Silence: mono stays silent
+        stereo = AudioFrames(self._s16(0, 0), 2, 2)
+        mono = AudioFrames(stereo.tomono(1.0, 1.0), 2, 1)
+        self.assertEqual(0, mono.get_sample(0))
+
+        # Clipping: sum > 32767 must be clamped
+        stereo = AudioFrames(self._s16(32000, 32000), 2, 2)
+        mono = AudioFrames(stereo.tomono(1.0, 1.0), 2, 1)
+        self.assertEqual(32767, mono.get_sample(0))
+
+        # Must raise if not stereo
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(self._s16(1, 2), 2, 1).tomono(0.5, 0.5)
+
+    # -----------------------------------------------------------------------
+
+    def test_tostereo(self):
+        # Mono 100 → stereo [L=100, R=50]
+        mono = AudioFrames(self._s16(100), 2, 1)
+        stereo = AudioFrames(mono.tostereo(1.0, 0.5), 2, 2)
+        self.assertEqual(100, stereo.get_sample(0))  # left
+        self.assertEqual(50, stereo.get_sample(1))   # right
+
+        # Silence stays silent
+        mono = AudioFrames(self._s16(0), 2, 1)
+        stereo = AudioFrames(mono.tostereo(1.0, 1.0), 2, 2)
+        self.assertEqual(0, stereo.get_sample(0))
+        self.assertEqual(0, stereo.get_sample(1))
+
+        # tomono(tostereo) round-trip with equal factors
+        mono = AudioFrames(self._s16(1000, 2000, 3000), 2, 1)
+        stereo = AudioFrames(mono.tostereo(1.0, 1.0), 2, 2)
+        back = AudioFrames(stereo.tomono(0.5, 0.5), 2, 1)
+        for i in range(3):
+            self.assertEqual(mono.get_sample(i), back.get_sample(i))
+
+        # Must raise if not mono
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(self._s16(1, 2), 2, 2).tostereo(1.0, 1.0)
+
+    # -----------------------------------------------------------------------
+
+    def test_lin2ulaw_ulaw2lin(self):
+        # 0 encodes to 0xFF and decodes back to exactly 0
+        audio = AudioFrames(self._s16(0), 2, 1)
+        enc = audio.lin2ulaw()
+        self.assertEqual(b'\xff', enc)
+        self.assertEqual(0, AudioFrames(enc, 1, 1).ulaw2lin(2)[0:2] and
+                         struct.unpack('<h', AudioFrames(enc, 1, 1).ulaw2lin(2))[0])
+
+        # Round-trip: decoded value must be close to original (µ-law is lossy)
+        for pcm in (0, 256, 1000, 4096, 8192, -1000, -8192):
+            orig = AudioFrames(struct.pack('<h', pcm), 2, 1)
+            enc = orig.lin2ulaw()
+            dec = struct.unpack('<h', AudioFrames(enc, 1, 1).ulaw2lin(2))[0]
+            self.assertLess(abs(pcm - dec), 0.05 * max(abs(pcm), 1) + 256,
+                            msg="µ-law round-trip error too large for pcm=%d" % pcm)
+
+        # lin2ulaw only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).lin2ulaw()
+
+        # ulaw2lin invalid out_sampwidth raises
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\xff', 1, 1).ulaw2lin(3)
+
+    # -----------------------------------------------------------------------
+
+    def test_lin2alaw_alaw2lin(self):
+        # Round-trip: decoded value must be close to original (a-law is lossy)
+        for pcm in (0, 256, 1000, 4096, 8192, -1000, -8192):
+            orig = AudioFrames(struct.pack('<h', pcm), 2, 1)
+            enc = orig.lin2alaw()
+            self.assertEqual(1, len(enc))
+            dec = struct.unpack('<h', AudioFrames(enc, 1, 1).alaw2lin(2))[0]
+            # a-law has a larger quantisation step in high segments — allow 512 slack
+            self.assertLess(abs(pcm - dec), max(512, abs(pcm) * 0.1) + 512,
+                            msg="a-law round-trip error too large for pcm=%d" % pcm)
+
+        # lin2alaw only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).lin2alaw()
+
+        # alaw2lin invalid out_sampwidth raises
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x00', 1, 1).alaw2lin(3)
+
+    # -----------------------------------------------------------------------
+
+    def test_lin2adpcm_adpcm2lin(self):
+        # Even number of samples
+        pcm_vals = [0, 500, 1000, 1500, 2000, 1500, 1000, 500]
+        pcm = AudioFrames(self._s16(*pcm_vals), 2, 1)
+        adpcm_bytes, _ = pcm.lin2adpcm()
+        # 8 samples → 4 bytes (2 nibbles per byte)
+        self.assertEqual(4, len(adpcm_bytes))
+        back, _ = AudioFrames(adpcm_bytes, 1, 1).adpcm2lin(2, state=(0, 0))
+        # adpcm2lin produces 2 samples per byte → 8 samples = 16 bytes
+        self.assertEqual(16, len(back))
+
+        # Odd number of samples: 3 samples → 2 bytes
+        pcm3 = AudioFrames(self._s16(100, 200, 300), 2, 1)
+        adpcm3, _ = pcm3.lin2adpcm()
+        self.assertEqual(2, len(adpcm3))
+
+        # Constant signal converges: after a few samples the error must drop
+        pcm_const = AudioFrames(self._s16(*([1000] * 16)), 2, 1)
+        adpcm_c, _ = pcm_const.lin2adpcm()
+        back_c, _ = AudioFrames(adpcm_c, 1, 1).adpcm2lin(2, state=(0, 0))
+        decoded = [struct.unpack('<h', back_c[i*2:i*2+2])[0] for i in range(16)]
+        # Last few decoded samples must be very close to 1000
+        for val in decoded[-4:]:
+            self.assertLess(abs(val - 1000), 200,
+                            msg="ADPCM did not converge for constant signal")
+
+        # State chaining: encoding a long signal in two chunks must give the
+        # same result as encoding it in one pass
+        all_vals = list(range(0, 800, 50))  # 16 samples
+        pcm_full = AudioFrames(self._s16(*all_vals), 2, 1)
+        enc_full, _ = pcm_full.lin2adpcm()
+
+        half = len(all_vals) // 2
+        pcm_a = AudioFrames(self._s16(*all_vals[:half]), 2, 1)
+        pcm_b = AudioFrames(self._s16(*all_vals[half:]), 2, 1)
+        enc_a, st_a = pcm_a.lin2adpcm()
+        enc_b, _ = pcm_b.lin2adpcm(state=st_a)
+        self.assertEqual(enc_full, enc_a + enc_b)
+
+        # Only valid for sw=2
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x01\x00\x00\x00', 4, 1).lin2adpcm()
+        with self.assertRaises(SampleWidthError):
+            AudioFrames(b'\x00', 1, 1).adpcm2lin(out_sampwidth=4)
+
+
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    unittest.main()

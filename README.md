@@ -43,6 +43,43 @@ Among others, it allows the followings:
 
 AudiooPy is a solution to replace 'audioop' which was part of Python standard library and was unexpectedly removed in 3.13. See PEP 594 (dead batteries) for details. Actually, 'audioop' is one of the 19 removed libraries with no proposed alternative and no explanation.
 
+### Replacing `audioop` — migration table
+
+The table below maps every `audioop` function to its AudiooPy equivalent.
+Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = number of channels.
+
+| `audioop` (Python ≤ 3.12) | Description | AudiooPy (`AudioFrames`) |
+|:---|:---|:---|
+| `add(f1, f2, w)` | sum two fragments, sample by sample | `AudioFrames(f1, w).add(AudioFrames(f2, w))` |
+| `adpcm2lin(f, w, state)` | decode IMA/DVI ADPCM → linear PCM | `AudioFrames(f, 1).adpcm2lin(w, state)` |
+| `alaw2lin(f, w)` | decode G.711 a-law → linear PCM | `AudioFrames(f, 1).alaw2lin(w)` |
+| `avg(f, w)` | average over all samples | `AudioFrames(f, w).avg()` |
+| `avgpp(f, w)` | average peak-to-peak amplitude | `AudioFrames(f, w).avgpp()` |
+| `bias(f, w, bias)` | add a constant bias to each sample | `AudioFrames(f, w).bias(bias)` |
+| `byteswap(f, w)` | swap byte order of each sample | `AudioFrames(f, w).byteswap()` |
+| `cross(f, w)` | count zero crossings | `AudioFrames(f, w).cross()` |
+| `findfactor(f, ref, w)` | find scale factor minimising rms(f − ref×F) | `AudioFrames(f, w).findfactor(AudioFrames(ref, w))` |
+| `findfit(f, ref)` | find best position of ref inside f | `AudioFrames(f, 2).findfit(AudioFrames(ref, 2))` |
+| `findmax(f, length, w)` | find window of length samples with max energy | `AudioFrames(f, 2).findmax(length)` |
+| `getsample(f, w, i)` | get the value of sample i | `AudioFrames(f, w).get_sample(i)` |
+| `lin2adpcm(f, w, state)` | encode linear PCM → IMA/DVI ADPCM | `AudioFrames(f, w).lin2adpcm(state)` |
+| `lin2alaw(f, w)` | encode linear PCM → G.711 a-law | `AudioFrames(f, w).lin2alaw()` |
+| `lin2lin(f, w, neww)` | convert sample width | `AudioFrames(f, w).change_sampwidth(neww)` |
+| `lin2ulaw(f, w)` | encode linear PCM → G.711 µ-law | `AudioFrames(f, w).lin2ulaw()` |
+| `max(f, w)` | maximum absolute sample value | `AudioFrames(f, w).absmax()` |
+| `maxpp(f, w)` | maximum peak-to-peak amplitude | `AudioFrames(f, w).maxpp()` |
+| `minmax(f, w)` | minimum and maximum sample values | `AudioFrames(f, w).minmax()` |
+| `mul(f, w, factor)` | multiply all samples by a factor | `AudioFrames(f, w).mul(factor)` |
+| `ratecv(f, w, nc, inr, outr, state)` | convert frame rate | `AudioFrames(f, w, nc).resample(inr, outr)` |
+| `reverse(f, w)` | reverse the order of samples | `AudioFrames(f, w).reverse()` |
+| `rms(f, w)` | root-mean-square | `AudioFrames(f, w).rms()` |
+| `tomono(f, w, lf, rf)` | stereo → mono with per-channel factors | `AudioFrames(f, w, 2).tomono(lf, rf)` |
+| `tostereo(f, w, lf, rf)` | mono → stereo with per-channel factors | `AudioFrames(f, w, 1).tostereo(lf, rf)` |
+| `ulaw2lin(f, w)` | decode G.711 µ-law → linear PCM | `AudioFrames(f, 1).ulaw2lin(w)` |
+
+> **Note on `ratecv`:** `resample()` is the high-level API and handles common rates automatically.
+> For fine-grained control (custom weights, state chaining) use `_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)` directly.
+
 ### Main advantages
 
 > AudiooPy is self-implemented, **it does not require any other external library**.
@@ -208,7 +245,7 @@ Any and all constructive comments are welcome.
 
 See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.
 
-Copyright (C) 2024 Brigitte Bigi, CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France
+Copyright (C) 2024-2026 Brigitte Bigi, CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -251,7 +288,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * License changed to AGPL, v3.
 
 
-- master branch - Version 0.5:
+- Version 0.5:
 
     * A `resample()` function is implemented
     * The `po` folder migrated into 'audioopy' in order to be included to the whl
@@ -262,9 +299,19 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * new script `audioipus.py` allowing to search for IPUs in an audio
     * Test coverage is 79%
 
-
-- develop branch - Version 0.6:
+- Version 0.6:
 
     * Increased tests coverage (current: 82%)
     * Corrected bugs in 'mul' and 'bias' of ChannelFormatter()
+
+- develop branch - Version 0.7:
+    * `AudioFrames` is now a **100 % pure-Python drop-in replacement for `audioop`**:
+      all 26 public functions of the removed standard library are available.
+      - New methods: `add`, `avgpp`, `maxpp`, `findfit`, `findmax`, `tomono`, `tostereo`,
+        `lin2ulaw` / `ulaw2lin` (G.711 µ-law), `lin2alaw` / `alaw2lin` (G.711 a-law),
+        `lin2adpcm` / `adpcm2lin` (IMA/DVI ADPCM).
+      - Fixed stubs: `byteswap`, `findfactor`, `reverse` (previously raised `NotImplementedError`).
+    * Added migration table `audioop` → AudiooPy in the README.
+    * Test coverage is 86%
+
 

@@ -2,7 +2,7 @@
 -------------------------------------------------------------------------
 
 AudiooPy
-Copyright (C) 2024 Brigitte Bigi, CNRS
+Copyright (C) 2024-2026 Brigitte Bigi, CNRS
 Laboratoire Parole et Langage, Aix-en-Provence, France
 
 -------------------------------------------------------------------------
