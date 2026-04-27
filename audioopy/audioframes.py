@@ -448,7 +448,6 @@ class AudioFrames(object):
         :return: (bytes) the resampled audio frames.
         :raise: FrameRateError: invalid given in_rate
         :raise: FrameRateError: invalid given out_rate
-        :raise: NotImplementedError: can't resample from in_rate to out_rate
 
         """
         if len(self._frames) == 0:
@@ -462,18 +461,7 @@ class AudioFrames(object):
         if in_rate == out_rate:
             return self._frames
 
-        try:
-            frames = self._re_sample(in_rate, out_rate)
-            return frames
-        except NotImplementedError as e:
-            logging.warning("Deprecated. Since 'audioop' is removed of the Python standard library, "
-                            "re-sampling is not fully available from Python 3.13. ")
-            try:
-                # Python < 3.13
-                import audioop
-                return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
-            except ModuleNotFoundError:
-                raise e
+        return self._re_sample(in_rate, out_rate)
 
     # -----------------------------------------------------------------------
 
@@ -496,7 +484,10 @@ class AudioFrames(object):
         if AudioFrames._re_sample_valid_16kHz_rates(in_rate, out_rate) is False:
             frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
         else:
-            frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+            try:
+                frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+            except NotImplementedError:
+                frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
 
         return b"".join(frames_out)
 

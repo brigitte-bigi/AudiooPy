@@ -33,12 +33,21 @@
 
 """
 
+import struct
 import unittest
 import os.path
 
 from audioopy.aio import open as audio_open
+from audioopy.channel import Channel
 from audioopy.channelformatter import ChannelFormatter
 from audioopy.channelsmixer import ChannelMixer
+from audioopy.audioopyexc import MixChannelError
+
+
+def make_channel(nsamples=4, framerate=16000, sampwidth=2, value=100):
+    fmt = {1: 'b', 2: 'h', 4: 'i'}[sampwidth]
+    frames = struct.pack('<%d%s' % (nsamples, fmt), *([value] * nsamples))
+    return Channel(framerate, sampwidth, frames)
 
 # ---------------------------------------------------------------------------
 
@@ -83,3 +92,119 @@ class TestChannelsMixer(unittest.TestCase):
 
         self.assertEqual(newchannel.get_nframes(), mixer.get_channel(0).get_nframes())
         self.assertEqual(newchannel.get_nframes(), mixer.get_channel(1).get_nframes())
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestCheckChannels(unittest.TestCase):
+
+    def test_empty_raises(self):
+        mixer = ChannelMixer()
+        with self.assertRaises(MixChannelError):
+            mixer.check_channels()
+
+    def test_different_sampwidth_raises(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(sampwidth=2))
+        mixer.append_channel(make_channel(sampwidth=1))
+        with self.assertRaises(MixChannelError):
+            mixer.check_channels()
+
+    def test_different_framerate_raises(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(framerate=16000))
+        mixer.append_channel(make_channel(framerate=8000))
+        with self.assertRaises(MixChannelError):
+            mixer.check_channels()
+
+    def test_different_nframes_raises(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4))
+        mixer.append_channel(make_channel(nsamples=8))
+        with self.assertRaises(MixChannelError):
+            mixer.check_channels()
+
+    def test_conforming_channels_passes(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel())
+        mixer.append_channel(make_channel())
+        mixer.check_channels()   # must not raise
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestMixSampwidths(unittest.TestCase):
+
+    def _make_mixer(self, sampwidth, value_a=100, value_b=200):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=sampwidth, value=value_a))
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=sampwidth, value=value_b))
+        return mixer
+
+    def test_mix_sw2_output_type(self):
+        result = self._make_mixer(2).mix()
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_sampwidth(), 2)
+        self.assertEqual(result.get_nframes(), 4)
+
+    def test_mix_sw4(self):
+        result = self._make_mixer(4).mix()
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_sampwidth(), 4)
+        self.assertEqual(result.get_nframes(), 4)
+
+    def test_mix_sw1(self):
+        result = self._make_mixer(1, value_a=10, value_b=20).mix()
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_sampwidth(), 1)
+        self.assertEqual(result.get_nframes(), 4)
+
+    def test_mix_with_attenuator(self):
+        mixer = self._make_mixer(2, value_a=1000, value_b=1000)
+        result = mixer.mix(attenuator=0.5)
+        self.assertIsInstance(result, Channel)
+        # 0.5 × (1000 + 1000) = 1000, well within 16-bit range
+        from audioopy.audioframes import AudioFrames
+        af = AudioFrames(result.get_frames(result.get_nframes()), 2)
+        self.assertEqual(af.max(), 1000)
+
+    def test_mix_single_channel(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=42))
+        result = mixer.mix()
+        self.assertEqual(result.get_nframes(), 4)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestGetMinmax(unittest.TestCase):
+
+    def test_positive_values(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=500))
+        lo, hi = mixer.get_minmax()
+        self.assertEqual(lo, 0)
+        self.assertGreater(hi, 0)
+
+    def test_negative_values(self):
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=-300))
+        lo, hi = mixer.get_minmax()
+        self.assertLess(lo, 0)
+        self.assertEqual(hi, 0)
+
+    def test_mixed_values(self):
+        # channel A positive, channel B negative → mixed result spans both sides
+        mixer = ChannelMixer()
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=400), factor=1)
+        mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=-600), factor=1)
+        lo, hi = mixer.get_minmax()
+        self.assertIsInstance(lo, int)
+        self.assertIsInstance(hi, int)
+
+    def test_empty_raises(self):
+        with self.assertRaises(MixChannelError):
+            ChannelMixer().get_minmax()

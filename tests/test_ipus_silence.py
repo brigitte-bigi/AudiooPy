@@ -42,6 +42,42 @@ from audioopy.channel import Channel
 from audioopy.channelvolume import ChannelVolume
 from audioopy.ipus.channelsilences import ChannelSilences
 
+
+def make_synthetic_channel():
+    """Build the shared synthetic channel used by most tests.
+
+    8000 samples at 8kHz/sw=2:
+    - [0..1999]    silence
+    - [2000..2999] rising amplitude (speech onset)
+    - [3000..4999] loud ±1000 (core speech)
+    - [5000..5999] decaying amplitude (speech offset)
+    - [6000..7999] silence
+    """
+    samples = [0] * 8000
+    for i in range(2000, 3000):
+        samples[i] = (i - 2000) if i % 2 else -(i - 2000)
+    for i in range(3000, 5000):
+        samples[i] = 1000 if i % 2 else -1000
+    for j, i in enumerate(range(5000, 6000)):
+        samples[i] = (1000 - j) if i % 2 else -(1000 - j)
+    frames = b''.join(struct.pack('<h', s) for s in samples)
+    return Channel(framerate=8000, sampwidth=2, frames=frames)
+
+
+def make_mostly_loud_channel():
+    """Channel where most windows are loud and a few are silent.
+
+    Designed so that median(rms) > mean(rms), triggering the
+    'unexpected outlier' branch in fix_threshold_vol().
+
+    8000 samples at 8kHz, win_len=0.02 → 50 windows of 160 samples.
+    First 5 windows (800 samples) are silent, rest are ±1000.
+    mean ≈ 900, median = 1000 → median > mean.
+    """
+    samples = [0] * 800 + [1000 if i % 2 == 0 else -1000 for i in range(7200)]
+    frames = b''.join(struct.pack('<h', s) for s in samples)
+    return Channel(framerate=8000, sampwidth=2, frames=frames)
+
 # ---------------------------------------------------------------------------
 
 # English language -- recommended min sil duration = 0.250 seconds
@@ -284,3 +320,184 @@ class TestIntegrationSilences(unittest.TestCase):
         expected_tracks = [(110245, 203737), (212121, 371317), (405273, 526327), (553229, 602181),
                            (613647, 659069), (731615, 771965), (779683, 875601)]
         self.assertEqual(list(tracks), expected_tracks)
+
+# ---------------------------------------------------------------------------
+
+
+class TestSetSilencesEdgeCases(unittest.TestCase):
+    """Additional edge cases for set_silences not covered by existing tests."""
+
+    def setUp(self):
+        self.cs = ChannelSilences(make_synthetic_channel(), win_len=0.020)
+
+    def test_element_wrong_length_raises(self):
+        with self.assertRaises(TypeError):
+            self.cs.set_silences([(100, 200, 300)])   # 3 values instead of 2
+
+    def test_element_non_integer_raises(self):
+        with self.assertRaises(TypeError):
+            self.cs.set_silences([("a", "b")])
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestExtractTracksEdgeCases(unittest.TestCase):
+    """Edge cases of extract_tracks not exercised by the main test."""
+
+    def test_no_channel_returns_empty(self):
+        cs = ChannelSilences(None)
+        self.assertEqual(cs.extract_tracks(0.2, 0., 0.), [])
+
+    def test_last_segment_after_silence_becomes_track(self):
+        # Last silence ends before end-of-channel → a track must follow it.
+        channel = make_synthetic_channel()   # 8000 frames @ 8kHz
+        cs = ChannelSilences(channel)
+        # Two silences; the second ends at 5000, well before 8000
+        cs.set_silences([(0, 800), (2400, 5000)])
+        tracks = cs.extract_tracks(min_track_dur=0.1, shift_dur_start=0., shift_dur_end=0.)
+        # track from 800→2400 and track from 5000→8000
+        last = tracks[-1]
+        self.assertEqual(last[0], 5000)
+        self.assertEqual(last[1], 8000)
+
+    def test_no_silences_returns_single_full_track(self):
+        channel = make_synthetic_channel()
+        cs = ChannelSilences(channel)
+        cs.set_silences([])
+        tracks = cs.extract_tracks(min_track_dur=0.0, shift_dur_start=0., shift_dur_end=0.)
+        self.assertEqual(len(tracks), 1)
+        self.assertEqual(tracks[0], (0, channel.get_nframes()))
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestSearchSilencesEdgeCases(unittest.TestCase):
+    """Edge cases for search_silences."""
+
+    def test_no_channel_returns_zero(self):
+        cs = ChannelSilences(None)
+        self.assertEqual(cs.search_silences(100), 0)
+
+    def test_auto_threshold_used_when_zero(self):
+        cs = ChannelSilences(make_synthetic_channel(), win_len=0.020)
+        threshold = cs.search_silences(0)   # threshold=0 → auto
+        self.assertGreater(threshold, 0)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestFilterSilencesEdgeCases(unittest.TestCase):
+    """Branches in filter_silences not yet covered."""
+
+    def test_auto_threshold_when_zero(self):
+        cs = ChannelSilences(make_synthetic_channel(), win_len=0.020)
+        cs.search_silences()
+        n = cs.filter_silences(0, min_sil_dur=0.100)   # threshold=0 → auto
+        self.assertIsInstance(n, int)
+
+    def test_empty_silences_returns_zero(self):
+        cs = ChannelSilences(make_synthetic_channel(), win_len=0.020)
+        # no silences yet → filter returns 0 immediately
+        self.assertEqual(cs.filter_silences(100), 0)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestAdjustBoundEarlyReturn(unittest.TestCase):
+    """__adjust_bound early return when vagueness == win_len."""
+
+    def test_vagueness_equal_win_len_skips_refinement(self):
+        # When vagueness == win_len the private __adjust_bound returns pos
+        # immediately. We exercise that path through filter_silences().
+        channel = make_synthetic_channel()
+        cs = ChannelSilences(channel, win_len=0.020, vagueness=0.020)
+        cs.search_silences(200)
+        # filter_silences calls __adjust_bound; the early-return path must not crash
+        n = cs.filter_silences(200, min_sil_dur=0.050)
+        self.assertIsInstance(n, int)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestFixThresholdVolOutliers(unittest.TestCase):
+    """fix_threshold_vol path where vmedian > vmean (outlier branch)."""
+
+    def test_outlier_path_returns_positive_int(self):
+        # make_mostly_loud_channel() produces rms distribution where
+        # median > mean, triggering normalize_volumes() + estimator 1.
+        channel = make_mostly_loud_channel()
+        cs = ChannelSilences(channel, win_len=0.020)
+        threshold = cs.fix_threshold_vol()
+        self.assertIsInstance(threshold, int)
+        self.assertGreaterEqual(threshold, 0)
+
+    def test_outlier_search_silences_runs(self):
+        channel = make_mostly_loud_channel()
+        cs = ChannelSilences(channel, win_len=0.020)
+        threshold = cs.search_silences()
+        self.assertIsInstance(threshold, int)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestRefine(unittest.TestCase):
+    """refine() — improve a silence boundary."""
+
+    def setUp(self):
+        self.channel = make_synthetic_channel()
+        self.cs = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
+        self.threshold = self.cs.fix_threshold_vol()
+
+    def test_refine_direction_forward(self):
+        # pos=2240 is roughly the end of the leading silence
+        result = self.cs.refine(2240, self.threshold, win_length=0.005, direction=1)
+        self.assertIsInstance(result, int)
+        self.assertGreaterEqual(result, 0)
+
+    def test_refine_direction_backward(self):
+        result = self.cs.refine(5600, self.threshold, win_length=0.005, direction=-1)
+        self.assertIsInstance(result, int)
+        self.assertGreaterEqual(result, 0)
+
+    def test_refine_no_match_returns_original_pos(self):
+        # threshold higher than any rms → no window exceeds it → pos unchanged
+        result = self.cs.refine(2240, threshold=99999, win_length=0.005, direction=1)
+        self.assertEqual(result, 2240)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestFilterSilencesFromTracks(unittest.TestCase):
+    """filter_silences_from_tracks() — completely uncovered before."""
+
+    def setUp(self):
+        self.channel = make_synthetic_channel()
+
+    def test_less_than_3_silences_returns_immediately(self):
+        cs = ChannelSilences(self.channel)
+        cs.set_silences([(0, 500), (4000, 5000)])
+        before = list(cs)
+        cs.filter_silences_from_tracks(min_track_dur=0.3)
+        self.assertEqual(list(cs), before)   # unchanged
+
+    def test_main_path_filters_short_tracks(self):
+        # Use a real audio sample with many silences (>= 3)
+        audio = audioopy.aio.open(sample_1)
+        audio.extract_channel(0)
+        channel = audio[0]
+        cs = ChannelSilences(channel, win_len=0.02, vagueness=0.005)
+        cs.search_silences()
+        n_before = len(cs)
+        self.assertGreaterEqual(n_before, 3)
+        cs.filter_silences_from_tracks(min_track_dur=0.300)
+        # Result is a valid silence list (may be smaller or equal)
+        self.assertIsInstance(list(cs), list)
+        for sil in cs:
+            self.assertEqual(len(sil), 2)

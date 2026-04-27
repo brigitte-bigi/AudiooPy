@@ -1006,5 +1006,251 @@ class TestAudioFrames(unittest.TestCase):
 
 # ---------------------------------------------------------------------------
 
+
+class TestAudioFramesMissingCoverage(unittest.TestCase):
+    """Tests targeting lines not yet covered in audioframes.py."""
+
+    # --- helpers ---
+
+    @staticmethod
+    def _s16(*values):
+        return struct.pack('<%dh' % len(values), *values)
+
+    @staticmethod
+    def _s32(*values):
+        return struct.pack('<%di' % len(values), *values)
+
+    @staticmethod
+    def _s8(*values):
+        return struct.pack('<%db' % len(values), *values)
+
+    # -----------------------------------------------------------------------
+    # get_minval / get_maxval — unsigned and 32-bit paths
+    # -----------------------------------------------------------------------
+
+    def test_get_minval_unsigned_returns_zero(self):
+        self.assertEqual(0, AudioFrames.get_minval(1, signed=False))
+        self.assertEqual(0, AudioFrames.get_minval(2, signed=False))
+        self.assertEqual(0, AudioFrames.get_minval(4, signed=False))
+
+    def test_get_minval_signed_32bit(self):
+        self.assertEqual(-0x80000000, AudioFrames.get_minval(4, signed=True))
+
+    def test_get_minval_invalid_size_raises(self):
+        from audioopy.audioopyexc import SampleWidthError
+        with self.assertRaises(SampleWidthError):
+            AudioFrames.get_minval(3)
+
+    def test_get_maxval_unsigned_paths(self):
+        self.assertEqual(0xff,       AudioFrames.get_maxval(1, signed=False))
+        self.assertEqual(0xffff,     AudioFrames.get_maxval(2, signed=False))
+        self.assertEqual(0x7fffffff, AudioFrames.get_maxval(4, signed=True))
+        self.assertEqual(0xffffffff, AudioFrames.get_maxval(4, signed=False))
+
+    def test_get_maxval_invalid_size_raises(self):
+        from audioopy.audioopyexc import SampleWidthError
+        with self.assertRaises(SampleWidthError):
+            AudioFrames.get_maxval(3)
+
+    # -----------------------------------------------------------------------
+    # Getters: get_nchannels, get_sampwidth, get_frames
+    # -----------------------------------------------------------------------
+
+    def test_get_nchannels(self):
+        self.assertEqual(1, AudioFrames(self._s16(1, 2), 2, 1).get_nchannels())
+        self.assertEqual(2, AudioFrames(self._s16(1, 2), 2, 2).get_nchannels())
+
+    def test_get_sampwidth(self):
+        self.assertEqual(1, AudioFrames(self._s8(1, 2), 1).get_sampwidth())
+        self.assertEqual(2, AudioFrames(self._s16(1, 2), 2).get_sampwidth())
+        self.assertEqual(4, AudioFrames(self._s32(1, 2), 4).get_sampwidth())
+
+    def test_get_frames(self):
+        raw = self._s16(10, 20, 30)
+        self.assertEqual(raw, AudioFrames(raw, 2).get_frames())
+
+    # -----------------------------------------------------------------------
+    # save()
+    # -----------------------------------------------------------------------
+
+    def test_save(self):
+        import tempfile
+        raw = self._s16(0, 100, 200, 100, 0)
+        af = AudioFrames(raw, 2, 1)
+        fd, path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            af.save(path, framerate=16000)
+            self.assertTrue(os.path.getsize(path) > 0)
+            with wave.open(path) as wf:
+                self.assertEqual(wf.getnchannels(), 1)
+                self.assertEqual(wf.getsampwidth(), 2)
+                self.assertEqual(wf.getframerate(), 16000)
+                self.assertEqual(wf.getnframes(), 5)
+        finally:
+            os.unlink(path)
+
+    # -----------------------------------------------------------------------
+    # min() / max() / absmax()
+    # -----------------------------------------------------------------------
+
+    def test_min_method(self):
+        af = AudioFrames(self._s16(-5, 3, -10, 7), 2)
+        self.assertEqual(-10, af.min())
+
+    def test_max_method(self):
+        af = AudioFrames(self._s16(-5, 3, -10, 7), 2)
+        self.assertEqual(7, af.max())
+
+    def test_absmax_with_negative_dominant(self):
+        # |−100| > |50| → absmax should return 100
+        af = AudioFrames(self._s16(50, -100, 30), 2)
+        self.assertEqual(100, af.absmax())
+
+    # -----------------------------------------------------------------------
+    # change_sampwidth — invalid size
+    # -----------------------------------------------------------------------
+
+    def test_change_sampwidth_invalid_raises(self):
+        from audioopy.audioopyexc import SampleWidthError
+        af = AudioFrames(self._s16(1, 2, 3), 2)
+        with self.assertRaises(SampleWidthError):
+            af.change_sampwidth(3)
+
+    # -----------------------------------------------------------------------
+    # resample — FrameRateError paths
+    # -----------------------------------------------------------------------
+
+    def test_resample_low_inrate_raises(self):
+        from audioopy.audioopyexc import FrameRateError
+        af = AudioFrames(self._s16(1, 2, 3, 4), 2)
+        with self.assertRaises(FrameRateError):
+            af.resample(7000, 16000)
+
+    def test_resample_low_outrate_raises(self):
+        from audioopy.audioopyexc import FrameRateError
+        af = AudioFrames(self._s16(1, 2, 3, 4), 2)
+        with self.assertRaises(FrameRateError):
+            af.resample(16000, 7000)
+
+    # -----------------------------------------------------------------------
+    # resample on 32-bit frames (exercises __sample_to_frame sw=4)
+    # -----------------------------------------------------------------------
+
+    def test_resample_32bit(self):
+        af = AudioFrames(self._s32(100, 200, 300, 400, 500, 600), 4)
+        result = af.resample(32000, 16000)
+        self.assertIsInstance(result, bytes)
+        self.assertEqual(len(result), 3 * 4)  # 6 → 3 samples, 4 bytes each
+
+    # -----------------------------------------------------------------------
+    # _ratecv — error paths and non-None state
+    # -----------------------------------------------------------------------
+
+    def test_ratecv_invalid_weightA_raises(self):
+        af = AudioFrames(self._s16(1, 2, 3, 4), 2)
+        with self.assertRaises(ValueError):
+            af._ratecv(16000, 8000, 4, 2, None, weightA=0)
+
+    def test_ratecv_misaligned_fragment_raises(self):
+        # 3 bytes is not a whole number of 2-byte samples
+        af = AudioFrames.__new__(AudioFrames)
+        af._frames = b'\x01\x02\x03'
+        af._sampwidth = 2
+        af._nchannels = 1
+        with self.assertRaises(ValueError):
+            af._ratecv(16000, 8000, 1, 1)
+
+    def test_ratecv_with_state(self):
+        af = AudioFrames(self._s16(100, 200, 300, 400), 2, 1)
+        # State for 1 channel: tuple of ((prev, cur),)
+        state = ((0, 50),)
+        result = af._ratecv(16000, 8000, 4, 2, state=state)
+        self.assertIsInstance(result, list)
+        self.assertEqual(len(result), 2)
+
+    def test_ratecv_state_wrong_type_raises(self):
+        af = AudioFrames(self._s16(1, 2, 3, 4), 2)
+        with self.assertRaises(TypeError):
+            af._ratecv(16000, 8000, 4, 2, state="bad")
+
+    def test_ratecv_state_wrong_length_raises(self):
+        af = AudioFrames(self._s16(1, 2, 3, 4), 2, 1)
+        # state has 2 entries but nchannels=1
+        with self.assertRaises(ValueError):
+            af._ratecv(16000, 8000, 4, 2, state=((0, 0), (0, 0)))
+
+    # -----------------------------------------------------------------------
+    # findfit — empty reference early return
+    # -----------------------------------------------------------------------
+
+    def test_findfit_empty_reference_returns_zero(self):
+        af = AudioFrames(self._s16(1, 2, 3, 4, 5), 2)
+        offset, factor = af.findfit(AudioFrames(b'', 2))
+        self.assertEqual(offset, 0)
+        self.assertAlmostEqual(factor, 0.0)
+
+    # -----------------------------------------------------------------------
+    # __frame_to_sample sw=4 path (exercised via get_sample on 32-bit)
+    # -----------------------------------------------------------------------
+
+    def test_get_sample_32bit(self):
+        af = AudioFrames(self._s32(10, 20, 30), 4)
+        self.assertEqual(10, af.get_sample(0))
+        self.assertEqual(20, af.get_sample(1))
+        self.assertEqual(30, af.get_sample(2))
+
+    # -----------------------------------------------------------------------
+    # Codec edge cases
+    # -----------------------------------------------------------------------
+
+    def test_lin2ulaw_clipping(self):
+        # Sample at max 16-bit value triggers the _ULAW_CLIP branch
+        af = AudioFrames(self._s16(32767), 2)
+        result = af.lin2ulaw()
+        self.assertEqual(len(result), 1)
+
+    def test_ulaw2lin_sw1(self):
+        # lin → ulaw → lin with 8-bit output
+        af = AudioFrames(self._s16(1000, -1000, 500), 2)
+        encoded = af.lin2ulaw()
+        decoded = AudioFrames(encoded, 1).ulaw2lin(out_sampwidth=1)
+        self.assertEqual(len(decoded), len(encoded) * 1)
+
+    def test_ulaw2lin_sw4(self):
+        af = AudioFrames(self._s16(1000, -1000, 500), 2)
+        encoded = af.lin2ulaw()
+        decoded = AudioFrames(encoded, 1).ulaw2lin(out_sampwidth=4)
+        self.assertEqual(len(decoded), len(encoded) * 4)
+
+    def test_lin2alaw_small_negative_pcm_clipped_to_zero(self):
+        # pcm values in range [-1, -7]: -pcm - 8 < 0 → pcm set to 0
+        af = AudioFrames(self._s16(-1, -3, -7), 2)
+        result = af.lin2alaw()
+        self.assertEqual(len(result), 3)
+
+    def test_alaw2lin_sw1(self):
+        af = AudioFrames(self._s16(2000, -2000, 1000), 2)
+        encoded = af.lin2alaw()
+        decoded = AudioFrames(encoded, 1).alaw2lin(out_sampwidth=1)
+        self.assertEqual(len(decoded), len(encoded) * 1)
+
+    def test_alaw2lin_sw4(self):
+        af = AudioFrames(self._s16(2000, -2000, 1000), 2)
+        encoded = af.lin2alaw()
+        decoded = AudioFrames(encoded, 1).alaw2lin(out_sampwidth=4)
+        self.assertEqual(len(decoded), len(encoded) * 4)
+
+    def test_resample_falls_back_to_ratecv_on_not_implemented(self):
+        from unittest.mock import patch
+        af = AudioFrames(self._s16(1, 2, 3, 4, 5, 6), 2)
+        with patch.object(AudioFrames, '_re_sample_for_down16kHz', side_effect=NotImplementedError):
+            result = af.resample(32000, 16000)
+        self.assertIsInstance(result, bytes)
+        self.assertGreater(len(result), 0)
+
+
+# ---------------------------------------------------------------------------
+
 if __name__ == "__main__":
     unittest.main()

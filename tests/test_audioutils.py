@@ -33,7 +33,11 @@
 
 """
 
+import os
+import struct
+import tempfile
 import unittest
+import unittest.mock
 
 from audioopy.audioutils import times2frames
 from audioopy.audioutils import frames2times
@@ -43,6 +47,18 @@ from audioopy.audioutils import format_channel
 from audioopy.audioutils import write_channel
 from unittest.mock import MagicMock
 from audioopy.channel import Channel
+
+PROGRAM = os.path.dirname(os.path.abspath(__file__))
+SAMPLE_MONO_16K = os.path.join(PROGRAM, "samples", "oriana1.wav")      # mono 16kHz sw=2
+SAMPLE_MONO_44K = os.path.join(PROGRAM, "samples", "F_F_B003_P8.wav")  # mono 44.1kHz sw=2
+SAMPLE_STEREO   = os.path.join(PROGRAM, "samples", "oriana3.wave")     # stereo 16kHz sw=2
+
+
+def make_channel(nsamples=320, framerate=16000, sampwidth=2, value=100):
+    """Build a synthetic Channel with constant sample value."""
+    fmt = {1: 'b', 2: 'h', 4: 'i'}[sampwidth]
+    frames = struct.pack('<%d%s' % (nsamples, fmt), *([value] * nsamples))
+    return Channel(framerate, sampwidth, frames)
 
 # ---------------------------------------------------------------------------
 
@@ -116,3 +132,138 @@ class TestAudioUtils(unittest.TestCase):
         # Check that the correct channel is extracted
         mock_audio.extract_channel.assert_called_once_with(idx)
         self.assertEqual(channel, self.channel, "The extracted channel does not match the expected channel.")
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestExtractAudioChannel(unittest.TestCase):
+    """Integration tests for extract_audio_channel (real file I/O)."""
+
+    def test_mono_channel_zero(self):
+        channel = extract_audio_channel(SAMPLE_MONO_16K, 0)
+        self.assertIsInstance(channel, Channel)
+        self.assertEqual(channel.get_framerate(), 16000)
+        self.assertEqual(channel.get_sampwidth(), 2)
+        self.assertGreater(channel.get_nframes(), 0)
+
+    def test_stereo_channel_index(self):
+        # oriana3.wave is stereo: indices 0 and 1 are both valid
+        ch0 = extract_audio_channel(SAMPLE_STEREO, 0)
+        ch1 = extract_audio_channel(SAMPLE_STEREO, 1)
+        self.assertIsInstance(ch0, Channel)
+        self.assertIsInstance(ch1, Channel)
+        self.assertEqual(ch0.get_nframes(), ch1.get_nframes())
+
+    def test_string_index_coerced(self):
+        # idx is coerced to int inside the function
+        channel = extract_audio_channel(SAMPLE_MONO_16K, "0")
+        self.assertIsInstance(channel, Channel)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestExtractChannelFragment(unittest.TestCase):
+    """Tests for extract_channel_fragment."""
+
+    def setUp(self):
+        # 3200 samples = 0.2 s at 16 kHz, sw=2
+        self.channel = make_channel(nsamples=3200, framerate=16000, sampwidth=2, value=50)
+
+    def test_basic_extraction(self):
+        # Extract [0.05, 0.10] → 800 samples
+        result = extract_channel_fragment(self.channel, 0.05, 0.10)
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_nframes(), 800)
+
+    def test_full_duration(self):
+        result = extract_channel_fragment(self.channel, 0.0, 0.2)
+        self.assertEqual(result.get_nframes(), 3200)
+
+    def test_silence_padding(self):
+        # 0.01 s silence on each side at 16000 Hz = 160 frames × 2 sides
+        result_no_silence = extract_channel_fragment(self.channel, 0.05, 0.10, silence=0.)
+        result_silence    = extract_channel_fragment(self.channel, 0.05, 0.10, silence=0.01)
+        self.assertEqual(
+            result_silence.get_nframes(),
+            result_no_silence.get_nframes() + 2 * 160,
+        )
+
+    def test_output_is_always_16kHz_sw2(self):
+        # extract_channel_fragment always returns Channel(16000, 2, …)
+        result = extract_channel_fragment(self.channel, 0.0, 0.1)
+        self.assertEqual(result.get_framerate(), 16000)
+        self.assertEqual(result.get_sampwidth(), 2)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestFormatChannel(unittest.TestCase):
+    """Tests for format_channel."""
+
+    def test_no_conversion_needed(self):
+        channel = make_channel(framerate=16000, sampwidth=2)
+        result = format_channel(channel, 16000, 2)
+        # Same object returned when already in the right format
+        self.assertIs(result, channel)
+
+    def test_sampwidth_conversion(self):
+        channel = make_channel(framerate=16000, sampwidth=2)
+        result = format_channel(channel, 16000, 1)
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_sampwidth(), 1)
+        self.assertEqual(result.get_framerate(), 16000)
+
+    def test_framerate_conversion(self):
+        # Use a real 44.1 kHz file so the converter has valid data
+        from audioopy.aio import open as audio_open
+        audio = audio_open(SAMPLE_MONO_44K)
+        i = audio.extract_channel(0)
+        channel_44k = audio.get_channel(i)
+        audio.close()
+
+        result = format_channel(channel_44k, 16000, 2)
+        self.assertIsInstance(result, Channel)
+        self.assertEqual(result.get_framerate(), 16000)
+        self.assertEqual(result.get_sampwidth(), 2)
+
+    def test_both_different(self):
+        channel = make_channel(framerate=16000, sampwidth=2)
+        result = format_channel(channel, 8000, 1)
+        self.assertEqual(result.get_sampwidth(), 1)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestWriteChannel(unittest.TestCase):
+    """Tests for write_channel."""
+
+    def test_writes_wav_file(self):
+        channel = make_channel(nsamples=160, framerate=16000, sampwidth=2)
+        fd, path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            write_channel(path, channel)
+            self.assertTrue(os.path.exists(path))
+            self.assertGreater(os.path.getsize(path), 0)
+        finally:
+            os.unlink(path)
+
+    def test_written_file_is_readable(self):
+        from audioopy.aio import open as audio_open
+        channel = make_channel(nsamples=320, framerate=16000, sampwidth=2, value=100)
+        fd, path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            write_channel(path, channel)
+            audio = audio_open(path)
+            self.assertEqual(audio.get_nchannels(), 1)
+            self.assertEqual(audio.get_framerate(), 16000)
+            self.assertEqual(audio.get_sampwidth(), 2)
+            self.assertEqual(audio.get_nframes(), 320)
+            audio.close()
+        finally:
+            os.unlink(path)
