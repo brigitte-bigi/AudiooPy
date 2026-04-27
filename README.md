@@ -10,7 +10,7 @@
 
         an Audio manager in Python Object-Oriented Programming
 
-                Copyright (C) 2024-2025 Brigitte Bigi, CNRS
+                Copyright (C) 2024-2026 Brigitte Bigi, CNRS
         Laboratoire Parole et Langage, Aix-en-Provence, France
 -------------------------------------------------------------------------
 
@@ -61,9 +61,41 @@ In short, `AudiooPy` offers a rare combination of:
 2. advanced, empirically validated sounding-segment detection,
 3. and transparent, reproducible algorithms for speech and audio processing.
 
-### Replacing `audioop` — migration table
+### Replacing `audioop`
 
-The table below maps every `audioop` function to its AudiooPy equivalent.
+#### Option 1 — Zero-code-change compatibility
+
+AudiooPy ships a `audioopy.audioop` module that exposes **all 25 functions** of the
+original `audioop` with identical signatures and return types.
+Replace only the import line — the rest of your code stays untouched:
+
+```python
+# Before (Python ≤ 3.12)
+import audioop
+result = audioop.rms(fragment, width)
+
+# After
+import audioopy.audioop as audioop          # ← only this line changes
+result = audioop.rms(fragment, width)       # identical
+```
+
+Named imports work the same way:
+
+```python
+# Before
+from audioop import add, rms, ratecv
+
+# After
+from audioopy.audioop import add, rms, ratecv
+```
+
+> **Note on `ratecv`:** state chaining across successive chunk calls is not
+> supported by this wrapper; the returned state is always `None`.  For
+> fine-grained control use `AudioFrames._ratecv()` directly.
+
+#### Option 2 — Object-oriented API (migration table)
+
+For new code or a full migration, use the `AudioFrames` API directly.
 Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = number of channels.
 
 | `audioop` (Python ≤ 3.12) | Description | AudiooPy (`AudioFrames`) |
@@ -78,7 +110,7 @@ Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = num
 | `cross(f, w)` | count zero crossings | `AudioFrames(f, w).cross()` |
 | `findfactor(f, ref, w)` | find scale factor minimising rms(f − ref×F) | `AudioFrames(f, w).findfactor(AudioFrames(ref, w))` |
 | `findfit(f, ref)` | find best position of ref inside f | `AudioFrames(f, 2).findfit(AudioFrames(ref, 2))` |
-| `findmax(f, length, w)` | find window of length samples with max energy | `AudioFrames(f, 2).findmax(length)` |
+| `findmax(f, length)` | find window of length samples with max energy | `AudioFrames(f, 2).findmax(length)` |
 | `getsample(f, w, i)` | get the value of sample i | `AudioFrames(f, w).get_sample(i)` |
 | `lin2adpcm(f, w, state)` | encode linear PCM → IMA/DVI ADPCM | `AudioFrames(f, w).lin2adpcm(state)` |
 | `lin2alaw(f, w)` | encode linear PCM → G.711 a-law | `AudioFrames(f, w).lin2alaw()` |
@@ -105,7 +137,7 @@ Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = num
 - ⚙️ **Lightweight and transparent** — pure-Python, object-oriented design, no black boxes or external libraries.  
 - 💻 **Portable** — runs on any platform where Python ≥ 3.9 is available.  
 - 🧩 **Customizable** — easy to extend or adapt for research and specialized audio workflows.  
-- ✅ **Reliable** — 77 % code coverage, tested and documented algorithms.  
+- ✅ **Reliable** — 86 % code coverage, tested and documented algorithms.  
 - 🔁 **Sustainable** — long-term replacement for the deprecated `audioop` module.
 - 🧠 **Scientifically validated** — robust detection of sounding segments (IPUs, speech activity, silence boundaries) proven effective on real conversational speech.  
 

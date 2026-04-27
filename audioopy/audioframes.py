@@ -217,7 +217,7 @@ class AudioFrames(object):
         :return: (int, int) Min and max amplitude values, or (0,0) if empty frames.
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return 0, 0
         samples = self._unpack_samples()
         return min(samples), max(samples)
@@ -249,7 +249,7 @@ class AudioFrames(object):
         :return: (float) Average value rounded to 2 digits.
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return 0
         samples = self._unpack_samples()
         return round(sum(samples) / len(samples), 2)
@@ -262,7 +262,7 @@ class AudioFrames(object):
         :return: (float) sqrt(sum(S_i^2) / n) rounded to 2 digits
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return 0.
         samples = self._unpack_samples()
         n = len(samples)
@@ -314,7 +314,7 @@ class AudioFrames(object):
         :return: (float) clipping rate value. To be multiplied by 100 to get the percentage!
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return 0.
         n = len(self._frames) // self._sampwidth
         return float(self.clip(factor)) / n
@@ -388,7 +388,7 @@ class AudioFrames(object):
         :return: (bytes) converted frames
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return b""
         factor = float(factor)
         val_min = self.get_minval(self._sampwidth)
@@ -409,7 +409,7 @@ class AudioFrames(object):
         :return: (str) converted frames
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return b""
         value = int(value)
         val_min = self.get_minval(self._sampwidth)
@@ -451,7 +451,7 @@ class AudioFrames(object):
         :raise: NotImplementedError: can't resample from in_rate to out_rate
 
         """
-        if not self._frames:
+        if len(self._frames) == 0:
             return b""
         in_rate = int(in_rate)
         out_rate = int(out_rate)
