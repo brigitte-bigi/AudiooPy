@@ -87,6 +87,15 @@ def get_args_from_cmd():
                         required=False,
                         help='Minimum duration of an IPU (default: 0.300)')
 
+    parser.add_argument("-x",  # --max_ipu
+                        metavar="value",
+                        default=0.0,
+                        type=float,
+                        required=False,
+                        help='Maximum duration of an IPU in seconds; 0 disables (default: 0=no maximum). '
+                             'IPUs longer than this value are re-segmented by progressively lowering '
+                             'the minimum silence duration.')
+
     parser.add_argument("-s",  # --min_sil
                         metavar="value",
                         default=0.2,
@@ -130,6 +139,7 @@ def audioipus():
     searcher.set_vol_threshold(args.t)
     searcher.set_win_length(args.l)
     searcher.set_min_ipu(args.d)
+    searcher.set_max_ipu(args.x)
     searcher.set_min_sil(args.s)
     searcher.set_shift_start(args.b)
     searcher.set_shift_end(args.e)

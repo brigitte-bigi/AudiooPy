@@ -41,6 +41,7 @@ import audioopy.aio
 from audioopy.channel import Channel
 from audioopy.channelvolume import ChannelVolume
 from audioopy.ipus.channelsilences import ChannelSilences
+from audioopy.ipus.searchfor import SearchForIPUs
 
 
 def make_synthetic_channel():
@@ -501,3 +502,153 @@ class TestFilterSilencesFromTracks(unittest.TestCase):
         self.assertIsInstance(list(cs), list)
         for sil in cs:
             self.assertEqual(len(sil), 2)
+
+
+# ---------------------------------------------------------------------------
+
+
+def make_channel_no_silence(duration=1.0, framerate=8000, sampwidth=2):
+    """Channel with constant loud audio — no pauses whatsoever."""
+    nsamples = int(duration * framerate)
+    samples = [800 if i % 2 == 0 else -800 for i in range(nsamples)]
+    frames = struct.pack('<%dh' % nsamples, *samples)
+    return Channel(framerate, sampwidth, frames)
+
+
+def make_channel_one_long_ipu(framerate=8000, sampwidth=2):
+    """Channel: silence (0.25 s) | loud ±800 (0.75 s). Total 1.0 s at 8 000 Hz.
+
+    The leading silence calibrates the auto-threshold correctly.
+    The 0.75 s loud segment has NO internal pauses, so once max_ipu_dur is set
+    below 0.75 s, re-segmentation can never succeed and must log a warning.
+    """
+    nsamples = 8000
+    samples = [0] * nsamples
+    for i in range(2000, 8000):        # 6 000 samples = 0.75 s
+        samples[i] = 800 if i % 2 == 0 else -800
+    frames = struct.pack('<8000h', *samples)
+    return Channel(framerate, sampwidth, frames)
+
+
+def make_channel_with_brief_pause(framerate=8000, sampwidth=2):
+    """Channel: silence | loud | brief_quiet | loud | silence.
+
+    Layout at 8 000 Hz:
+      [0..799]       silence   (0.10 s)
+      [800..3599]    loud ±800 (0.35 s)  — first speech segment
+      [3600..5199]   quiet 0   (0.20 s)  — internal pause, shorter than
+                                           the default min_sil_dur=0.250 s
+      [5200..7999]   loud ±800 (0.35 s)  — second speech segment
+    Total: 8 000 samples = 1.0 s
+
+    Without a maximum IPU duration the two speech segments are merged into
+    one IPU of ~0.70 s.  With max_ipu_dur set below that, re-segmentation
+    must recover the 0.20 s pause and produce two shorter IPUs.
+    """
+    nsamples = 8000
+    samples = [0] * nsamples
+    for i in range(800, 3600):
+        samples[i] = 800 if i % 2 == 0 else -800
+    # [3600..5199] stays 0
+    for i in range(5200, 8000):
+        samples[i] = 800 if i % 2 == 0 else -800
+    frames = struct.pack('<8000h', *samples)
+    return Channel(framerate, sampwidth, frames)
+
+
+# ---------------------------------------------------------------------------
+
+
+class TestSearchForIPUsMaxIPU(unittest.TestCase):
+    """Tests for SearchForIPUs.set_max_ipu / get_max_ipu_dur and the
+    re-segmentation loop inside get_tracks()."""
+
+    # --- getter / setter ---
+
+    def test_default_max_ipu_dur_is_zero(self):
+        sf = SearchForIPUs(make_channel_no_silence(0.5))
+        self.assertEqual(sf.get_max_ipu_dur(), 0.)
+
+    def test_set_max_ipu_valid(self):
+        sf = SearchForIPUs(make_channel_no_silence(0.5))
+        sf.set_max_ipu(10.0)
+        self.assertEqual(sf.get_max_ipu_dur(), 10.0)
+
+    def test_set_max_ipu_negative_gives_zero(self):
+        sf = SearchForIPUs(make_channel_no_silence(0.5))
+        sf.set_max_ipu(-5.0)
+        self.assertEqual(sf.get_max_ipu_dur(), 0.)
+
+    def test_set_max_ipu_below_min_ipu_clamps(self):
+        sf = SearchForIPUs(make_channel_no_silence(0.5))
+        sf.set_max_ipu(0.001)   # below MIN_IPU_DUR
+        self.assertGreaterEqual(sf.get_max_ipu_dur(), sf.get_min_ipu_dur())
+
+    # --- get_tracks() without maximum (should behave as before) ---
+
+    def test_get_tracks_no_max_returns_tracks(self):
+        sf = SearchForIPUs(make_channel_with_brief_pause())
+        tracks = sf.get_tracks()
+        self.assertIsInstance(tracks, list)
+        self.assertGreater(len(tracks), 0)
+
+    def test_get_tracks_max_larger_than_any_track(self):
+        """max_ipu_dur bigger than everything → identical result to no max."""
+        ch1 = make_channel_with_brief_pause()
+        ch2 = make_channel_with_brief_pause()
+        sf1 = SearchForIPUs(ch1)
+        sf2 = SearchForIPUs(ch2)
+        sf2.set_max_ipu(999.)
+        self.assertEqual(sf1.get_tracks(), sf2.get_tracks())
+
+    # --- re-segmentation triggered ---
+
+    def test_get_tracks_max_splits_long_ipu(self):
+        """A max_ipu_dur smaller than the merged IPU forces re-segmentation
+        that recovers the internal 0.20 s pause and yields more tracks."""
+        # Baseline: no maximum → merged IPU
+        ch_base = make_channel_with_brief_pause()
+        sf_base = SearchForIPUs(ch_base)
+        tracks_no_max = sf_base.get_tracks()
+        framerate = ch_base.get_framerate()
+        longest_no_max = max((to - fr) / framerate for fr, to in tracks_no_max)
+
+        # With maximum set to 60 % of the longest track
+        ch = make_channel_with_brief_pause()
+        sf = SearchForIPUs(ch)
+        sf.set_max_ipu(longest_no_max * 0.6)
+        tracks_with_max = sf.get_tracks()
+
+        # Re-segmentation must produce more (shorter) IPUs
+        self.assertGreater(len(tracks_with_max), len(tracks_no_max))
+        # Every resulting track must fit within the imposed maximum
+        for fr, to in tracks_with_max:
+            self.assertLessEqual((to - fr) / framerate, longest_no_max * 0.6 + 0.05)
+
+    def test_get_tracks_floor_reached_logs_warning(self):
+        """The 0.75 s IPU has no internal pauses; lowering min_sil_dur never
+        splits it and the loop must log a warning and stop cleanly."""
+        ch = make_channel_one_long_ipu()
+        sf = SearchForIPUs(ch)
+        sf.set_min_ipu(0.1)
+        sf.set_max_ipu(0.4)      # 0.75 s IPU can never be split
+
+        with self.assertLogs(level='WARNING') as cm:
+            tracks = sf.get_tracks()
+
+        self.assertIsInstance(tracks, list)
+        self.assertTrue(
+            any('Cannot split' in msg or 'exceed' in msg for msg in cm.output)
+        )
+
+    def test_get_tracks_time_domain_with_max(self):
+        """time_domain=True works correctly when max_ipu_dur is set."""
+        ch = make_channel_with_brief_pause()
+        sf = SearchForIPUs(ch)
+        sf.set_max_ipu(0.5)
+        tracks = sf.get_tracks(time_domain=True)
+        self.assertIsInstance(tracks, list)
+        for fr, to in tracks:
+            self.assertIsInstance(fr, float)
+            self.assertIsInstance(to, float)
+            self.assertLessEqual(fr, to)

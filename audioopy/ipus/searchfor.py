@@ -10,7 +10,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
+    Copyright (C) 2024-2026  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -33,6 +33,8 @@
     ---------------------------------------------------------------------
 
 """
+
+import logging
 
 from ..channel import Channel
 
@@ -62,9 +64,11 @@ class SearchForIPUs(ChannelSilences):
     MIN_IPU_DUR = 0.06
     DEFAULT_MIN_SIL_DUR = 0.250
     DEFAULT_MIN_IPU_DUR = 0.300
+    DEFAULT_MAX_IPU_DUR = 0.        # 0 = no maximum
     DEFAULT_VOL_THRESHOLD = 0
     DEFAULT_SHIFT_START = 0.02
     DEFAULT_SHIFT_END = 0.02
+    MAX_RESEGMENT_ITER = 20
 
     def __init__(self, channel: Channel, win_len: float = 0.02):
         """Create a new SearchIPUs instance.
@@ -79,6 +83,7 @@ class SearchForIPUs(ChannelSilences):
         - _channel (inherited): Channel instance to use.
         - _min_sil_dur: Minimum duration for a silence.
         - _min_ipu_dur: Minimum duration for an IPU.
+        - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
         - _vol_threshold: Volume threshold for silence detection.
         - _auto_threshold: Automatically estimated volume threshold for silence detection.
         - _shift_start: Start shift value.
@@ -91,6 +96,7 @@ class SearchForIPUs(ChannelSilences):
 
         self._min_sil_dur = SearchForIPUs.DEFAULT_MIN_SIL_DUR
         self._min_ipu_dur = SearchForIPUs.DEFAULT_MIN_IPU_DUR
+        self._max_ipu_dur = SearchForIPUs.DEFAULT_MAX_IPU_DUR
         self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
         self._auto_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
         self._shift_start = SearchForIPUs.DEFAULT_SHIFT_START
@@ -128,6 +134,10 @@ class SearchForIPUs(ChannelSilences):
     def get_min_ipu_dur(self) -> float:
         """Return the minimum duration of a track."""
         return self._min_ipu_dur
+
+    def get_max_ipu_dur(self) -> float:
+        """Return the maximum duration of an IPU (0 = no maximum)."""
+        return self._max_ipu_dur
 
     def get_shift_start(self) -> float:
         return self._shift_start
@@ -176,6 +186,28 @@ class SearchForIPUs(ChannelSilences):
         """
         min_ipu_dur = float(min_ipu_dur)
         self._min_ipu_dur = max(min_ipu_dur, SearchForIPUs.MIN_IPU_DUR)
+
+    # -----------------------------------------------------------------------
+
+    def set_max_ipu(self, max_ipu_dur: float) -> None:
+        """Fix the maximum duration of an IPU.
+
+        When a track exceeds this duration, get_tracks() re-segments by
+        progressively lowering the minimum silence duration until all tracks
+        fit within this limit or no further reduction is possible.
+
+        Set to 0 to disable the maximum (default behaviour).
+
+        :param max_ipu_dur: (float) Maximum duration in seconds; 0 disables.
+
+        """
+        max_ipu_dur = float(max_ipu_dur)
+        if max_ipu_dur < 0.:
+            self._max_ipu_dur = SearchForIPUs.DEFAULT_MAX_IPU_DUR
+        elif 0. < max_ipu_dur < self._min_ipu_dur:
+            self._max_ipu_dur = self._min_ipu_dur
+        else:
+            self._max_ipu_dur = max_ipu_dur
 
     # -----------------------------------------------------------------------
 
@@ -228,6 +260,13 @@ class SearchForIPUs(ChannelSilences):
         The tracks are found from the current list of silences, which is
         firstly filtered with the min_sil_dur.
 
+        If a maximum IPU duration is set (max_ipu_dur > 0), tracks that
+        exceed it trigger a re-segmentation pass where the minimum silence
+        duration is progressively lowered so that shorter pauses can split
+        the offending IPU. The loop stops as soon as all tracks respect the
+        limit, or when min_sil_dur has reached its absolute floor
+        (MIN_SIL_DUR), or after MAX_RESEGMENT_ITER iterations.
+
         Using this method requires the following members to be fixed:
             - the volume threshold
             - the minimum duration for a silence,
@@ -239,29 +278,70 @@ class SearchForIPUs(ChannelSilences):
         :return: (list of tuples) with (from,to) of the tracks
 
         """
-        # Search for the silences, comparing each rms to the threshold
+        # Initial raw silence search (expensive: estimates RMS over the whole channel)
         self._auto_threshold = self.search_silences(self._vol_threshold)
-
-        # Keep only silences during more than a given duration
-        # remove silences first because we are interested in finding tracks
-        # The min sil value is taking into account the future shift values
-        # applied to 'enlarge' the IPUs
-        msd = self._min_sil_dur + self._shift_start + self._shift_end
         thr = self._auto_threshold // 2
-        self.filter_silences(thr, msd)
 
-        # Get the (from_pos, to_pos) of the tracks during more than
-        # a given duration and shift these values (from-start; to+end)
-        tracks = self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
+        current_min_sil_dur = self._min_sil_dur
+        tracks = []
+
+        for n in range(SearchForIPUs.MAX_RESEGMENT_ITER):
+            # On iterations after the first, restore the raw (unfiltered) silences
+            # before applying the new, smaller minimum silence duration.
+            if n > 0:
+                self.search_silences(self._auto_threshold)
+
+            msd = current_min_sil_dur + self._shift_start + self._shift_end
+            self.filter_silences(thr, msd)
+            tracks = self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
+
+            # No maximum set, or every track already respects it → done.
+            if self._max_ipu_dur <= 0.:
+                break
+            framerate = self._channel.get_framerate()
+            long_tracks = [
+                (fr, to) for fr, to in tracks
+                if (to - fr) / framerate > self._max_ipu_dur
+            ]
+            if not long_tracks:
+                break
+
+            # Try lowering the minimum silence duration by one analysis window.
+            new_dur = current_min_sil_dur - self._win_len
+            if new_dur < SearchForIPUs.MIN_SIL_DUR:
+                logging.warning(
+                    " ... Cannot split %d IPU(s) exceeding %.2fs: "
+                    "min_sil_dur is already at the minimum (%.3fs).",
+                    len(long_tracks), self._max_ipu_dur, current_min_sil_dur
+                )
+                break
+
+            current_min_sil_dur = new_dur
+            logging.info(
+                " ... %d IPU(s) exceed %.2fs; re-segmenting with min_sil_dur=%.3fs.",
+                len(long_tracks), self._max_ipu_dur, current_min_sil_dur
+            )
+        else:
+            # The for-loop exhausted all iterations without a break.
+            framerate = self._channel.get_framerate()
+            remaining = sum(
+                1 for fr, to in tracks
+                if (to - fr) / framerate > self._max_ipu_dur
+            )
+            if remaining:
+                logging.warning(
+                    " ... Max re-segmentation iterations (%d) reached; "
+                    "%d IPU(s) still exceed %.2fs.",
+                    SearchForIPUs.MAX_RESEGMENT_ITER, remaining, self._max_ipu_dur
+                )
 
         # Convert the (from_pos, to_pos) of tracks into (from_time, to_time)
         if time_domain is True:
-            time_tracks = []
-            for i, (from_pos, to_pos) in enumerate(tracks):
-                f = float(from_pos) / float(self._channel.get_framerate())
-                t = float(to_pos) / float(self._channel.get_framerate())
-                time_tracks.append((f, t))
-            return time_tracks
+            return [
+                (float(fr) / float(self._channel.get_framerate()),
+                 float(to) / float(self._channel.get_framerate()))
+                for fr, to in tracks
+            ]
 
         return tracks
 
