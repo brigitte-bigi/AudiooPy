@@ -12,7 +12,7 @@
 
 [project]
     name = "AudiooPy"
-    version = "0.7"
+    version = "1.0"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]

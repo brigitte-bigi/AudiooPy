@@ -2,26 +2,45 @@
 <html>
 
         <head>
+            
+            <title>AudiooPy doc</title>
+
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-            <title>AudiooPy doc</title>
+            <meta name="description" content="Python class documentation" />
+
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/layout.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/menu.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
 
-            <script src="./Whakerexa-1.0/wexa_statics/js/wexa.js" type="module"></script>
-            <script src="./Whakerexa-1.0/wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
-            <script src="./Whakerexa-1.0/wexa_statics/js/book.js" type="application/javascript"></script>
-            <script type="module">
-                window.Wexa.OnLoadManager.addLoadFunction(() => {
-                    let book = new Book("main-content");
-                    book.fill_table(false);
+            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
+            <script>
+            (function () {
+              const usingFile = (window.location.protocol === 'file:');
+              const s = document.createElement('script');
+            
+              if (usingFile) {
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
+              } else {
+                s.type = 'module';
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
+              }
+            
+              s.onload = function () {
+                window.Wexa.onload.addLoadFunction(function () {
+                  const book = new window.Wexa.Book("main-content");
+                  book.fill_table(false);
                 });
+              };
+            
+              document.head.appendChild(s);
+            })();
             </script>
+
        </head>
        
        <body class="light">
@@ -33,24 +52,24 @@
             <nav>
                 <ul>
                     <li>
-                        <button role="menuitem" class="print-off" onclick="AccessibilityManager.switch_contrast_scheme()" aria-label="Change contrast">
-                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
                         </button>
                     </li>
                     <li>
-                        <button class="print-off" role="menuitem" onclick="AccessibilityManager.switch_color_scheme()" aria-label="Change theme color" >
-                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
                         </button>
                     </li>
                 </ul>
             </nav>
         
-    <h1>AudiooPy 0.6</h1>
+    <h1>AudiooPy 1.0</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.6</h1>
+    <h1>AudiooPy 1.0</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -80,7 +99,7 @@
 
         an Audio manager in Python Object-Oriented Programming
 
-                Copyright (C) 2024-2025 Brigitte Bigi, CNRS
+                Copyright (C) 2024-2026 Brigitte Bigi, CNRS
         Laboratoire Parole et Langage, Aix-en-Provence, France
 -------------------------------------------------------------------------
 
@@ -136,6 +155,200 @@ Or, you have a speech audio file, and you want to detect automatically speech se
 <li>and transparent, reproducible algorithms for speech and audio processing.</li>
 </ol>
 
+<h3>Replacing <code>audioop</code></h3>
+
+<blockquote>
+  <p><strong>Performance notice.</strong>
+  <code>audioop</code> was a C extension; AudiooPy is pure Python.
+  Expect identical results but slower execution — typically 10–50× on
+  sample-iterating operations (bulk <code>struct</code> calls reduce the gap considerably,
+  but cannot close it entirely).
+  For offline processing of speech files this is rarely an issue.
+  For hard real-time or very high-throughput pipelines, profile before migrating.</p>
+</blockquote>
+
+<h4>Option 1 — Zero-code-change compatibility</h4>
+
+<p>AudiooPy ships a <code>audioopy.audioop</code> module that exposes <strong>all 26 functions</strong> of the
+original <code>audioop</code> with identical signatures and return types.
+Replace only the import line — the rest of your code stays untouched:</p>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Before (Python ≤ 3.12)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">audioop</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">audioop</span><span class="o">.</span><span class="n">rms</span><span class="p">(</span><span class="n">fragment</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>
+
+<span class="c1"># After</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">audioopy.audioop</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">audioop</span>          <span class="c1"># ← only this line changes</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">audioop</span><span class="o">.</span><span class="n">rms</span><span class="p">(</span><span class="n">fragment</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>       <span class="c1"># identical</span>
+</code></pre></div>
+
+<p>Named imports work the same way:</p>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># Before</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">audioop</span><span class="w"> </span><span class="kn">import</span> <span class="n">add</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">ratecv</span>
+
+<span class="c1"># After</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">audioopy.audioop</span><span class="w"> </span><span class="kn">import</span> <span class="n">add</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">ratecv</span>
+</code></pre></div>
+
+<blockquote>
+  <p><strong>Note on <code>ratecv</code>:</strong> state chaining across successive chunk calls is not
+  supported by this wrapper; the returned state is always <code>None</code>.  For
+  fine-grained control use <code>AudioFrames._ratecv()</code> directly.</p>
+</blockquote>
+
+<h4>Option 2 — Object-oriented API (migration table)</h4>
+
+<p>For new code or a full migration, use the <code>AudioFrames</code> API directly.
+Abbreviations used: <code>f</code> = frames (bytes), <code>w</code> = sample width (1/2/4), <code>nc</code> = number of channels.</p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;"><code>audioop</code> (Python ≤ 3.12)</th>
+  <th style="text-align:left;">Description</th>
+  <th style="text-align:left;">AudiooPy (<code>AudioFrames</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;"><code>add(f1, f2, w)</code></td>
+  <td style="text-align:left;">sum two fragments, sample by sample</td>
+  <td style="text-align:left;"><code>AudioFrames(f1, w).add(AudioFrames(f2, w))</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>adpcm2lin(f, w, state)</code></td>
+  <td style="text-align:left;">decode IMA/DVI ADPCM → linear PCM</td>
+  <td style="text-align:left;"><code>AudioFrames(f, 1).adpcm2lin(w, state)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>alaw2lin(f, w)</code></td>
+  <td style="text-align:left;">decode G.711 a-law → linear PCM</td>
+  <td style="text-align:left;"><code>AudioFrames(f, 1).alaw2lin(w)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>avg(f, w)</code></td>
+  <td style="text-align:left;">average over all samples</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).avg()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>avgpp(f, w)</code></td>
+  <td style="text-align:left;">average peak-to-peak amplitude</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).avgpp()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>bias(f, w, bias)</code></td>
+  <td style="text-align:left;">add a constant bias to each sample</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).bias(bias)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>byteswap(f, w)</code></td>
+  <td style="text-align:left;">swap byte order of each sample</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).byteswap()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>cross(f, w)</code></td>
+  <td style="text-align:left;">count zero crossings</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).cross()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>findfactor(f, ref, w)</code></td>
+  <td style="text-align:left;">find scale factor minimising rms(f − ref×F)</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).findfactor(AudioFrames(ref, w))</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>findfit(f, ref)</code></td>
+  <td style="text-align:left;">find best position of ref inside f</td>
+  <td style="text-align:left;"><code>AudioFrames(f, 2).findfit(AudioFrames(ref, 2))</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>findmax(f, length)</code></td>
+  <td style="text-align:left;">find window of length samples with max energy</td>
+  <td style="text-align:left;"><code>AudioFrames(f, 2).findmax(length)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>getsample(f, w, i)</code></td>
+  <td style="text-align:left;">get the value of sample i</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).get_sample(i)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>lin2adpcm(f, w, state)</code></td>
+  <td style="text-align:left;">encode linear PCM → IMA/DVI ADPCM</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).lin2adpcm(state)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>lin2alaw(f, w)</code></td>
+  <td style="text-align:left;">encode linear PCM → G.711 a-law</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).lin2alaw()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>lin2lin(f, w, neww)</code></td>
+  <td style="text-align:left;">convert sample width</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).change_sampwidth(neww)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>lin2ulaw(f, w)</code></td>
+  <td style="text-align:left;">encode linear PCM → G.711 µ-law</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).lin2ulaw()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>max(f, w)</code></td>
+  <td style="text-align:left;">maximum absolute sample value</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).absmax()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>maxpp(f, w)</code></td>
+  <td style="text-align:left;">maximum peak-to-peak amplitude</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).maxpp()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>minmax(f, w)</code></td>
+  <td style="text-align:left;">minimum and maximum sample values</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).minmax()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>mul(f, w, factor)</code></td>
+  <td style="text-align:left;">multiply all samples by a factor</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).mul(factor)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>ratecv(f, w, nc, inr, outr, state)</code></td>
+  <td style="text-align:left;">convert frame rate</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w, nc).resample(inr, outr)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>reverse(f, w)</code></td>
+  <td style="text-align:left;">reverse the order of samples</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).reverse()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>rms(f, w)</code></td>
+  <td style="text-align:left;">root-mean-square</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w).rms()</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>tomono(f, w, lf, rf)</code></td>
+  <td style="text-align:left;">stereo → mono with per-channel factors</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w, 2).tomono(lf, rf)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>tostereo(f, w, lf, rf)</code></td>
+  <td style="text-align:left;">mono → stereo with per-channel factors</td>
+  <td style="text-align:left;"><code>AudioFrames(f, w, 1).tostereo(lf, rf)</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>ulaw2lin(f, w)</code></td>
+  <td style="text-align:left;">decode G.711 µ-law → linear PCM</td>
+  <td style="text-align:left;"><code>AudioFrames(f, 1).ulaw2lin(w)</code></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><strong>Note on <code>ratecv</code>:</strong> <code>resample()</code> is the high-level API and handles common rates automatically.
+  For fine-grained control (custom weights, state chaining) use <code>_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)</code> directly.</p>
+</blockquote>
+
 <h3>Main advantages</h3>
 
 <blockquote>
@@ -146,7 +359,7 @@ Or, you have a speech audio file, and you want to detect automatically speech se
 <li>⚙️ <strong>Lightweight and transparent</strong> — pure-Python, object-oriented design, no black boxes or external libraries.  </li>
 <li>💻 <strong>Portable</strong> — runs on any platform where Python ≥ 3.9 is available.  </li>
 <li>🧩 <strong>Customizable</strong> — easy to extend or adapt for research and specialized audio workflows.  </li>
-<li>✅ <strong>Reliable</strong> — 77 % code coverage, tested and documented algorithms.  </li>
+<li>✅ <strong>Reliable</strong> — 94 % code coverage, tested and documented algorithms.  </li>
 <li>🔁 <strong>Sustainable</strong> — long-term replacement for the deprecated <code>audioop</code> module.</li>
 <li>🧠 <strong>Scientifically validated</strong> — robust detection of sounding segments (IPUs, speech activity, silence boundaries) proven effective on real conversational speech.  </li>
 </ul>
@@ -309,8 +522,7 @@ requires running an HTTP server. This can easily be done with <strong>uWSGI</str
 
 <p>See the accompanying LICENSE and AUTHORS.md files for the full list of contributors.</p>
 
-<p>Copyright (C) 2024-2025 Brigitte Bigi, CNRS, 
-Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+<p>Copyright (C) 2024-2026 Brigitte Bigi, CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France</p>
 
 <p>This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -351,7 +563,7 @@ along with this program. If not, see <a href="https://www.gnu.org/licenses/">htt
 
 <ul>
 <li>Include the full implementation of the Search for IPUs algorithm - migrated from SPPAS.</li>
-<li>License changed to AGPL, v3.</li>
+<li>License changed from GPL, v3 to AGPL, v3.</li>
 </ul></li>
 <li><p>Version 0.5:</p>
 
@@ -365,12 +577,45 @@ along with this program. If not, see <a href="https://www.gnu.org/licenses/">htt
 <li>new script <code>audioipus.py</code> allowing to search for IPUs in an audio</li>
 <li>Test coverage is 79%</li>
 </ul></li>
-<li><p>master branch - Version 0.6:</p>
+<li><p>Version 0.6:</p>
 
 <ul>
-<li>Increased tests coverage (current: 82%)</li>
 <li>Corrected bugs in 'mul' and 'bias' of ChannelFormatter()</li>
+<li>Increased tests coverage to 82%</li>
 <li>The documentation makes use of Clamming-2.0 and Whakerexa-1.0.</li>
+</ul></li>
+<li><p>Version 1.0:</p>
+
+<ul>
+<li><code>AudioFrames</code> is now a <strong>100 % pure-Python drop-in replacement for <code>audioop</code></strong>:
+all 26 public functions of the removed standard library are available.
+<ul>
+<li>New methods: <code>add</code>, <code>avgpp</code>, <code>maxpp</code>, <code>findfit</code>, <code>findmax</code>, <code>tomono</code>, <code>tostereo</code>,
+<code>lin2ulaw</code> / <code>ulaw2lin</code> (G.711 µ-law), <code>lin2alaw</code> / <code>alaw2lin</code> (G.711 a-law),
+<code>lin2adpcm</code> / <code>adpcm2lin</code> (IMA/DVI ADPCM).</li>
+<li>Fixed stubs: <code>byteswap</code>, <code>findfactor</code>, <code>reverse</code> (previously raised <code>NotImplementedError</code>).</li>
+</ul></li>
+<li>New <code>audioopy.audioop</code> compatibility module: zero-code-change drop-in replacement.
+Only the import line needs to change — all 26 function signatures and return types are identical.</li>
+<li>Added migration table <code>audioop</code> → AudiooPy in the README.</li>
+<li><strong>Performance</strong>: all sample-iterating methods (<code>rms</code>, <code>avg</code>, <code>minmax</code>, <code>cross</code>, <code>clip</code>,
+<code>mul</code>, <code>bias</code>, <code>add</code>, <code>reverse</code>, <code>findfactor</code>, <code>avgpp</code>, <code>maxpp</code>, <code>findfit</code>, <code>findmax</code>,
+<code>tomono</code>, <code>tostereo</code>, <code>change_sampwidth</code>, and all codec encode/decode methods) now use
+bulk <code>struct.unpack</code> / <code>struct.pack</code> instead of per-sample calls — ~5–10× faster on the
+IPU detection path, ~3–5× on transform methods. No external dependency added.</li>
+<li><code>SearchForIPUs</code>: new <code>max_ipu_dur</code> parameter (via <code>set_max_ipu()</code>). When a track exceeds
+this limit, <code>get_tracks()</code> automatically re-segments by progressively lowering the minimum
+silence duration. Script <code>audioipus.py</code> exposes it as <code>-x</code>.</li>
+<li>Fixed <code>resample()</code>: removed the dead fallback to the removed <code>audioop</code> standard library.
+<code>_re_sample()</code> now falls back to <code>_ratecv()</code> for unsupported rate pairs instead of
+raising <code>NotImplementedError</code>.</li>
+<li>Test coverage increased to 94%.</li>
+<li><code>aio</code> package: pure-Python AIFF / AIFF-C and AU / SND readers and writers,
+replacing the <code>aifc</code> and <code>sunau</code> standard library modules removed in Python 3.13.
+Supported formats: AIFF (big-endian PCM), AIFF-C (<code>NONE</code> and <code>sowt</code> variants),
+AU 8/16/32-bit PCM. The <code>AudioFactory</code> and <code>aio.open()</code> / <code>aio.save()</code> API are unchanged.</li>
+<li>WAV: float32 and float64 WAV files (IEEE 754, format tag 3) are now read transparently
+instead of crashing. Samples are converted to int16 on the fly; no external dependency.</li>
 </ul></li>
 </ul>
     </section>
@@ -384,7 +629,7 @@ along with this program. If not, see <a href="https://www.gnu.org/licenses/">htt
     </main>
     
             <footer>
-                <p class="copyright">Copyright (C) 2024-2025  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
             </footer>
         
 </body>

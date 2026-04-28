@@ -964,17 +964,10 @@ def minmax(self):
         :return: (int, int) Min and max amplitude values, or (0,0) if empty frames.
 
         """
-    if len(self._frames) > 0:
-        val_min = self.get_maxval(self._sampwidth)
-        val_max = self.get_minval(self._sampwidth)
-        for i in range(len(self._frames) // self._sampwidth):
-            val = self.get_sample(i)
-            if val > val_max:
-                val_max = val
-            if val < val_min:
-                val_min = val
-        return (val_min, val_max)
-    return (0, 0)
+    if len(self._frames) == 0:
+        return (0, 0)
+    samples = self._unpack_samples()
+    return (min(samples), max(samples))
 ```
 
 *Return the minimum and maximum values of all samples in the frames.*
@@ -1008,7 +1001,7 @@ def max(self):
 ```python
 def absmax(self):
     """Return the maximum of the *absolute value* of all samples in the frames."""
-    (val_min, val_max) = self.minmax()
+    val_min, val_max = self.minmax()
     return max(abs(val_min), abs(val_max))
 ```
 
@@ -1025,11 +1018,8 @@ def avg(self):
         """
     if len(self._frames) == 0:
         return 0
-    samples_sum = 0.0
-    nb_samples = len(self._frames) / self._sampwidth
-    for i in range(int(nb_samples)):
-        samples_sum += self.get_sample(i)
-    return round(samples_sum / nb_samples, 2)
+    samples = self._unpack_samples()
+    return round(sum(samples) / len(samples), 2)
 ```
 
 *Return the average over all samples in the frames.*
@@ -1049,12 +1039,9 @@ def rms(self):
         """
     if len(self._frames) == 0:
         return 0.0
-    square_sum = 0.0
-    nb_samples = len(self._frames) / self._sampwidth
-    for i in range(int(nb_samples)):
-        val = self.get_sample(i)
-        square_sum += val * val
-    return round(math.sqrt(square_sum / nb_samples), 2)
+    samples = self._unpack_samples()
+    n = len(samples)
+    return round(math.sqrt(sum((s * s for s in samples)) / n), 2)
 ```
 
 *Return the root-mean-square of the frames.*
@@ -1072,13 +1059,16 @@ def cross(self):
         :return: (int) Number of zero crossing or -1 if empty frames
 
         """
+    samples = self._unpack_samples()
+    if not samples:
+        return -1
     n_cross = -1
-    prev_val = 17
-    for i in range(len(self._frames) // self._sampwidth):
-        val = self.get_sample(i) < 0
-        if val != prev_val:
+    prev_neg = 17
+    for s in samples:
+        neg = s < 0
+        if neg != prev_neg:
             n_cross += 1
-        prev_val = val
+        prev_neg = neg
     return n_cross
 ```
 
@@ -1092,32 +1082,28 @@ def cross(self):
 
 ```python
 def clip(self, factor=0.5):
-    """Return the number of frames with a value higher than the one of the factor.
+    """Return the number of samples whose absolute value exceeds factor * max_val.
 
-        :param factor: (float) All frames outside the interval are clipped.
-        :return: (int)
+        :param factor: (float) Fraction of the maximum sample value used as the clipping threshold.
+        :return: (int) Number of clipped samples.
 
         """
     max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
     min_val = int(AudioFrames.get_minval(self._sampwidth) * float(factor))
-    n_clip = 0
-    for i in range(len(self._frames) // self._sampwidth):
-        val = self.get_sample(i)
-        if val >= max_val or val <= min_val:
-            n_clip += 1
-    return n_clip
+    samples = self._unpack_samples()
+    return sum((1 for s in samples if s >= max_val or s <= min_val))
 ```
 
-*Return the number of frames with a value higher than the one of the factor.*
+*Return the number of samples whose absolute value exceeds factor * max_val.*
 
 ##### Parameters
 
-- **factor**: (*float*) All frames outside the interval are clipped.
+- **factor**: (*float*) Fraction of the maximum sample value used as the clipping threshold.
 
 
 ##### Returns
 
-- (*int*)
+- (*int*) Number of clipped samples.
 
 #### clipping_rate
 
@@ -1134,7 +1120,8 @@ def clipping_rate(self, factor=0.5):
         """
     if len(self._frames) == 0:
         return 0.0
-    return float(self.clip(factor)) / (len(self._frames) // self._sampwidth)
+    n = len(self._frames) // self._sampwidth
+    return float(self.clip(factor)) / n
 ```
 
 *Return the clipping rate of the frames.*
@@ -1165,51 +1152,88 @@ def get_frames(self):
 
 ```python
 def byteswap(self):
-    """Converts big-endian samples to little-endian and vice versa."""
-    try:
-        import audioop
-        audioop.byteswap(self._frames, self._sampwidth)
-    except ModuleNotFoundError:
-        raise NotImplementedError
+    """Convert big-endian samples to little-endian and vice versa.
+
+        :return: (bytes) byte-swapped frames
+
+        """
+    if self._sampwidth == 1:
+        return bytes(self._frames)
+    result = bytearray()
+    for i in range(0, len(self._frames), self._sampwidth):
+        result.extend(reversed(self._frames[i:i + self._sampwidth]))
+    return bytes(result)
 ```
 
-*Converts big-endian samples to little-endian and vice versa.*
+*Convert big-endian samples to little-endian and vice versa.*
+
+##### Returns
+
+- (*bytes*) byte-swapped frames
 
 #### findfactor
 
 ```python
 def findfactor(self, reference):
-    """Return a factor F such that rms(add(mul(reference, -F))) is minimal.
+    """Return factor F such that rms(add(self, mul(reference, -F))) is minimal.
 
-        Estimates the factor with which you should multiply reference to make
-        it match as well as possible to the frames.
+        Estimates the factor by which reference should be multiplied to best
+        match self. Only valid for sampwidth=2 (16-bit) mono fragments of equal
+        length.
+
+        :param reference: (AudioFrames) reference fragment
+        :return: (float) scaling factor
+        :raises: SampleWidthError: if sampwidth != 2
 
         """
-    try:
-        import audioop
-        audioop.findfactor(self._frames, reference)
-    except ModuleNotFoundError:
-        raise NotImplementedError
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    s1 = self._unpack_samples()
+    s2 = reference._unpack_samples()
+    sum_ri_2 = sum((r * r for r in s2))
+    if sum_ri_2 < 1e-10:
+        return 0.0
+    return sum((a * r for a, r in zip(s1, s2))) / sum_ri_2
 ```
 
-*Return a factor F such that rms(add(mul(reference, -F))) is minimal.*
+*Return factor F such that rms(add(self, mul(reference, -F))) is minimal.*
 
-Estimates the factor with which you should multiply reference to make
-it match as well as possible to the frames.
+Estimates the factor by which reference should be multiplied to best
+match self. Only valid for sampwidth=2 (16-bit) mono fragments of equal
+length.
+
+##### Parameters
+
+- **reference**: (AudioFrames) reference fragment
+
+
+##### Returns
+
+- (*float*) scaling factor
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
 
 #### reverse
 
 ```python
 def reverse(self):
-    """Reverse the samples in the frames."""
-    try:
-        import audioop
-        audioop.reverse(self._frames, self._sampwidth)
-    except ModuleNotFoundError:
-        raise NotImplementedError
+    """Return a fragment with all samples in reverse order.
+
+        :return: (bytes) reversed frames
+
+        """
+    samples = self._unpack_samples()
+    return self._pack_samples(samples[::-1])
 ```
 
-*Reverse the samples in the frames.*
+*Return a fragment with all samples in reverse order.*
+
+##### Returns
+
+- (*bytes*) reversed frames
 
 #### mul
 
@@ -1229,12 +1253,9 @@ def mul(self, factor):
     factor = float(factor)
     val_min = self.get_minval(self._sampwidth)
     val_max = self.get_maxval(self._sampwidth)
-    mul_frames = self.__zero_frames()
-    for i in range(len(self._frames) // self._sampwidth):
-        val = float(self.get_sample(i))
-        mul_val = max(val_min, min(val_max, int(val * factor)))
-        mul_frames[i] = self.__sample_to_frame(mul_val)
-    return b''.join(mul_frames)
+    samples = self._unpack_samples()
+    out = [max(val_min, min(val_max, int(s * factor))) for s in samples]
+    return self._pack_samples(out)
 ```
 
 *Return frames for which all samples are multiplied by factor.*
@@ -1269,12 +1290,9 @@ def bias(self, value):
     value = int(value)
     val_min = self.get_minval(self._sampwidth)
     val_max = self.get_maxval(self._sampwidth)
-    mul_frames = self.__zero_frames()
-    for i in range(len(self._frames) // self._sampwidth):
-        val = self.get_sample(i)
-        mul_val = max(val_min, min(val_max, val + value))
-        mul_frames[i] = self.__sample_to_frame(mul_val)
-    return b''.join(mul_frames)
+    samples = self._unpack_samples()
+    out = [max(val_min, min(val_max, s + value)) for s in samples]
+    return self._pack_samples(out)
 ```
 
 *Return frames that is the original ones with a bias added to each sample.*
@@ -1304,18 +1322,13 @@ def change_sampwidth(self, size):
         """
     if size not in (1, 2, 4):
         raise SampleWidthError(size)
-    zero_byte = b'\x00' * size
-    size_frames = [zero_byte] * (len(self._frames) // self._sampwidth)
-    for i in range(len(self._frames) // self._sampwidth):
-        val = self.get_sample(i)
-        val = val << (4 - self._sampwidth) * 8
-        if size == 2:
-            size_frames[i] = struct.pack('<h', val >> 16)
-        elif size == 4:
-            size_frames[i] = struct.pack('<l', val)
-        elif size == 1:
-            size_frames[i] = struct.pack('<b', val >> 24)
-    return b''.join(size_frames)
+    samples = self._unpack_samples()
+    shift_in = (4 - self._sampwidth) * 8
+    shift_out = {1: 24, 2: 16, 4: 0}[size]
+    fmt_char = _FMT_CHAR[size]
+    n = len(samples)
+    out = [s << shift_in >> shift_out for s in samples]
+    return struct.pack('<%d%s' % (n, fmt_char), *out)
 ```
 
 *Return frames with the given number of bytes.*
@@ -1340,7 +1353,6 @@ def resample(self, in_rate, out_rate=16000):
         :return: (bytes) the resampled audio frames.
         :raise: FrameRateError: invalid given in_rate
         :raise: FrameRateError: invalid given out_rate
-        :raise: NotImplementedError: can't resample from in_rate to out_rate
 
         """
     if len(self._frames) == 0:
@@ -1353,16 +1365,7 @@ def resample(self, in_rate, out_rate=16000):
         raise FrameRateError(out_rate)
     if in_rate == out_rate:
         return self._frames
-    try:
-        frames = self._re_sample(in_rate, out_rate)
-        return frames
-    except NotImplementedError as e:
-        logging.warning("Deprecated. Since 'audioop' is removed of the Python standard library, re-sampling is not fully available from Python 3.13. ")
-        try:
-            import audioop
-            return audioop.ratecv(self._frames, self._sampwidth, self._nchannels, in_rate, out_rate, None)[0]
-        except ModuleNotFoundError:
-            raise e
+    return self._re_sample(in_rate, out_rate)
 ```
 
 *Return re-sampled frames with the given new framerate.*
@@ -1382,7 +1385,653 @@ def resample(self, in_rate, out_rate=16000):
 
 - *FrameRateError*: invalid given in_rate
 - *FrameRateError*: invalid given out_rate
-- *NotImplementedError*: can't resample from in_rate to out_rate
+
+#### add
+
+```python
+def add(self, other):
+    """Return the sum of two fragments sample by sample, with clipping.
+
+        Both fragments must have the same sampwidth and the same number of
+        samples. Samples are clipped (not wrapped) on overflow.
+
+        :param other: (AudioFrames) fragment to add
+        :return: (bytes) resulting frames
+
+        """
+    val_min = self.get_minval(self._sampwidth)
+    val_max = self.get_maxval(self._sampwidth)
+    s1 = self._unpack_samples()
+    s2 = other._unpack_samples()
+    out = [max(val_min, min(val_max, a + b)) for a, b in zip(s1, s2)]
+    return self._pack_samples(out)
+```
+
+*Return the sum of two fragments sample by sample, with clipping.*
+
+Both fragments must have the same sampwidth and the same number of
+samples. Samples are clipped (not wrapped) on overflow.
+
+##### Parameters
+
+- **other**: (AudioFrames) fragment to add
+
+
+##### Returns
+
+- (*bytes*) resulting frames
+
+#### avgpp
+
+```python
+def avgpp(self):
+    """Return the average peak-to-peak value of all samples.
+
+        Finds all local extrema and averages the absolute distances between
+        consecutive ones, matching the behaviour of audioop.avgpp.
+
+        :return: (int) average peak-to-peak amplitude, or 0 if flat/empty.
+
+        """
+    samples = self._unpack_samples()
+    n = len(samples)
+    if n < 2:
+        return 0
+    prevval = samples[0]
+    prevdiff = 17
+    prevextreme = 0
+    prevextreme_valid = False
+    total = 0.0
+    count = 0
+    for val in samples[1:]:
+        diff = val - prevval
+        if diff * prevdiff < 0:
+            extreme = prevval
+            if prevextreme_valid:
+                total += abs(extreme - prevextreme)
+                count += 1
+            prevextreme = extreme
+            prevextreme_valid = True
+        prevval = val
+        if diff != 0:
+            prevdiff = diff
+    return int(total / count) if count else 0
+```
+
+*Return the average peak-to-peak value of all samples.*
+
+Finds all local extrema and averages the absolute distances between
+consecutive ones, matching the behaviour of audioop.avgpp.
+
+##### Returns
+
+- (*int*) average peak-to-peak amplitude, or 0 if flat/empty.
+
+#### maxpp
+
+```python
+def maxpp(self):
+    """Return the maximum peak-to-peak value of all samples.
+
+        Finds all local extrema and returns the maximum absolute distance
+        between consecutive ones, matching the behaviour of audioop.maxpp.
+
+        :return: (int) maximum peak-to-peak amplitude, or 0 if flat/empty.
+
+        """
+    samples = self._unpack_samples()
+    n = len(samples)
+    if n < 2:
+        return 0
+    prevval = samples[0]
+    prevdiff = 17
+    prevextreme = 0
+    prevextreme_valid = False
+    max_pp = 0
+    for val in samples[1:]:
+        diff = val - prevval
+        if diff * prevdiff < 0:
+            extreme = prevval
+            if prevextreme_valid:
+                pp = abs(extreme - prevextreme)
+                if pp > max_pp:
+                    max_pp = pp
+            prevextreme = extreme
+            prevextreme_valid = True
+        prevval = val
+        if diff != 0:
+            prevdiff = diff
+    return max_pp
+```
+
+*Return the maximum peak-to-peak value of all samples.*
+
+Finds all local extrema and returns the maximum absolute distance
+between consecutive ones, matching the behaviour of audioop.maxpp.
+
+##### Returns
+
+- (*int*) maximum peak-to-peak amplitude, or 0 if flat/empty.
+
+#### findfit
+
+```python
+def findfit(self, reference):
+    """Find the best position where reference fits within self.
+
+        Uses a sliding-window least-squares criterion. Only valid for
+        sampwidth=2 (16-bit) mono fragments where len(self) >= len(reference).
+
+        :param reference: (AudioFrames) the reference fragment to search for
+        :return: (int, float) (offset, factor) — sample index of the best
+            match and the corresponding scaling factor.
+        :raises: SampleWidthError: if sampwidth != 2
+
+        """
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    s_frag = self._unpack_samples()
+    s_ref = reference._unpack_samples()
+    n_frag = len(s_frag)
+    n_ref = len(s_ref)
+    if n_ref == 0 or n_frag < n_ref:
+        return (0, 0.0)
+    sum_ri_2 = sum((r * r for r in s_ref))
+    if sum_ri_2 < 1e-10:
+        return (0, 0.0)
+    best_offset = 0
+    best_error = float('inf')
+    best_factor = 0.0
+    for i in range(n_frag - n_ref + 1):
+        window = s_frag[i:i + n_ref]
+        sum_aij_2 = sum((a * a for a in window))
+        sum_aij_ri = sum((a * r for a, r in zip(window, s_ref)))
+        factor = sum_aij_ri / sum_ri_2
+        error = sum_aij_2 - sum_aij_ri * sum_aij_ri / sum_ri_2
+        if error < best_error:
+            best_error = error
+            best_offset = i
+            best_factor = factor
+    return (best_offset, best_factor)
+```
+
+*Find the best position where reference fits within self.*
+
+Uses a sliding-window least-squares criterion. Only valid for
+sampwidth=2 (16-bit) mono fragments where len(self) >= len(reference).
+
+##### Parameters
+
+- **reference**: (AudioFrames) the reference fragment to search for
+
+
+##### Returns
+
+- (*int*, *float*) (offset, factor) — sample index of the best match and the corresponding scaling factor.
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
+
+#### findmax
+
+```python
+def findmax(self, length):
+    """Find the slice of length samples with maximum energy.
+
+        Uses a sliding window with O(n) incremental updates. Only valid for
+        sampwidth=2 (16-bit) mono fragments.
+
+        :param length: (int) number of samples in the search window
+        :return: (int) sample offset of the start of the max-energy window
+        :raises: SampleWidthError: if sampwidth != 2
+        :raises: ValueError: if length is out of range
+
+        """
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    samples = self._unpack_samples()
+    n = len(samples)
+    length = int(length)
+    if length <= 0 or n < length:
+        raise ValueError('length {} out of range for {} samples'.format(length, n))
+    energy = sum((s * s for s in samples[:length]))
+    best_energy = energy
+    best_offset = 0
+    for i in range(1, n - length + 1):
+        energy += samples[i + length - 1] ** 2 - samples[i - 1] ** 2
+        if energy > best_energy:
+            best_energy = energy
+            best_offset = i
+    return best_offset
+```
+
+*Find the slice of length samples with maximum energy.*
+
+Uses a sliding window with O(n) incremental updates. Only valid for
+sampwidth=2 (16-bit) mono fragments.
+
+##### Parameters
+
+- **length**: (*int*) number of samples in the search window
+
+
+##### Returns
+
+- (*int*) sample offset of the start of the max-energy window
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
+- *ValueError*: if length is out of range
+
+#### tomono
+
+```python
+def tomono(self, lfactor, rfactor):
+    """Convert stereo frames to a mono fragment.
+
+        Each output sample = left * lfactor + right * rfactor, clipped.
+        self must have nchannels=2.
+
+        :param lfactor: (float) factor applied to the left channel
+        :param rfactor: (float) factor applied to the right channel
+        :return: (bytes) mono frames
+        :raises: ChannelIndexError: if nchannels != 2
+
+        """
+    if self._nchannels != 2:
+        raise ChannelIndexError(self._nchannels)
+    lfactor = float(lfactor)
+    rfactor = float(rfactor)
+    val_min = self.get_minval(self._sampwidth)
+    val_max = self.get_maxval(self._sampwidth)
+    samples = self._unpack_samples()
+    n = len(samples) // 2
+    fmt_char = _FMT_CHAR[self._sampwidth]
+    out = [int(max(val_min, min(val_max, samples[i * 2] * lfactor + samples[i * 2 + 1] * rfactor))) for i in range(n)]
+    return struct.pack('<%d%s' % (n, fmt_char), *out)
+```
+
+*Convert stereo frames to a mono fragment.*
+
+Each output sample = left * lfactor + right * rfactor, clipped.
+self must have nchannels=2.
+
+##### Parameters
+
+- **lfactor**: (*float*) factor applied to the left channel
+- **rfactor**: (*float*) factor applied to the right channel
+
+
+##### Returns
+
+- (*bytes*) mono frames
+
+
+##### Raises
+
+- *ChannelIndexError*: if nchannels != 2
+
+#### tostereo
+
+```python
+def tostereo(self, lfactor, rfactor):
+    """Convert mono frames to a stereo fragment.
+
+        Left = sample * lfactor, Right = sample * rfactor, both clipped.
+        self must have nchannels=1.
+
+        :param lfactor: (float) factor applied to produce the left channel
+        :param rfactor: (float) factor applied to produce the right channel
+        :return: (bytes) interleaved stereo frames (L, R, L, R, …)
+        :raises: ChannelIndexError: if nchannels != 1
+
+        """
+    if self._nchannels != 1:
+        raise ChannelIndexError(self._nchannels)
+    lfactor = float(lfactor)
+    rfactor = float(rfactor)
+    val_min = self.get_minval(self._sampwidth)
+    val_max = self.get_maxval(self._sampwidth)
+    samples = self._unpack_samples()
+    fmt_char = _FMT_CHAR[self._sampwidth]
+    n = len(samples)
+    out = [0] * (n * 2)
+    for i, s in enumerate(samples):
+        out[i * 2] = int(max(val_min, min(val_max, s * lfactor)))
+        out[i * 2 + 1] = int(max(val_min, min(val_max, s * rfactor)))
+    return struct.pack('<%d%s' % (n * 2, fmt_char), *out)
+```
+
+*Convert mono frames to a stereo fragment.*
+
+Left = sample * lfactor, Right = sample * rfactor, both clipped.
+self must have nchannels=1.
+
+##### Parameters
+
+- **lfactor**: (*float*) factor applied to produce the left channel
+- **rfactor**: (*float*) factor applied to produce the right channel
+
+
+##### Returns
+
+- (*bytes*) interleaved stereo frames (L, R, L, R, …)
+
+
+##### Raises
+
+- *ChannelIndexError*: if nchannels != 1
+
+#### lin2ulaw
+
+```python
+def lin2ulaw(self):
+    """Encode 16-bit linear PCM samples to µ-law (G.711), 1 byte per sample.
+
+        :return: (bytes) µ-law encoded data
+        :raises: SampleWidthError: if sampwidth != 2
+
+        """
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+    n = len(samples)
+    result = bytearray(n)
+    for i, pcm in enumerate(samples):
+        if pcm < 0:
+            pcm = self._ULAW_BIAS - pcm
+            mask = 127
+        else:
+            pcm += self._ULAW_BIAS
+            mask = 255
+        if pcm > self._ULAW_CLIP:
+            pcm = self._ULAW_CLIP
+        seg = self._val_seg(pcm)
+        uval = 127 if seg >= 8 else seg << 4 | pcm >> seg + 3 & 15
+        result[i] = uval ^ mask
+    return bytes(result)
+```
+
+*Encode 16-bit linear PCM samples to µ-law (G.711), 1 byte per sample.*
+
+##### Returns
+
+- (*bytes*) µ-law encoded data
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
+
+#### ulaw2lin
+
+```python
+def ulaw2lin(self, out_sampwidth=2):
+    """Decode µ-law (G.711) bytes to linear PCM.
+
+        self must contain raw µ-law data (1 encoded byte per sample).
+
+        :param out_sampwidth: (int) output sample width (1, 2 or 4)
+        :return: (bytes) linear PCM frames
+        :raises: SampleWidthError: if out_sampwidth is invalid
+
+        """
+    if out_sampwidth not in (1, 2, 4):
+        raise SampleWidthError(out_sampwidth)
+    fmt_char = _FMT_CHAR[out_sampwidth]
+    n = len(self._frames)
+    out = [0] * n
+    for i in range(n):
+        u_val = ~self._frames[i] & 255
+        t = ((u_val & 15) << 3) + self._ULAW_BIAS
+        t <<= (u_val & 112) >> 4
+        linear = self._ULAW_BIAS - t if u_val & 128 else t - self._ULAW_BIAS
+        if out_sampwidth == 1:
+            out[i] = max(-128, min(127, linear >> 8))
+        elif out_sampwidth == 2:
+            out[i] = max(-32768, min(32767, linear))
+        else:
+            out[i] = linear << 16
+    return struct.pack('<%d%s' % (n, fmt_char), *out)
+```
+
+*Decode µ-law (G.711) bytes to linear PCM.*
+
+self must contain raw µ-law data (1 encoded byte per sample).
+
+##### Parameters
+
+- **out_sampwidth**: (*int*) output sample width (1, 2 or 4)
+
+
+##### Returns
+
+- (*bytes*) linear PCM frames
+
+
+##### Raises
+
+- *SampleWidthError*: if out_sampwidth is invalid
+
+#### lin2alaw
+
+```python
+def lin2alaw(self):
+    """Encode 16-bit linear PCM samples to a-law (G.711), 1 byte per sample.
+
+        :return: (bytes) a-law encoded data
+        :raises: SampleWidthError: if sampwidth != 2
+
+        """
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+    n = len(samples)
+    result = bytearray(n)
+    for i, pcm in enumerate(samples):
+        if pcm >= 0:
+            mask = 213
+        else:
+            mask = 85
+            pcm = -pcm - 8
+            if pcm < 0:
+                pcm = 0
+        seg = self._val_seg(pcm)
+        if seg >= 8:
+            aval = 127
+        elif seg < 2:
+            aval = seg << 4 | pcm >> 1 & 15
+        else:
+            aval = seg << 4 | pcm >> seg & 15
+        result[i] = aval ^ mask
+    return bytes(result)
+```
+
+*Encode 16-bit linear PCM samples to a-law (G.711), 1 byte per sample.*
+
+##### Returns
+
+- (*bytes*) a-law encoded data
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
+
+#### alaw2lin
+
+```python
+def alaw2lin(self, out_sampwidth=2):
+    """Decode a-law (G.711) bytes to linear PCM.
+
+        self must contain raw a-law data (1 encoded byte per sample).
+
+        :param out_sampwidth: (int) output sample width (1, 2 or 4)
+        :return: (bytes) linear PCM frames
+        :raises: SampleWidthError: if out_sampwidth is invalid
+
+        """
+    if out_sampwidth not in (1, 2, 4):
+        raise SampleWidthError(out_sampwidth)
+    fmt_char = _FMT_CHAR[out_sampwidth]
+    n = len(self._frames)
+    out = [0] * n
+    for i in range(n):
+        a_val = self._frames[i] ^ 85
+        t = (a_val & 15) << 4
+        seg = (a_val & 112) >> 4
+        if seg == 0:
+            t += 8
+        elif seg == 1:
+            t += 264
+        else:
+            t = t + 264 << seg - 1
+        linear = t if a_val & 128 else -t
+        if out_sampwidth == 1:
+            out[i] = max(-128, min(127, linear >> 8))
+        elif out_sampwidth == 2:
+            out[i] = max(-32768, min(32767, linear))
+        else:
+            out[i] = linear << 16
+    return struct.pack('<%d%s' % (n, fmt_char), *out)
+```
+
+*Decode a-law (G.711) bytes to linear PCM.*
+
+self must contain raw a-law data (1 encoded byte per sample).
+
+##### Parameters
+
+- **out_sampwidth**: (*int*) output sample width (1, 2 or 4)
+
+
+##### Returns
+
+- (*bytes*) linear PCM frames
+
+
+##### Raises
+
+- *SampleWidthError*: if out_sampwidth is invalid
+
+#### lin2adpcm
+
+```python
+def lin2adpcm(self, state=None):
+    """Encode 16-bit linear PCM to 4-bit IMA/DVI ADPCM.
+
+        Two nibbles are packed per output byte (low nibble first). Only valid
+        for sampwidth=2 (16-bit) mono frames.
+
+        :param state: (tuple) (valpred, index) encoder state, or None.
+        :return: (bytes, tuple) encoded bytes and updated (valpred, index).
+        :raises: SampleWidthError: if sampwidth != 2
+
+        """
+    if self._sampwidth != 2:
+        raise SampleWidthError(self._sampwidth)
+    valpred, index = state if state is not None else (0, 0)
+    index = max(0, min(88, index))
+    samples = struct.unpack('<%dh' % (len(self._frames) // 2), self._frames)
+    n = len(samples)
+    result = bytearray((n + 1) // 2)
+    outputbuffer = 0
+    bufferstep = False
+    out_idx = 0
+    for pcm in samples:
+        diff = pcm - valpred
+        sign = 8 if diff < 0 else 0
+        delta, vpdiff = self._adpcm_quantize(abs(diff), self._ADPCM_STEP_TABLE[index])
+        valpred = max(-32768, min(32767, valpred + (vpdiff if not sign else -vpdiff)))
+        index = max(0, min(88, index + self._ADPCM_INDEX_TABLE[delta]))
+        bufferstep = not bufferstep
+        if bufferstep:
+            outputbuffer = delta | sign
+        else:
+            result[out_idx] = outputbuffer | (delta | sign) << 4
+            out_idx += 1
+    if bufferstep:
+        result[out_idx] = outputbuffer
+    return (bytes(result), (valpred, index))
+```
+
+*Encode 16-bit linear PCM to 4-bit IMA/DVI ADPCM.*
+
+Two nibbles are packed per output byte (low nibble first). Only valid
+for sampwidth=2 (16-bit) mono frames.
+
+##### Parameters
+
+- **state**: (*tuple*) (valpred, index) encoder state, or None.
+
+
+##### Returns
+
+- (*bytes*, *tuple*) encoded bytes and updated (valpred, index).
+
+
+##### Raises
+
+- *SampleWidthError*: if sampwidth != 2
+
+#### adpcm2lin
+
+```python
+def adpcm2lin(self, out_sampwidth=2, state=None):
+    """Decode 4-bit IMA/DVI ADPCM bytes to linear PCM.
+
+        Each input byte contains two 4-bit nibbles (low nibble first).
+        self must contain raw ADPCM data.
+
+        :param out_sampwidth: (int) output sample width (must be 2)
+        :param state: (tuple) (valpred, index) decoder state, or None.
+        :return: (bytes, tuple) decoded PCM frames and updated (valpred, index).
+        :raises: SampleWidthError: if out_sampwidth != 2
+
+        """
+    if out_sampwidth != 2:
+        raise SampleWidthError(out_sampwidth)
+    valpred, index = state if state is not None else (0, 0)
+    index = max(0, min(88, index))
+    n = len(self._frames)
+    out = [0] * (n * 2)
+    out_idx = 0
+    for i in range(n):
+        byte = self._frames[i]
+        for shift in (0, 4):
+            delta = byte >> shift & 15
+            step = self._ADPCM_STEP_TABLE[index]
+            vpdiff = self._adpcm_reconstruct(delta, step)
+            valpred = max(-32768, min(32767, valpred + (vpdiff if not delta & 8 else -vpdiff)))
+            index = max(0, min(88, index + self._ADPCM_INDEX_TABLE[delta]))
+            out[out_idx] = valpred
+            out_idx += 1
+    return (struct.pack('<%dh' % len(out), *out), (valpred, index))
+```
+
+*Decode 4-bit IMA/DVI ADPCM bytes to linear PCM.*
+
+Each input byte contains two 4-bit nibbles (low nibble first).
+self must contain raw ADPCM data.
+
+##### Parameters
+
+- **out_sampwidth**: (*int*) output sample width (must be 2)
+- **state**: (*tuple*) (valpred, index) decoder state, or None.
+
+
+##### Returns
+
+- (*bytes*, *tuple*) decoded PCM frames and updated (valpred, index).
+
+
+##### Raises
+
+- *SampleWidthError*: if out_sampwidth != 2
 
 
 
@@ -1406,7 +2055,10 @@ def _re_sample(self, in_rate, out_rate):
     if AudioFrames._re_sample_valid_16kHz_rates(in_rate, out_rate) is False:
         frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
     else:
-        frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+        try:
+            frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+        except NotImplementedError:
+            frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
     return b''.join(frames_out)
 ```
 
@@ -1428,17 +2080,20 @@ def _re_sample(self, in_rate, out_rate):
 def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weightA=1, weightB=0):
     """Interpolate input samples to produce output samples.
 
-        This method is a python implementation of the audioop.ratecv function.
-        This function adjusts the rate of audio samples by interpolating the samples
-        from an input number of samples (in_nsamples) to an output number of samples
-        (out_nsamples). It also performs a simple digital filter using the weights
-        `weightA` and `weightB`.
+        Pure-Python implementation of the audioop.ratecv algorithm.
+        Samples are linearly interpolated from in_nsamples to out_nsamples.
+        A simple digital filter is applied using weightA and weightB.
 
-        Known bug: the first frame is not properly interpolated.
+        Known limitation: the first output frame is not properly interpolated.
 
-        :param in_nsamples: (int) The total number of input samples
-        :param out_nsamples: (int) The desired number of output samples
-        :return: (list of bytes) Resampled audio frames
+        :param in_rate: (int) Input sample rate in Hz
+        :param out_rate: (int) Output sample rate in Hz
+        :param in_nsamples: (int) Total number of input samples per channel
+        :param out_nsamples: (int) Desired number of output samples per channel
+        :param state: (tuple or None) Filter state from a previous call; None to start fresh
+        :param weightA: (int) Filter weight A (>= 1)
+        :param weightB: (int) Filter weight B (>= 0)
+        :return: (list of bytes) Resampled audio frames, one bytes object per output sample
 
         """
     if in_rate * out_rate * in_nsamples * out_nsamples == 0:
@@ -1462,7 +2117,7 @@ def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weig
             raise TypeError('State must be a tuple or None')
         if len(state) != self._nchannels:
             raise ValueError('State tuple size must match number of channels')
-        (prev_i, cur_i) = zip(*state)
+        prev_i, cur_i = zip(*state)
         prev_i = list(prev_i)
         cur_i = list(cur_i)
     output_length = math.ceil(num_frames * out_nsamples / in_nsamples)
@@ -1482,7 +2137,7 @@ def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weig
                     if len(frame) > 0:
                         cur_i[chan] = self.__frame_to_sample(frame)
                         cur_i[chan] = (weightA * cur_i[chan] + weightB * prev_i[chan]) // (weightA + weightB)
-                except:
+                except Exception:
                     pass
             input_idx += 1
             d_accumulator += out_nsamples
@@ -1500,23 +2155,26 @@ def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weig
 
 *Interpolate input samples to produce output samples.*
 
-This method is a python implementation of the audioop.ratecv function.
-This function adjusts the rate of audio samples by interpolating the samples
-from an input number of samples (in_nsamples) to an output number of samples
-(out_nsamples). It also performs a simple digital filter using the weights
-`weightA` and `weightB`.
+Pure-Python implementation of the audioop.ratecv algorithm.
+Samples are linearly interpolated from in_nsamples to out_nsamples.
+A simple digital filter is applied using weightA and weightB.
 
-Known bug: the first frame is not properly interpolated.
+Known limitation: the first output frame is not properly interpolated.
 
 ##### Parameters
 
-- **in_nsamples**: (*int*) The total number of input samples
-- **out_nsamples**: (*int*) The desired number of output samples
+- **in_rate**: (*int*) Input sample rate in Hz
+- **out_rate**: (*int*) Output sample rate in Hz
+- **in_nsamples**: (*int*) Total number of input samples per channel
+- **out_nsamples**: (*int*) Desired number of output samples per channel
+- **state**: (*tuple* or None) Filter state from a previous call; None to start fresh
+- **weightA**: (*int*) Filter weight A (>= 1)
+- **weightB**: (*int*) Filter weight B (>= 0)
 
 
 ##### Returns
 
-- (*list* of *bytes*) Resampled audio frames
+- (*list* of *bytes*) Resampled audio frames, one bytes object per output sample
 
 #### _re_sample_valid_16kHz_rates
 
@@ -1570,11 +2228,12 @@ def _re_sample_for_down16kHz(self, in_rate, out_rate, in_nsamples, out_nsamples)
     out_n = min(out_n, out_nsamples)
     zero_byte = b'\x00' * self._sampwidth
     size_frames = [zero_byte] * out_nsamples
+    all_samples = self._unpack_samples()
     in_buffer = [0] * in_n
     cur_n = 0
     i = 0
     while i < in_nsamples:
-        in_buffer[cur_n] = self.get_sample(i)
+        in_buffer[cur_n] = all_samples[i]
         cur_n = cur_n + 1
         i = i + 1
         if cur_n == in_n or i == in_nsamples:
@@ -1624,22 +2283,22 @@ number of samples. Implemented solution algorithm is:
 def _down_sample(samples, n):
     """Reduce the given samples to n items.
 
-        Down-sample is not applicable if not len(samples) % n.
+        Requires len(samples) to be divisible by n.
 
         :param samples: (list) List of sample values
-        :param n: number of expected sample values in the returned list
-        :return: (list) reduced list of samples
+        :param n: (int) Number of expected sample values in the returned list
+        :return: (list) Reduced list of samples
 
         """
     if len(samples) % n == 0:
         down = [0] * n
         step = len(samples) // n
-        buffer = list()
+        buffer = []
         cur = 0
         for i in range(len(samples) + 1):
             if len(buffer) == step:
                 down[cur] = int(sum(buffer) / len(buffer))
-                buffer = list()
+                buffer = []
                 cur = cur + 1
             if i < len(samples):
                 buffer.append(samples[i])
@@ -1650,17 +2309,134 @@ def _down_sample(samples, n):
 
 *Reduce the given samples to n items.*
 
-Down-sample is not applicable if not len(samples) % n.
+Requires len(samples) to be divisible by n.
 
 ##### Parameters
 
 - **samples**: (*list*) List of sample values
-- **n**: number of expected sample values in the returned list
+- **n**: (*int*) Number of expected sample values in the returned list
 
 
 ##### Returns
 
-- (*list*) reduced list of samples
+- (*list*) Reduced list of samples
+
+#### _val_seg
+
+```python
+@staticmethod
+def _val_seg(val):
+    """Return the G.711 segment number for a-law and µ-law encoding."""
+    r = 0
+    val >>= 7
+    if val & 240:
+        val >>= 4
+        r += 4
+    if val & 12:
+        val >>= 2
+        r += 2
+    if val & 2:
+        r += 1
+    return r
+```
+
+*Return the G.711 segment number for a-law and µ-law encoding.*
+
+#### _adpcm_quantize
+
+```python
+@staticmethod
+def _adpcm_quantize(diff, step):
+    """Encode a magnitude difference to a 3-bit delta and predicted step.
+
+        :return: (int, int) (delta, vpdiff) where delta is 3-bit (0-7).
+
+        """
+    delta = 0
+    vpdiff = step >> 3
+    if diff >= step:
+        delta |= 4
+        diff -= step
+        vpdiff += step
+    step >>= 1
+    if diff >= step:
+        delta |= 2
+        diff -= step
+        vpdiff += step
+    step >>= 1
+    if diff >= step:
+        delta |= 1
+        vpdiff += step
+    return (delta, vpdiff)
+```
+
+*Encode a magnitude difference to a 3-bit delta and predicted step.*
+
+##### Returns
+
+- (*int*, *int*) (delta, vpdiff) where delta is 3-bit (0-7).
+
+#### _adpcm_reconstruct
+
+```python
+@staticmethod
+def _adpcm_reconstruct(delta, step):
+    """Reconstruct a predicted step from a 3-bit delta magnitude."""
+    vpdiff = step >> 3
+    if delta & 4:
+        vpdiff += step
+    if delta & 2:
+        vpdiff += step >> 1
+    if delta & 1:
+        vpdiff += step >> 2
+    return vpdiff
+```
+
+*Reconstruct a predicted step from a 3-bit delta magnitude.*
+
+#### _unpack_samples
+
+```python
+def _unpack_samples(self):
+    """Bulk-unpack all samples from _frames in a single C-level call.
+
+        :return: (tuple of int) all sample values
+
+        """
+    n = len(self._frames) // self._sampwidth
+    return struct.unpack('<%d%s' % (n, _FMT_CHAR[self._sampwidth]), self._frames)
+```
+
+*Bulk-unpack all samples from _frames in a single C-level call.*
+
+##### Returns
+
+- (*tuple* of *int*) all sample values
+
+#### _pack_samples
+
+```python
+def _pack_samples(self, samples):
+    """Bulk-pack sample values into bytes in a single C-level call.
+
+        :param samples: (sequence of int) sample values matching self._sampwidth
+        :return: (bytes)
+
+        """
+    n = len(samples)
+    return struct.pack('<%d%s' % (n, _FMT_CHAR[self._sampwidth]), *samples)
+```
+
+*Bulk-pack sample values into bytes in a single C-level call.*
+
+##### Parameters
+
+- **samples**: (sequence of *int*) sample values matching self._sampwidth
+
+
+##### Returns
+
+- (*bytes*)
 
 
 
@@ -1741,17 +2517,6 @@ Make no distinction between mono and stereo frames.
 ##### Returns
 
 - (*bytes*) Frame
-
-#### __zero_frames
-
-```python
-def __zero_frames(self):
-    """Return a list of frames with 0 bytes values."""
-    zero_byte = b'\x00' * self._sampwidth
-    return [zero_byte] * (len(self._frames) // self._sampwidth)
-```
-
-*Return a list of frames with 0 bytes values.*
 
 
 
@@ -2039,10 +2804,10 @@ def __init__(self, framerate=16000, sampwidth=2, frames=b''):
 def set_frames(self, frames):
     """Set new frames to the channel.
 
-        It is supposed the sampwidth and framerate are the same as the 
+        It is assumed that the sampwidth and framerate are the same as the
         current ones.
 
-        :param frames: (str) the new frames
+        :param frames: (bytes) the new frames
 
         """
     self._frames = frames
@@ -2050,12 +2815,12 @@ def set_frames(self, frames):
 
 *Set new frames to the channel.*
 
-It is supposed the sampwidth and framerate are the same as the
+It is assumed that the sampwidth and framerate are the same as the
 current ones.
 
 ##### Parameters
 
-- **frames**: (*str*) the new frames
+- **frames**: (*bytes*) the new frames
 
 #### set_sampwidth
 
@@ -2104,23 +2869,23 @@ def set_framerate(self, framerate):
 #### get_frames
 
 ```python
-def get_frames(self, chunck_size=None):
+def get_frames(self, chunk_size=None):
     """Return some frames from the current position.
 
-        :param chunck_size: (int) the size of the chunk to return.
+        :param chunk_size: (int) the number of frames to return.
         None for all frames of the channel.
-        :return: (str) the frames
+        :return: (bytes) the frames
 
         """
-    if chunck_size is None:
+    if chunk_size is None:
         return self._frames
-    chunck_size = int(chunck_size)
+    chunk_size = int(chunk_size)
     p = int(self._position)
     m = len(self._frames)
     s = p * self._sampwidth
-    e = min(m, s + chunck_size * self._sampwidth)
+    e = min(m, s + chunk_size * self._sampwidth)
     f = self._frames[s:e]
-    self._position = p + chunck_size
+    self._position = p + chunk_size
     return f
 ```
 
@@ -2128,12 +2893,12 @@ def get_frames(self, chunck_size=None):
 
 ##### Parameters
 
-- **chunck_size**: (*int*) the size of the chunk to return. None for all frames of the channel.
+- **chunk_size**: (*int*) the number of frames to return. None for all frames of the channel.
 
 
 ##### Returns
 
-- (*str*) the frames
+- (*bytes*) the frames
 
 #### get_nframes
 
@@ -2938,10 +3703,10 @@ def append_frames(self, frames: bytes):
 #### __convert_frames
 
 ```python
-def __convert_frames(self, frames: str):
+def __convert_frames(self, frames: bytes):
     """Convert frames to the expected sample width and frame rate.
 
-        :param frames: (str) the frames to convert
+        :param frames: (bytes) the frames to convert
 
         """
     f = frames
@@ -2957,7 +3722,7 @@ def __convert_frames(self, frames: str):
 
 ##### Parameters
 
-- **frames**: (*str*) the frames to convert
+- **frames**: (*bytes*) the frames to convert
 
 
 
@@ -3171,7 +3936,7 @@ def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
     minval = float(ChannelFrames().get_minval(sampwidth))
     maxval = float(ChannelFrames().get_maxval(sampwidth))
     sampsum = 0
-    for (factor, channel) in zip(factors, channels):
+    for factor, channel in zip(factors, channels):
         data = channel.get_frames()[pos:pos + sampwidth]
         data = AudioConverter().unpack_data(data, sampwidth, 1)
         data = data[0]
@@ -3556,7 +4321,7 @@ def zscores(self):
     all_scores = [0.0] * len(self._volumes)
     mean = self.mean()
     stdev = self.stdev()
-    for (i, rms_value) in enumerate(self._volumes):
+    for i, rms_value in enumerate(self._volumes):
         all_scores[i] = (rms_value - mean) / stdev
     return all_scores
 ```
@@ -3878,7 +4643,7 @@ def normalize_volumes(self) -> int:
     nb = 0
     sorted_volumes = sorted(self._volumes)
     rms_threshold = sorted_volumes[int(0.85 * len(sorted_volumes))]
-    for (i, v) in enumerate(self._volumes):
+    for i, v in enumerate(self._volumes):
         if v > rms_threshold:
             self._volumes[i] = rms_threshold
             nb += 1
@@ -3911,4 +4676,4 @@ def __repr__(self):
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 2.0 ~
+~ Created using [Clamming](https://clamming.sf.net) version 2.1 ~

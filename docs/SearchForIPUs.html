@@ -2,26 +2,45 @@
 <html>
 
         <head>
+            
+            <title>AudiooPy doc</title>
+
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-            <title>AudiooPy doc</title>
+            <meta name="description" content="Python Class Documentation of SearchForIPUs. An automatic silence versus sounding segments segmentation system." />
+
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/layout.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/menu.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-1.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
 
-            <script src="./Whakerexa-1.0/wexa_statics/js/wexa.js" type="module"></script>
-            <script src="./Whakerexa-1.0/wexa_statics/js/whakerpy/request.js" type="text/javascript"></script>
-            <script src="./Whakerexa-1.0/wexa_statics/js/book.js" type="application/javascript"></script>
-            <script type="module">
-                window.Wexa.OnLoadManager.addLoadFunction(() => {
-                    let book = new Book("main-content");
-                    book.fill_table(false);
+            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
+            <script>
+            (function () {
+              const usingFile = (window.location.protocol === 'file:');
+              const s = document.createElement('script');
+            
+              if (usingFile) {
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
+              } else {
+                s.type = 'module';
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
+              }
+            
+              s.onload = function () {
+                window.Wexa.onload.addLoadFunction(function () {
+                  const book = new window.Wexa.Book("main-content");
+                  book.fill_table(false);
                 });
+              };
+            
+              document.head.appendChild(s);
+            })();
             </script>
+
        </head>
        
        <body class="light">
@@ -33,24 +52,24 @@
             <nav>
                 <ul>
                     <li>
-                        <button role="menuitem" class="print-off" onclick="AccessibilityManager.switch_contrast_scheme()" aria-label="Change contrast">
-                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
                         </button>
                     </li>
                     <li>
-                        <button class="print-off" role="menuitem" onclick="AccessibilityManager.switch_color_scheme()" aria-label="Change theme color" >
-                            <img class="nav-item-img" src="./Whakerexa-1.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
                         </button>
                     </li>
                 </ul>
             </nav>
         
-    <h1>AudiooPy 0.6</h1>
+    <h1>AudiooPy 1.0</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 0.6</h1>
+    <h1>AudiooPy 1.0</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -107,6 +126,7 @@ bounded by silent pauses.</p>
 <li>_channel (inherited): Channel instance to use.</li>
 <li><em>min</em>sil_dur: Minimum duration for a silence.</li>
 <li><em>min</em>ipu_dur: Minimum duration for an IPU.</li>
+<li><em>max</em>ipu_dur: Maximum duration for an IPU (0 = no maximum).</li>
 <li><em>vol</em>threshold: Volume threshold for silence detection.</li>
 <li><em>auto</em>threshold: Automatically estimated volume threshold for silence detection.</li>
 <li><em>shift</em>start: Start shift value.</li>
@@ -139,6 +159,7 @@ View Source
 <span class="sd">    - _channel (inherited): Channel instance to use.</span>
 <span class="sd">    - _min_sil_dur: Minimum duration for a silence.</span>
 <span class="sd">    - _min_ipu_dur: Minimum duration for an IPU.</span>
+<span class="sd">    - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).</span>
 <span class="sd">    - _vol_threshold: Volume threshold for silence detection.</span>
 <span class="sd">    - _auto_threshold: Automatically estimated volume threshold for silence detection.</span>
 <span class="sd">    - _shift_start: Start shift value.</span>
@@ -150,6 +171,7 @@ View Source
     <span class="nb">super</span><span class="p">(</span><span class="n">SearchForIPUs</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">,</span> <span class="n">win_len</span> <span class="o">/</span> <span class="mf">4.0</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_min_sil_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MIN_SIL_DUR</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MIN_IPU_DUR</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MAX_IPU_DUR</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_VOL_THRESHOLD</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_auto_threshold</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_VOL_THRESHOLD</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_SHIFT_START</span>
@@ -262,7 +284,7 @@ View Source
 <h4>get_min_ipu_dur</h4>
 
     <article class="docstring">
-<p><em>Return the minimum duration of a track.</em></p>
+<p><em>Return the minimum duration of an IPU.</em></p>
 
     </article>
 
@@ -272,8 +294,28 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_min_ipu_dur</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the minimum duration of a track.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the minimum duration of an IPU.&quot;&quot;&quot;</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>get_max_ipu_dur</h4>
+
+    <article class="docstring">
+<p><em>Return the maximum duration of an IPU (0 = no maximum).</em></p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_max_ipu_dur</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the maximum duration of an IPU (0 = no maximum).&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span>
 </code></pre></div>
 
     </details>
@@ -419,6 +461,54 @@ View Source
     </details>
 
 
+<h4>set_max_ipu</h4>
+
+    <article class="docstring">
+<p><em>Fix the maximum duration of an IPU.</em></p>
+
+<p>When a track exceeds this duration, get_tracks() re-segments by
+progressively lowering the minimum silence duration until all tracks
+fit within this limit or no further reduction is possible.</p>
+
+<p>Set to 0 to disable the maximum (default behaviour).</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>max<em>ipu</em>dur</strong>: (<em>float</em>) Maximum duration in seconds; 0 disables.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_max_ipu</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_ipu_dur</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the maximum duration of an IPU.</span>
+
+<span class="sd">        When a track exceeds this duration, get_tracks() re-segments by</span>
+<span class="sd">        progressively lowering the minimum silence duration until all tracks</span>
+<span class="sd">        fit within this limit or no further reduction is possible.</span>
+
+<span class="sd">        Set to 0 to disable the maximum (default behaviour).</span>
+
+<span class="sd">        :param max_ipu_dur: (float) Maximum duration in seconds; 0 disables.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">max_ipu_dur</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">max_ipu_dur</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">max_ipu_dur</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">DEFAULT_MAX_IPU_DUR</span>
+    <span class="k">elif</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">max_ipu_dur</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span> <span class="o">=</span> <span class="n">max_ipu_dur</span>
+</code></pre></div>
+
+    </details>
+
+
 <h4>set_shift_start</h4>
 
     <article class="docstring">
@@ -537,17 +627,15 @@ View Source
     <article class="docstring">
 <p><em>Return a list of tuples (from,to) of tracks.</em></p>
 
-<p>(from,to) values are converted, or not, into the time-domain.</p>
-
-<p>The tracks are found from the current list of silences, which is
-firstly filtered with the min<em>sil</em>dur.</p>
-
 <p>Using this method requires the following members to be fixed:
 - the volume threshold
 - the minimum duration for a silence,
 - the minimum duration for a track,
 - the duration to remove to the start boundary,
 - the duration to add to the end boundary.</p>
+
+<p>If max<em>ipu</em>dur &gt; 0, any track that exceeds it triggers a re-segmentation
+pass (see _<em>segment<em>with</em>max</em>constraint).</p>
 
 <h5>Parameters</h5>
 
@@ -571,11 +659,6 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_tracks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_domain</span><span class="p">:</span> <span class="nb">bool</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a list of tuples (from,to) of tracks.</span>
 
-<span class="sd">        (from,to) values are converted, or not, into the time-domain.</span>
-
-<span class="sd">        The tracks are found from the current list of silences, which is</span>
-<span class="sd">        firstly filtered with the min_sil_dur.</span>
-
 <span class="sd">        Using this method requires the following members to be fixed:</span>
 <span class="sd">            - the volume threshold</span>
 <span class="sd">            - the minimum duration for a silence,</span>
@@ -583,22 +666,18 @@ View Source
 <span class="sd">            - the duration to remove to the start boundary,</span>
 <span class="sd">            - the duration to add to the end boundary.</span>
 
+<span class="sd">        If max_ipu_dur &gt; 0, any track that exceeds it triggers a re-segmentation</span>
+<span class="sd">        pass (see __segment_with_max_constraint).</span>
+
 <span class="sd">        :param time_domain: (bool) Convert from/to values in seconds</span>
 <span class="sd">        :return: (list of tuples) with (from,to) of the tracks</span>
 
 <span class="sd">        &quot;&quot;&quot;</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_auto_threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_silences</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_vol_threshold</span><span class="p">)</span>
-    <span class="n">msd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_sil_dur</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span>
-    <span class="n">thr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_auto_threshold</span> <span class="o">//</span> <span class="mi">2</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="n">msd</span><span class="p">)</span>
-    <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">time_domain</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">time_tracks</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">))</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tracks</span><span class="p">):</span>
-            <span class="n">f</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">from_pos</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-            <span class="n">t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">to_pos</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-            <span class="n">time_tracks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">time_tracks</span>
+    <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__segment_with_max_constraint</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_auto_threshold</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">time_domain</span><span class="p">:</span>
+        <span class="n">fr</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">/</span> <span class="n">fr</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">/</span> <span class="n">fr</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">tracks</span>
 </code></pre></div>
 
@@ -608,6 +687,139 @@ View Source
 </section>
 <section>
 <h3 id="#protected_fct_SearchForIPUs">Protected functions</h3>
+<h4>__one_pass</h4>
+
+    <article class="docstring">
+<p><em>Filter silences and extract tracks for one min<em>sil</em>dur value.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>thr</strong>: (<em>int</em>) RMS threshold for silence boundary adjustment</li>
+<li><strong>min<em>sil</em>dur</strong>: (<em>float</em>) Minimum silence duration for this pass</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>list</em> of <em>tuple</em>s) (from<em>pos, to</em>pos) of each track</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__one_pass</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">min_sil_dur</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Filter silences and extract tracks for one min_sil_dur value.</span>
+
+<span class="sd">        :param thr: (int) RMS threshold for silence boundary adjustment</span>
+<span class="sd">        :param min_sil_dur: (float) Minimum silence duration for this pass</span>
+<span class="sd">        :return: (list of tuples) (from_pos, to_pos) of each track</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">msd</span> <span class="o">=</span> <span class="n">min_sil_dur</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="n">msd</span><span class="p">)</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>__count_long_tracks</h4>
+
+    <article class="docstring">
+<p><em>Return the number of tracks whose duration exceeds <em>max</em>ipu_dur.</em></p>
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>tracks</strong></li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__count_long_tracks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tracks</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the number of tracks whose duration exceeds _max_ipu_dur.&quot;&quot;&quot;</span>
+    <span class="n">framerate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">((</span><span class="mi">1</span> <span class="k">for</span> <span class="n">fr</span><span class="p">,</span> <span class="n">to</span> <span class="ow">in</span> <span class="n">tracks</span> <span class="k">if</span> <span class="p">(</span><span class="n">to</span> <span class="o">-</span> <span class="n">fr</span><span class="p">)</span> <span class="o">/</span> <span class="n">framerate</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span><span class="p">))</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>__segment_with_max_constraint</h4>
+
+    <article class="docstring">
+<p><em>Filter silences and extract tracks, re-iterating if max<em>ipu</em>dur is active.</em></p>
+
+<p>When max<em>ipu</em>dur &gt; 0 and one or more tracks exceed it, the minimum
+silence duration is lowered by one analysis window and the filter is
+re-applied, until all tracks comply, the duration floor is reached, or
+MAX<em>RESEGMENT</em>ITER passes have been made.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>thr</strong>: (<em>int</em>) RMS threshold passed to filter_silences</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>list</em> of <em>tuple</em>s) (from<em>pos, to</em>pos) of each track</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__segment_with_max_constraint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thr</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Filter silences and extract tracks, re-iterating if max_ipu_dur is active.</span>
+
+<span class="sd">        When max_ipu_dur &gt; 0 and one or more tracks exceed it, the minimum</span>
+<span class="sd">        silence duration is lowered by one analysis window and the filter is</span>
+<span class="sd">        re-applied, until all tracks comply, the duration floor is reached, or</span>
+<span class="sd">        MAX_RESEGMENT_ITER passes have been made.</span>
+
+<span class="sd">        :param thr: (int) RMS threshold passed to filter_silences</span>
+<span class="sd">        :return: (list of tuples) (from_pos, to_pos) of each track</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">current_min_sil_dur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_sil_dur</span>
+    <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__one_pass</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="n">current_min_sil_dur</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">tracks</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MAX_RESEGMENT_ITER</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">n_long</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__count_long_tracks</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_long</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">tracks</span>
+        <span class="n">new_dur</span> <span class="o">=</span> <span class="n">current_min_sil_dur</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span>
+        <span class="k">if</span> <span class="n">new_dur</span> <span class="o">&lt;</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MIN_SIL_DUR</span><span class="p">:</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39; ... Cannot split </span><span class="si">%d</span><span class="s1"> IPU(s) exceeding </span><span class="si">%.2f</span><span class="s1">s: min_sil_dur is already at the minimum (</span><span class="si">%.3f</span><span class="s1">s).&#39;</span><span class="p">,</span> <span class="n">n_long</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span><span class="p">,</span> <span class="n">current_min_sil_dur</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">tracks</span>
+        <span class="n">current_min_sil_dur</span> <span class="o">=</span> <span class="n">new_dur</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39; ... </span><span class="si">%d</span><span class="s1"> IPU(s) exceed </span><span class="si">%.2f</span><span class="s1">s; re-segmenting with min_sil_dur=</span><span class="si">%.3f</span><span class="s1">s.&#39;</span><span class="p">,</span> <span class="n">n_long</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span><span class="p">,</span> <span class="n">current_min_sil_dur</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">search_silences</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_auto_threshold</span><span class="p">)</span>
+        <span class="n">tracks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__one_pass</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="n">current_min_sil_dur</span><span class="p">)</span>
+    <span class="n">n_long</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__count_long_tracks</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_long</span><span class="p">:</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">&#39; ... Max re-segmentation iterations (</span><span class="si">%d</span><span class="s1">) reached; </span><span class="si">%d</span><span class="s1"> IPU(s) still exceed </span><span class="si">%.2f</span><span class="s1">s.&#39;</span><span class="p">,</span> <span class="n">SearchForIPUs</span><span class="o">.</span><span class="n">MAX_RESEGMENT_ITER</span><span class="p">,</span> <span class="n">n_long</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_ipu_dur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tracks</span>
+</code></pre></div>
+
+    </details>
+
+
 <h4>__track_data</h4>
 
     <article class="docstring">
@@ -652,7 +864,7 @@ View Source
         <span class="k">except</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a list of 2 int values, got </span><span class="si">{}</span><span class="s1"> instead&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
     <span class="n">nframes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span><span class="p">)</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">from_pos</span><span class="p">,</span> <span class="n">to_pos</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;</span> <span class="n">from_pos</span> <span class="o">-</span> <span class="mi">10</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Position </span><span class="si">%d</span><span class="s1"> not in range(</span><span class="si">%d</span><span class="s1">)&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">from_pos</span><span class="p">,</span> <span class="n">nframes</span><span class="p">))</span>
@@ -669,7 +881,7 @@ View Source
 </section>    </section>    </main>
     
             <footer>
-                <p class="copyright">Copyright (C) 2024-2025  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
             </footer>
         
 </body>

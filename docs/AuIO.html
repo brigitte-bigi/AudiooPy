@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+
+        <head>
+            
+            <title>AudiooPy doc</title>
+
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+            <meta name="description" content="Python Class Documentation of AuIO. Opening and saving AU / SND (Sun Audio) files." />
+
+            <link rel="logo icon" href="./statics/audioopy32x32.ico" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
+
+            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
+            <script>
+            (function () {
+              const usingFile = (window.location.protocol === 'file:');
+              const s = document.createElement('script');
+            
+              if (usingFile) {
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
+              } else {
+                s.type = 'module';
+                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
+              }
+            
+              s.onload = function () {
+                window.Wexa.onload.addLoadFunction(function () {
+                  const book = new window.Wexa.Book("main-content");
+                  book.fill_table(false);
+                });
+              };
+            
+              document.head.appendChild(s);
+            })();
+            </script>
+
+       </head>
+       
+       <body class="light">
+        <header>
+
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+                Go to main content
+            </a>
+            <nav>
+                <ul>
+                    <li>
+                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
+                        </button>
+                    </li>
+                    <li>
+                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
+                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        
+    <h1>AudiooPy 1.0</h1>
+        <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    </header>
+    <nav id="nav-book" class="side-nav">
+    <h1>AudiooPy 1.0</h1>
+    <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    <ul>
+<li><a role="button" tabindex="0" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" href="AiffIO.html"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" aria-disabled="true"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" href="audioopy.html"> &rdsh; Next Module</a></li>
+    </ul>
+    <h2>Table of Contents</h2>
+    <ul id="toc"></ul>
+    <hr>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
+</nav>
+    <main id="main-content">
+    <section id="#audioopy.aio">    <h1>Module audioopy.aio</h1>
+<section id="#AuIO">
+<h2>Class AuIO</h2>
+
+<section>
+<h3 id="#description_AuIO">Description</h3>
+    <article class="docstring">
+<p><em>Opening and saving AU / SND (Sun Audio) files.</em></p>
+
+<p>Pure-Python implementation — no dependency on the removed sunau stdlib module.
+Supports uncompressed AU files with 8-bit, 16-bit, and 32-bit linear PCM.</p>
+
+<h5>Example</h5>
+
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">au_io</span> <span class="o">=</span> <span class="n">AuIO</span><span class="p">()</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">au_io</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;input.au&quot;</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">au_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">&quot;output.au&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+    </article>
+</section>
+<section>
+<h3 id="#constructor_AuIO">Constructor</h3>
+    <article class="docstring">
+<p><em>Create an AuIO instance.</em></p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create an AuIO instance.&quot;&quot;&quot;</span>
+    <span class="nb">super</span><span class="p">(</span><span class="n">AuIO</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#public_fct_AuIO">Public functions</h3>
+<h4>open</h4>
+
+    <article class="docstring">
+<p><em>Open an AU or SND file.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) input file name</li>
+</ul>
+
+<h5>Raises</h5>
+
+<p>OSError if the file is not valid uncompressed AU</p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Open an AU or SND file.</span>
+
+<span class="sd">        :param filename: (str) input file name</span>
+<span class="sd">        :raises: OSError if the file is not valid uncompressed AU</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">_AuFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>save</h4>
+
+    <article class="docstring">
+<p><em>Write audio content as an AU file.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) output file name</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write audio content as an AU file.</span>
+
+<span class="sd">        :param filename: (str) output file name</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getnframes</span><span class="p">())</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">frames</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_au</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">channel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">frames</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_au</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verify_channels</span><span class="p">()</span>
+        <span class="n">sw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
+        <span class="n">interleaved</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">())):</span>
+            <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">:</span>
+                <span class="n">interleaved</span> <span class="o">+=</span> <span class="n">ch</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sw</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">interleaved</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">interleaved</span><span class="p">,</span> <span class="n">sw</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write_au</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">interleaved</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>save_fragment</h4>
+
+    <article class="docstring">
+<p><em>Write a fragment of frames as an AU file.</em></p>
+
+<p>The frames are assumed to be in AudiooPy's internal little-endian format.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) output file name</li>
+<li><strong>frames</strong>: (<em>bytes</em>) PCM frames to write</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write a fragment of frames as an AU file.</span>
+
+<span class="sd">        The frames are assumed to be in AudiooPy&#39;s internal little-endian format.</span>
+
+<span class="sd">        :param filename: (str) output file name</span>
+<span class="sd">        :param frames: (bytes) PCM frames to write</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">sw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
+    <span class="n">be_frames</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">sw</span><span class="p">)</span> <span class="k">if</span> <span class="n">sw</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">frames</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_write_au</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">be_frames</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#private_fct_AuIO">Private functions</h3>
+<h4>_write_au</h4>
+
+    <article class="docstring">
+<p><em>Write a complete AU file from big-endian PCM frames.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) output file name</li>
+<li><strong>be_frames</strong>: (<em>bytes</em>) PCM data in big-endian byte order</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_write_au</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">be_frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write a complete AU file from big-endian PCM frames.</span>
+
+<span class="sd">        :param filename: (str) output file name</span>
+<span class="sd">        :param be_frames: (bytes) PCM data in big-endian byte order</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="n">nchannels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_nchannels</span><span class="p">()</span>
+    <span class="n">sampwidth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
+    <span class="n">framerate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">sampwidth</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SAMPWIDTH_TO_ENCODING</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="s1">&#39;AU format does not support </span><span class="si">%d</span><span class="s1">-byte samples.&#39;</span> <span class="o">%</span> <span class="n">sampwidth</span><span class="p">)</span>
+    <span class="n">encoding</span> <span class="o">=</span> <span class="n">_SAMPWIDTH_TO_ENCODING</span><span class="p">[</span><span class="n">sampwidth</span><span class="p">]</span>
+    <span class="n">data_offset</span> <span class="o">=</span> <span class="mi">24</span>
+    <span class="n">data_size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">be_frames</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">&#39;&gt;4sIIIII&#39;</span><span class="p">,</span> <span class="n">_AU_MAGIC</span><span class="p">,</span> <span class="n">data_offset</span><span class="p">,</span> <span class="n">data_size</span><span class="p">,</span> <span class="n">encoding</span><span class="p">,</span> <span class="n">framerate</span><span class="p">,</span> <span class="n">nchannels</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">be_frames</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+</section>    </section>    </main>
+    
+            <footer>
+                <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+            </footer>
+        
+</body>
+</html>

@@ -11,23 +11,23 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
+    Copyright (C) 2024-2026  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
-    Use of this software is governed by the GNU Public License, version 3.
+    Use of this software is governed by the GNU Affero Public License, version 3.
 
-    SPPAS is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    SPPAS is distributed in the hope that it will be useful,
+    This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+    GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with SPPAS. If not, see <https://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU Affero General Public License
+    along with this program. If not, see <https://www.gnu.org/licenses/>.
 
     This banner notice must not be removed.
 
@@ -36,12 +36,15 @@
 """
 
 from os.path import splitext
+import wave
 
 from ..audioopyexc import AudioIOError
 from .audiofactory import AudioFactory
 from .waveio import WaveIO
+from .aiffio import AiffIO
+from .auio import AuIO
 
-__all__ = ("WaveIO",)
+__all__ = ("WaveIO", "AiffIO", "AuIO")
 
 # ----------------------------------------------------------------------------
 # Variables
@@ -49,9 +52,11 @@ __all__ = ("WaveIO",)
 
 
 ext_wav = ['.wav', '.wave', '.[wWaAvV]', '.[wWaAvVeE]']
+ext_aiff = ['.aif', '.aiff', '.aifc']
+ext_au = ['.au', '.snd']
 
-extensions = ['.wav', '.wave']
-extensionsul = ext_wav
+extensions = ['.wav', '.wave', '.aif', '.aiff', '.aifc', '.au', '.snd']
+extensionsul = ext_wav + ext_aiff + ext_au
 
 # ----------------------------------------------------------------------------
 
@@ -79,7 +84,7 @@ def open(filename):
     aud = AudioFactory.new_audio_pcm(ext)
     try:
         aud.open(filename)
-    except IOError as e:
+    except (IOError, wave.Error) as e:
         raise AudioIOError(message=str(e), filename=None)
     except EOFError:
         raise AudioIOError(message="Malformed file", filename=None)
@@ -111,7 +116,7 @@ def save_fragment(filename, audio, frames):
 
     :param filename: (str) the file name (including path)
     :param audio: (sppasAudioPCM) the Audio to write.
-    :param frames: (str)
+    :param frames: (bytes)
     :raises: IOError
 
     """

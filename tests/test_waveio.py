@@ -33,13 +33,43 @@
 
 """
 
+import os
+import struct
+import tempfile
 import time
 import wave
 import unittest
 import unittest.mock as mock
 
 from audioopy.aio import WaveIO
+from audioopy.aio.waveio import _FloatWavFile
 from audioopy.channel import Channel
+
+
+# ---------------------------------------------------------------------------
+# Helper: build a float32 or float64 WAV file in memory
+# ---------------------------------------------------------------------------
+
+def _make_float_wav(samples, framerate=16000, bits=32):
+    nchannels = 1
+    sampwidth = bits // 8
+    fmt_char = 'f' if bits == 32 else 'd'
+    raw = struct.pack('<%d%s' % (len(samples), fmt_char), *samples)
+    fmt = struct.pack('<HHIIHH',
+                     3, nchannels, framerate,
+                     framerate * nchannels * sampwidth,
+                     nchannels * sampwidth, bits)
+    fmt_chunk = b'fmt ' + struct.pack('<I', len(fmt)) + fmt
+    data_chunk = b'data' + struct.pack('<I', len(raw)) + raw
+    body = b'WAVE' + fmt_chunk + data_chunk
+    return b'RIFF' + struct.pack('<I', len(body)) + body
+
+
+def _write_float_wav(samples, framerate=16000, bits=32):
+    data = _make_float_wav(samples, framerate, bits)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+        f.write(data)
+        return f.name
 
 # ---------------------------------------------------------------------------
 
@@ -79,10 +109,9 @@ class TestWaveIO(unittest.TestCase):
             self.assertIsInstance(wave_io.get_channel(0), Channel)
 
         # non-existing audio file
-        with mock.patch('wave.open', side_effect=wave.Error):
-            wave_io = WaveIO()
-            with self.assertRaises(wave.Error):
-                wave_io.open("missing_audio.wav")
+        wave_io = WaveIO()
+        with self.assertRaises(FileNotFoundError):
+            wave_io.open("missing_audio.wav")
 
     def test_save(self):
         """Test WaveIO save an audio."""
@@ -143,3 +172,134 @@ class TestWaveIO(unittest.TestCase):
         frames = "not bytes"
         with self.assertRaises(TypeError):
             wave_io.save_fragment("output.wav", frames)
+
+# ---------------------------------------------------------------------------
+
+
+class TestFloatWavFile(unittest.TestCase):
+
+    def test_missing_file(self):
+        with self.assertRaises(FileNotFoundError):
+            _FloatWavFile("no_such_file.wav")
+
+    def test_invalid_format_tag(self):
+        # PCM (format tag 1) should be rejected by _FloatWavFile
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+            fmt = struct.pack('<HHIIHH', 1, 1, 16000, 32000, 2, 16)
+            fmt_chunk = b'fmt ' + struct.pack('<I', len(fmt)) + fmt
+            raw = b'\x00' * 8
+            data_chunk = b'data' + struct.pack('<I', len(raw)) + raw
+            body = b'WAVE' + fmt_chunk + data_chunk
+            f.write(b'RIFF' + struct.pack('<I', len(body)) + body)
+            path = f.name
+        try:
+            with self.assertRaises(OSError):
+                _FloatWavFile(path)
+        finally:
+            os.unlink(path)
+
+    def test_properties_float32(self):
+        path = _write_float_wav([0.0, 0.5, -0.5], framerate=16000, bits=32)
+        try:
+            f = _FloatWavFile(path)
+            self.assertEqual(f.getnchannels(), 1)
+            self.assertEqual(f.getsampwidth(), 2)   # always int16 out
+            self.assertEqual(f.getframerate(), 16000)
+            self.assertEqual(f.getnframes(), 3)
+            f.close()
+        finally:
+            os.unlink(path)
+
+    def test_readframes_float32(self):
+        floats = [0.0, 0.5, 1.0, -1.0, -0.5, 0.25]
+        path = _write_float_wav(floats, framerate=16000, bits=32)
+        try:
+            f = _FloatWavFile(path)
+            data = f.readframes(len(floats))
+            f.close()
+            ints = struct.unpack('<%dh' % len(floats), data)
+            expected = [int(round(v * 32767.0)) for v in floats]
+            self.assertEqual(list(ints), expected)
+        finally:
+            os.unlink(path)
+
+    def test_readframes_float64(self):
+        floats = [0.0, 0.5, -0.5, 1.0, -1.0]
+        path = _write_float_wav(floats, framerate=44100, bits=64)
+        try:
+            f = _FloatWavFile(path)
+            self.assertEqual(f.getframerate(), 44100)
+            data = f.readframes(len(floats))
+            f.close()
+            ints = struct.unpack('<%dh' % len(floats), data)
+            expected = [int(round(v * 32767.0)) for v in floats]
+            self.assertEqual(list(ints), expected)
+        finally:
+            os.unlink(path)
+
+    def test_nan_inf_clamping(self):
+        floats = [float('inf'), float('-inf'), float('nan'), 0.5]
+        path = _write_float_wav(floats, bits=32)
+        try:
+            f = _FloatWavFile(path)
+            data = f.readframes(4)
+            f.close()
+            ints = struct.unpack('<4h', data)
+            self.assertEqual(ints[0], 32767)                    # +inf → +1.0
+            self.assertEqual(ints[1], -32767)                   # -inf → -1.0
+            self.assertEqual(ints[2], 0)                        # NaN  → 0
+            self.assertEqual(ints[3], int(round(0.5 * 32767)))
+        finally:
+            os.unlink(path)
+
+    def test_tell_setpos_rewind(self):
+        path = _write_float_wav([0.1, 0.2, 0.3, 0.4, 0.5], bits=32)
+        try:
+            f = _FloatWavFile(path)
+            self.assertEqual(f.tell(), 0)
+            f.readframes(2)
+            self.assertEqual(f.tell(), 2)
+            f.setpos(4)
+            self.assertEqual(f.tell(), 4)
+            f.rewind()
+            self.assertEqual(f.tell(), 0)
+            f.close()
+        finally:
+            os.unlink(path)
+
+    def test_setpos_out_of_range(self):
+        path = _write_float_wav([0.1, 0.2, 0.3], bits=32)
+        try:
+            f = _FloatWavFile(path)
+            with self.assertRaises(OSError):
+                f.setpos(-1)
+            with self.assertRaises(OSError):
+                f.setpos(100)
+            f.close()
+        finally:
+            os.unlink(path)
+
+    def test_readframes_past_end(self):
+        path = _write_float_wav([0.1, 0.2], bits=32)
+        try:
+            f = _FloatWavFile(path)
+            f.readframes(2)
+            self.assertEqual(f.readframes(10), b'')
+            f.close()
+        finally:
+            os.unlink(path)
+
+    def test_waveio_fallback_on_float_wav(self):
+        """WaveIO.open() must fall back to _FloatWavFile for float32 WAV."""
+        floats = [0.0, 0.5, -0.5, 1.0]
+        path = _write_float_wav(floats, framerate=22050, bits=32)
+        try:
+            w = WaveIO()
+            w.open(path)
+            self.assertIsInstance(w._audio_fp, _FloatWavFile)
+            self.assertEqual(w.get_framerate(), 22050)
+            self.assertEqual(w.get_sampwidth(), 2)
+            self.assertEqual(w.get_nframes(), len(floats))
+            w.close()
+        finally:
+            os.unlink(path)

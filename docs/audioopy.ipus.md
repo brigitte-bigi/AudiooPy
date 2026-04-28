@@ -253,7 +253,7 @@ def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: i
     c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
     vol_stats = ChannelVolume(c, win_length)
     if direction == 1:
-        for (i, v) in enumerate(vol_stats):
+        for i, v in enumerate(vol_stats):
             if v > threshold:
                 return from_pos + i * int(win_length * self._channel.get_framerate())
     if direction == -1:
@@ -303,7 +303,7 @@ def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur
     shift_start = int(shift_dur_start * self._channel.get_framerate())
     shift_end = int(shift_dur_end * self._channel.get_framerate())
     from_pos = 0
-    for (to_pos, next_from) in self.__silences:
+    for to_pos, next_from in self.__silences:
         if to_pos - from_pos >= delta:
             shift_from_pos = max(from_pos - shift_start, 0)
             shift_to_pos = min(to_pos + shift_end, self._channel.get_nframes())
@@ -346,7 +346,7 @@ def fix_threshold_vol(self) -> int:
     vmedian = self.__volume_stats.median()
     vvar = self.__volume_stats.coefvariation()
     if vmedian > vmean:
-        logging.warning(' ... Due to un-expected outlier values, the automatic threshold estimation requires the rms distribution to be normalized.')
+        logging.warning(' ... Due to unexpected outlier values, the automatic threshold estimation requires the rms distribution to be normalized.')
         vol_stats = ChannelVolume(self._channel, self._win_len)
         vol_stats.normalize_volumes()
         vmean = vol_stats.mean()
@@ -462,7 +462,7 @@ def filter_silences(self, threshold: int, min_sil_dur: float=0.2) -> int:
     if threshold == 0:
         threshold = self.fix_threshold_vol()
     adjusted = list()
-    for (from_pos, to_pos) in self.__silences:
+    for from_pos, to_pos in self.__silences:
         adjusted_from = self.__adjust_bound(from_pos, threshold, direction=-1)
         adjusted_to = self.__adjust_bound(to_pos, threshold, direction=1)
         adjusted.append((adjusted_from, adjusted_to))
@@ -496,7 +496,7 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
         return
     tracks = self.extract_tracks(min_track_dur, 0.0, 0.0)
     keep_tracks = list()
-    for (from_track, to_track) in tracks:
+    for from_track, to_track in tracks:
         delta = float(to_track - from_track) / float(self._channel.get_framerate())
         if delta > min_track_dur:
             keep_tracks.append((from_track, to_track))
@@ -504,7 +504,7 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
     if self.__silences[0][0] < keep_tracks[0][0]:
         filtered_sil.append((self.__silences[0][0], self.__silences[0][1]))
     prev_track_end = -1
-    for (from_track, to_track) in keep_tracks:
+    for from_track, to_track in keep_tracks:
         if prev_track_end > -1:
             filtered_sil.append((int(prev_track_end), int(from_track)))
         prev_track_end = to_track
@@ -535,7 +535,7 @@ def __filter_silences(self, min_sil_dur: float=0.2) -> None:
 
         """
     filtered_sil = list()
-    for (start_pos, end_pos) in self.__silences:
+    for start_pos, end_pos in self.__silences:
         sil_dur = float(end_pos - start_pos) / float(self._channel.get_framerate())
         if sil_dur > min_sil_dur:
             filtered_sil.append((start_pos, end_pos))
@@ -575,7 +575,7 @@ def __adjust_bound(self, pos: int, threshold: int, direction: int=0) -> int:
     vol_stats = ChannelVolume(c, self._vagueness)
     new_pos = pos
     if direction == 1:
-        for (idx, v) in enumerate(vol_stats):
+        for idx, v in enumerate(vol_stats):
             shift = idx * int(self._vagueness * self._channel.get_framerate())
             if v > threshold:
                 new_pos = start_pos + int(shift)
@@ -678,6 +678,7 @@ def __init__(self, channel: Channel, win_len: float=0.02):
     - _channel (inherited): Channel instance to use.
     - _min_sil_dur: Minimum duration for a silence.
     - _min_ipu_dur: Minimum duration for an IPU.
+    - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
     - _vol_threshold: Volume threshold for silence detection.
     - _auto_threshold: Automatically estimated volume threshold for silence detection.
     - _shift_start: Start shift value.
@@ -689,6 +690,7 @@ def __init__(self, channel: Channel, win_len: float=0.02):
     super(SearchForIPUs, self).__init__(channel, win_len, win_len / 4.0)
     self._min_sil_dur = SearchForIPUs.DEFAULT_MIN_SIL_DUR
     self._min_ipu_dur = SearchForIPUs.DEFAULT_MIN_IPU_DUR
+    self._max_ipu_dur = SearchForIPUs.DEFAULT_MAX_IPU_DUR
     self._vol_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
     self._auto_threshold = SearchForIPUs.DEFAULT_VOL_THRESHOLD
     self._shift_start = SearchForIPUs.DEFAULT_SHIFT_START
@@ -707,6 +709,7 @@ Fields:
 - _channel (inherited): Channel instance to use.
 - _min_sil_dur: Minimum duration for a silence.
 - _min_ipu_dur: Minimum duration for an IPU.
+- _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
 - _vol_threshold: Volume threshold for silence detection.
 - _auto_threshold: Automatically estimated volume threshold for silence detection.
 - _shift_start: Start shift value.
@@ -778,11 +781,21 @@ def get_min_sil_dur(self) -> float:
 
 ```python
 def get_min_ipu_dur(self) -> float:
-    """Return the minimum duration of a track."""
+    """Return the minimum duration of an IPU."""
     return self._min_ipu_dur
 ```
 
-*Return the minimum duration of a track.*
+*Return the minimum duration of an IPU.*
+
+#### get_max_ipu_dur
+
+```python
+def get_max_ipu_dur(self) -> float:
+    """Return the maximum duration of an IPU (0 = no maximum)."""
+    return self._max_ipu_dur
+```
+
+*Return the maximum duration of an IPU (0 = no maximum).*
 
 #### get_shift_start
 
@@ -878,6 +891,42 @@ def set_min_ipu(self, min_ipu_dur: float) -> None:
 
 - *ValueError*: Invalid given min_ipu_dur value.
 
+#### set_max_ipu
+
+```python
+def set_max_ipu(self, max_ipu_dur: float) -> None:
+    """Fix the maximum duration of an IPU.
+
+        When a track exceeds this duration, get_tracks() re-segments by
+        progressively lowering the minimum silence duration until all tracks
+        fit within this limit or no further reduction is possible.
+
+        Set to 0 to disable the maximum (default behaviour).
+
+        :param max_ipu_dur: (float) Maximum duration in seconds; 0 disables.
+
+        """
+    max_ipu_dur = float(max_ipu_dur)
+    if max_ipu_dur < 0.0:
+        self._max_ipu_dur = SearchForIPUs.DEFAULT_MAX_IPU_DUR
+    elif 0.0 < max_ipu_dur < self._min_ipu_dur:
+        self._max_ipu_dur = self._min_ipu_dur
+    else:
+        self._max_ipu_dur = max_ipu_dur
+```
+
+*Fix the maximum duration of an IPU.*
+
+When a track exceeds this duration, get_tracks() re-segments by
+progressively lowering the minimum silence duration until all tracks
+fit within this limit or no further reduction is possible.
+
+Set to 0 to disable the maximum (default behaviour).
+
+##### Parameters
+
+- **max_ipu_dur**: (*float*) Maximum duration in seconds; 0 disables.
+
 #### set_shift_start
 
 ```python
@@ -952,11 +1001,6 @@ def get_rms_stats(self) -> list:
 def get_tracks(self, time_domain: bool=False) -> list:
     """Return a list of tuples (from,to) of tracks.
 
-        (from,to) values are converted, or not, into the time-domain.
-
-        The tracks are found from the current list of silences, which is
-        firstly filtered with the min_sil_dur.
-
         Using this method requires the following members to be fixed:
             - the volume threshold
             - the minimum duration for a silence,
@@ -964,31 +1008,22 @@ def get_tracks(self, time_domain: bool=False) -> list:
             - the duration to remove to the start boundary,
             - the duration to add to the end boundary.
 
+        If max_ipu_dur > 0, any track that exceeds it triggers a re-segmentation
+        pass (see __segment_with_max_constraint).
+
         :param time_domain: (bool) Convert from/to values in seconds
         :return: (list of tuples) with (from,to) of the tracks
 
         """
     self._auto_threshold = self.search_silences(self._vol_threshold)
-    msd = self._min_sil_dur + self._shift_start + self._shift_end
-    thr = self._auto_threshold // 2
-    self.filter_silences(thr, msd)
-    tracks = self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
-    if time_domain is True:
-        time_tracks = []
-        for (i, (from_pos, to_pos)) in enumerate(tracks):
-            f = float(from_pos) / float(self._channel.get_framerate())
-            t = float(to_pos) / float(self._channel.get_framerate())
-            time_tracks.append((f, t))
-        return time_tracks
+    tracks = self.__segment_with_max_constraint(self._auto_threshold // 2)
+    if time_domain:
+        fr = float(self._channel.get_framerate())
+        return [(float(s) / fr, float(e) / fr) for s, e in tracks]
     return tracks
 ```
 
 *Return a list of tuples (from,to) of tracks.*
-
-(from,to) values are converted, or not, into the time-domain.
-
-The tracks are found from the current list of silences, which is
-firstly filtered with the min_sil_dur.
 
 Using this method requires the following members to be fixed:
 - the volume threshold
@@ -996,6 +1031,9 @@ Using this method requires the following members to be fixed:
 - the minimum duration for a track,
 - the duration to remove to the start boundary,
 - the duration to add to the end boundary.
+
+If max_ipu_dur > 0, any track that exceeds it triggers a re-segmentation
+pass (see __segment_with_max_constraint).
 
 ##### Parameters
 
@@ -1009,6 +1047,98 @@ Using this method requires the following members to be fixed:
 
 
 ### Protected functions
+
+#### __one_pass
+
+```python
+def __one_pass(self, thr: int, min_sil_dur: float) -> list:
+    """Filter silences and extract tracks for one min_sil_dur value.
+
+        :param thr: (int) RMS threshold for silence boundary adjustment
+        :param min_sil_dur: (float) Minimum silence duration for this pass
+        :return: (list of tuples) (from_pos, to_pos) of each track
+
+        """
+    msd = min_sil_dur + self._shift_start + self._shift_end
+    self.filter_silences(thr, msd)
+    return self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
+```
+
+*Filter silences and extract tracks for one min_sil_dur value.*
+
+##### Parameters
+
+- **thr**: (*int*) RMS threshold for silence boundary adjustment
+- **min_sil_dur**: (*float*) Minimum silence duration for this pass
+
+
+##### Returns
+
+- (*list* of *tuple*s) (from_pos, to_pos) of each track
+
+#### __count_long_tracks
+
+```python
+def __count_long_tracks(self, tracks: list) -> int:
+    """Return the number of tracks whose duration exceeds _max_ipu_dur."""
+    framerate = self._channel.get_framerate()
+    return sum((1 for fr, to in tracks if (to - fr) / framerate > self._max_ipu_dur))
+```
+
+*Return the number of tracks whose duration exceeds _max_ipu_dur.*
+
+#### __segment_with_max_constraint
+
+```python
+def __segment_with_max_constraint(self, thr: int) -> list:
+    """Filter silences and extract tracks, re-iterating if max_ipu_dur is active.
+
+        When max_ipu_dur > 0 and one or more tracks exceed it, the minimum
+        silence duration is lowered by one analysis window and the filter is
+        re-applied, until all tracks comply, the duration floor is reached, or
+        MAX_RESEGMENT_ITER passes have been made.
+
+        :param thr: (int) RMS threshold passed to filter_silences
+        :return: (list of tuples) (from_pos, to_pos) of each track
+
+        """
+    current_min_sil_dur = self._min_sil_dur
+    tracks = self.__one_pass(thr, current_min_sil_dur)
+    if self._max_ipu_dur <= 0.0:
+        return tracks
+    for _ in range(SearchForIPUs.MAX_RESEGMENT_ITER - 1):
+        n_long = self.__count_long_tracks(tracks)
+        if n_long == 0:
+            return tracks
+        new_dur = current_min_sil_dur - self._win_len
+        if new_dur < SearchForIPUs.MIN_SIL_DUR:
+            logging.warning(' ... Cannot split %d IPU(s) exceeding %.2fs: min_sil_dur is already at the minimum (%.3fs).', n_long, self._max_ipu_dur, current_min_sil_dur)
+            return tracks
+        current_min_sil_dur = new_dur
+        logging.info(' ... %d IPU(s) exceed %.2fs; re-segmenting with min_sil_dur=%.3fs.', n_long, self._max_ipu_dur, current_min_sil_dur)
+        self.search_silences(self._auto_threshold)
+        tracks = self.__one_pass(thr, current_min_sil_dur)
+    n_long = self.__count_long_tracks(tracks)
+    if n_long:
+        logging.warning(' ... Max re-segmentation iterations (%d) reached; %d IPU(s) still exceed %.2fs.', SearchForIPUs.MAX_RESEGMENT_ITER, n_long, self._max_ipu_dur)
+    return tracks
+```
+
+*Filter silences and extract tracks, re-iterating if max_ipu_dur is active.*
+
+When max_ipu_dur > 0 and one or more tracks exceed it, the minimum
+silence duration is lowered by one analysis window and the filter is
+re-applied, until all tracks comply, the duration floor is reached, or
+MAX_RESEGMENT_ITER passes have been made.
+
+##### Parameters
+
+- **thr**: (*int*) RMS threshold passed to filter_silences
+
+
+##### Returns
+
+- (*list* of *tuple*s) (from_pos, to_pos) of each track
 
 #### __track_data
 
@@ -1032,7 +1162,7 @@ def __track_data(self, tracks: list) -> None:
         except:
             raise TypeError('Expected a list of 2 int values, got {} instead'.format(v))
     nframes = self._channel.get_nframes()
-    for (from_pos, to_pos) in tracks:
+    for from_pos, to_pos in tracks:
         if nframes < from_pos:
             if nframes < from_pos - 10:
                 raise ValueError('Position %d not in range(%d)' % (from_pos, nframes))
@@ -1058,4 +1188,4 @@ def __track_data(self, tracks: list) -> None:
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 2.0 ~
+~ Created using [Clamming](https://clamming.sf.net) version 2.1 ~

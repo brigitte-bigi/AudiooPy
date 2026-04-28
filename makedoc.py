@@ -3,7 +3,7 @@
 # Usage: python makedoc.py
 #
 # This file is part of AudiooPy tool.
-# (C) 2024 Brigitte Bigi, Laboratoire Parole et Langage,
+# (C) 2024-2026 Brigitte Bigi, Laboratoire Parole et Langage,
 # Aix-en-Provence, France.
 #
 # Use of this software is governed by the GNU Affero Public License, version 3.
@@ -61,7 +61,7 @@ opts_export.copyright = audioopy.__copyright__
 opts_export.url = 'https://sourceforge.net/projects/audioopy/'
 opts_export.title = 'AudiooPy doc'
 # ... statics is the relative path to a folder with the CSS, JS, etc.
-opts_export.wexa_statics = './Whakerexa-1.0/wexa_statics'
+opts_export.wexa_statics = './Whakerexa-2.0/wexa_statics'
 opts_export.statics = './statics'
 # ... the theme must correspond to a statics/<theme>.css file
 opts_export.theme = 'light'

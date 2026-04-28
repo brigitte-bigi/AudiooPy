@@ -11,7 +11,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024-2025  Brigitte Bigi
+    Copyright (C) 2024-2026  Brigitte Bigi
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     Use of this software is governed by the GNU Affero Public License, version 3.
@@ -36,6 +36,8 @@
 """
 
 from .waveio import WaveIO
+from .aiffio import AiffIO
+from .auio import AuIO
 
 from ..audioopyexc import AudioTypeError
 
@@ -43,13 +45,18 @@ from ..audioopyexc import AudioTypeError
 
 
 class AudioFactory(object):
-    """Factory for sppasAudioPCM.
+    """Factory for AudioPCM.
 
     """
 
     AUDIO_TYPES = {
         "wav": WaveIO,
         "wave": WaveIO,
+        "aif": AiffIO,
+        "aiff": AiffIO,
+        "aifc": AiffIO,
+        "au": AuIO,
+        "snd": AuIO,
         }
 
     @staticmethod

@@ -373,7 +373,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * Increased tests coverage to 82%
     * The documentation makes use of Clamming-2.0 and Whakerexa-1.0.
 
-- develop branch - Version 0.7:
+- Version 1.0:
     * `AudioFrames` is now a **100 % pure-Python drop-in replacement for `audioop`**:
       all 26 public functions of the removed standard library are available.
       - New methods: `add`, `avgpp`, `maxpp`, `findfit`, `findmax`, `tomono`, `tostereo`,
@@ -395,3 +395,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       `_re_sample()` now falls back to `_ratecv()` for unsupported rate pairs instead of
       raising `NotImplementedError`.
     * Test coverage increased to 94%.
+    * `aio` package: pure-Python AIFF / AIFF-C and AU / SND readers and writers,
+      replacing the `aifc` and `sunau` standard library modules removed in Python 3.13.
+      Supported formats: AIFF (big-endian PCM), AIFF-C (`NONE` and `sowt` variants),
+      AU 8/16/32-bit PCM. The `AudioFactory` and `aio.open()` / `aio.save()` API are unchanged.
+    * WAV: float32 and float64 WAV files (IEEE 754, format tag 3) are now read transparently
+      instead of crashing. Samples are converted to int16 on the fly; no external dependency.
