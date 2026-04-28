@@ -286,10 +286,10 @@ class ChannelFormatter(object):
     # Private
     # ----------------------------------------------------------------------
 
-    def __convert_frames(self, frames: str):
+    def __convert_frames(self, frames: bytes):
         """Convert frames to the expected sample width and frame rate.
 
-        :param frames: (str) the frames to convert
+        :param frames: (bytes) the frames to convert
 
         """
         f = frames

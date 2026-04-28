@@ -63,9 +63,17 @@ In short, `AudiooPy` offers a rare combination of:
 
 ### Replacing `audioop`
 
+> **Performance notice.**
+> `audioop` was a C extension; AudiooPy is pure Python.
+> Expect identical results but slower execution — typically 10–50× on
+> sample-iterating operations (bulk `struct` calls reduce the gap considerably,
+> but cannot close it entirely).
+> For offline processing of speech files this is rarely an issue.
+> For hard real-time or very high-throughput pipelines, profile before migrating.
+
 #### Option 1 — Zero-code-change compatibility
 
-AudiooPy ships a `audioopy.audioop` module that exposes **all 25 functions** of the
+AudiooPy ships a `audioopy.audioop` module that exposes **all 26 functions** of the
 original `audioop` with identical signatures and return types.
 Replace only the import line — the rest of your code stays untouched:
 
@@ -137,7 +145,7 @@ Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = num
 - ⚙️ **Lightweight and transparent** — pure-Python, object-oriented design, no black boxes or external libraries.  
 - 💻 **Portable** — runs on any platform where Python ≥ 3.9 is available.  
 - 🧩 **Customizable** — easy to extend or adapt for research and specialized audio workflows.  
-- ✅ **Reliable** — 86 % code coverage, tested and documented algorithms.  
+- ✅ **Reliable** — 94 % code coverage, tested and documented algorithms.  
 - 🔁 **Sustainable** — long-term replacement for the deprecated `audioop` module.
 - 🧠 **Scientifically validated** — robust detection of sounding segments (IPUs, speech activity, silence boundaries) proven effective on real conversational speech.  
 
@@ -372,10 +380,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         `lin2ulaw` / `ulaw2lin` (G.711 µ-law), `lin2alaw` / `alaw2lin` (G.711 a-law),
         `lin2adpcm` / `adpcm2lin` (IMA/DVI ADPCM).
       - Fixed stubs: `byteswap`, `findfactor`, `reverse` (previously raised `NotImplementedError`).
+    * New `audioopy.audioop` compatibility module: zero-code-change drop-in replacement.
+      Only the import line needs to change — all 26 function signatures and return types are identical.
     * Added migration table `audioop` → AudiooPy in the README.
     * **Performance**: all sample-iterating methods (`rms`, `avg`, `minmax`, `cross`, `clip`,
       `mul`, `bias`, `add`, `reverse`, `findfactor`, `avgpp`, `maxpp`, `findfit`, `findmax`,
       `tomono`, `tostereo`, `change_sampwidth`, and all codec encode/decode methods) now use
       bulk `struct.unpack` / `struct.pack` instead of per-sample calls — ~5–10× faster on the
       IPU detection path, ~3–5× on transform methods. No external dependency added.
-    * Test coverage is 86%
+    * `SearchForIPUs`: new `max_ipu_dur` parameter (via `set_max_ipu()`). When a track exceeds
+      this limit, `get_tracks()` automatically re-segments by progressively lowering the minimum
+      silence duration. Script `audioipus.py` exposes it as `-x`.
+    * Fixed `resample()`: removed the dead fallback to the removed `audioop` standard library.
+      `_re_sample()` now falls back to `_ratecv()` for unsupported rate pairs instead of
+      raising `NotImplementedError`.
+    * Test coverage increased to 94%.

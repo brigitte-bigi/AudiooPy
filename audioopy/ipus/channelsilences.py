@@ -10,7 +10,7 @@
 ..
     ---------------------------------------------------------------------
 
-    Copyright (C) 2024-2025  Brigitte Bigi, CNRS
+    Copyright (C) 2024-2026  Brigitte Bigi, CNRS
     Laboratoire Parole et Langage, Aix-en-Provence, France
 
     This program is free software: you can redistribute it and/or modify
@@ -301,7 +301,7 @@ class ChannelSilences(object):
         # Remove very high volume values (outliers), if any:
         # it's only for distributions with a too high variability
         if vmedian > vmean:
-            logging.warning(' ... Due to un-expected outlier values, the automatic threshold estimation '
+            logging.warning(' ... Due to unexpected outlier values, the automatic threshold estimation '
                             'requires the rms distribution to be normalized.')
             # Make a copy of the actual volume values and modify the copied instance
             vol_stats = ChannelVolume(self._channel, self._win_len)

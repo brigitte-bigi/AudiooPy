@@ -291,10 +291,10 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     def clip(self, factor=0.5):
-        """Return the number of frames with a value higher than the one of the factor.
+        """Return the number of samples whose absolute value exceeds factor * max_val.
 
-        :param factor: (float) All frames outside the interval are clipped.
-        :return: (int)
+        :param factor: (float) Fraction of the maximum sample value used as the clipping threshold.
+        :return: (int) Number of clipped samples.
 
         """
         max_val = int(AudioFrames.get_maxval(self._sampwidth) * float(factor))
@@ -496,17 +496,20 @@ class AudioFrames(object):
     def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weightA=1, weightB=0):
         """Interpolate input samples to produce output samples.
 
-        This method is a python implementation of the audioop.ratecv function.
-        This function adjusts the rate of audio samples by interpolating the samples
-        from an input number of samples (in_nsamples) to an output number of samples
-        (out_nsamples). It also performs a simple digital filter using the weights
-        `weightA` and `weightB`.
+        Pure-Python implementation of the audioop.ratecv algorithm.
+        Samples are linearly interpolated from in_nsamples to out_nsamples.
+        A simple digital filter is applied using weightA and weightB.
 
-        Known bug: the first frame is not properly interpolated.
+        Known limitation: the first output frame is not properly interpolated.
 
-        :param in_nsamples: (int) The total number of input samples
-        :param out_nsamples: (int) The desired number of output samples
-        :return: (list of bytes) Resampled audio frames
+        :param in_rate: (int) Input sample rate in Hz
+        :param out_rate: (int) Output sample rate in Hz
+        :param in_nsamples: (int) Total number of input samples per channel
+        :param out_nsamples: (int) Desired number of output samples per channel
+        :param state: (tuple or None) Filter state from a previous call; None to start fresh
+        :param weightA: (int) Filter weight A (>= 1)
+        :param weightB: (int) Filter weight B (>= 0)
+        :return: (list of bytes) Resampled audio frames, one bytes object per output sample
 
         """
         if in_rate*out_rate*in_nsamples*out_nsamples == 0:
@@ -673,11 +676,11 @@ class AudioFrames(object):
     def _down_sample(samples, n):
         """Reduce the given samples to n items.
 
-        Down-sample is not applicable if not len(samples) % n.
+        Requires len(samples) to be divisible by n.
 
         :param samples: (list) List of sample values
-        :param n: number of expected sample values in the returned list
-        :return: (list) reduced list of samples
+        :param n: (int) Number of expected sample values in the returned list
+        :return: (list) Reduced list of samples
 
         """
         if len(samples) % n == 0:

@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Filename: pyproject.toml
-# Copyright: Copyright (C) 2024-2025  Brigitte Bigi, CNRS
+# Copyright: Copyright (C) 2024-2026  Brigitte Bigi, CNRS
 # License: AGPL, v3
 # Summary: Tom's Obvious Minimal Language - for AudiooPy library
 #
@@ -12,34 +12,35 @@
 
 [project]
     name = "AudiooPy"
-    version = "0.6"
+    version = "0.7"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
     description = "Audio manager in Python Object-Oriented Programming"
     readme = "README.md"
-    requires-python = ">=2.7"
+    requires-python = ">=3.9"
     license = {file = "LICENSE"}
     keywords = ["python", "class", "module", "audio", "mixer", "wav", "channel", "frames", "extract", "ipus"]
     classifiers = [
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+        "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
         "Operating System :: OS Independent",
-        "Topic :: Documentation",
-        "Topic :: Software Development :: Documentation",
+        "Topic :: Multimedia :: Sound/Audio",
+        "Topic :: Software Development :: Libraries :: Python Modules",
         "Intended Audience :: Developers",
+        "Intended Audience :: Science/Research",
         "Development Status :: 5 - Production/Stable"
     ]
 
 [project.scripts]
     # See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#console-scripts
-    audioinfo = "scripts.audioinfo:audioinfo"
-    audioextract = "scripts.audioextract:audioextract"
-    audioformat = "scripts.audioformat:audioformat"
-    audiomixer = "scripts.audiomixer:audiomixer"
-    audiofragment = "scripts.audiofragment:audiofragment"
-    audioresample = "scripts.audioresample:audioresample"
-    audioipus = "scripts.audioipus:audioipus"
+    audioinfo     = "audioopy.scripts.audioinfo:audioinfo"
+    audioextract  = "audioopy.scripts.audioextract:audioextract"
+    audioformat   = "audioopy.scripts.audioformat:audioformat"
+    audiomixer    = "audioopy.scripts.audiomixer:audiomixer"
+    audiofragment = "audioopy.scripts.audiofragment:audiofragment"
+    audioresample = "audioopy.scripts.audioresample:audioresample"
+    audioipus     = "audioopy.scripts.audioipus:audioipus"
 
 [project.urls]
     "Homepage" = "https://audioopy.sourceforge.io/"

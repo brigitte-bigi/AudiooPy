@@ -70,10 +70,10 @@ class Channel(object):
     def set_frames(self, frames):
         """Set new frames to the channel.
 
-        It is supposed the sampwidth and framerate are the same as the 
+        It is assumed that the sampwidth and framerate are the same as the
         current ones.
 
-        :param frames: (str) the new frames
+        :param frames: (bytes) the new frames
 
         """
         # we should check if frames are bytes
@@ -112,25 +112,24 @@ class Channel(object):
     # Getters
     # ----------------------------------------------------------------------
 
-    def get_frames(self, chunck_size=None):
+    def get_frames(self, chunk_size=None):
         """Return some frames from the current position.
 
-        :param chunck_size: (int) the size of the chunk to return.
+        :param chunk_size: (int) the number of frames to return.
         None for all frames of the channel.
-        :return: (str) the frames
+        :return: (bytes) the frames
 
         """
-        if chunck_size is None:
+        if chunk_size is None:
             return self._frames
 
-        chunck_size = int(chunck_size)
+        chunk_size = int(chunk_size)
         p = int(self._position)
         m = len(self._frames)
         s = p * self._sampwidth
-        e = min(m, s + chunck_size * self._sampwidth)
-        #f = b''.join(self._frames[i] for i in range(s, e))
+        e = min(m, s + chunk_size * self._sampwidth)
         f = self._frames[s:e]
-        self._position = p + chunck_size
+        self._position = p + chunk_size
 
         return f
 
