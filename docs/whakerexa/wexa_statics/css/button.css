@@ -1,0 +1,403 @@
+/*
+:filename: wexa_statics/css/button.css
+:author: Brigitte Bigi
+:contact: contact@sppas.org
+:summary: a CSS framework to create custom buttons
+
+-------------------------------------------------------------------------
+
+This file is part of Whakerexa: https://github.com/brigitte-bigi/Whakerexa
+
+Copyright (C) 2023-2026 Brigitte Bigi, CNRS
+Laboratoire Parole et Langage, Aix-en-Provence, France
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+This banner notice must not be removed.
+
+-------------------------------------------------------------------------
+
+*/
+
+@layer reset, base, theme, components, accessibility;
+
+/* The mark of a command at work turns on itself. */
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =======================================================================
+                    @layer base — structure, layout, sizing
+   ======================================================================== */
+
+@layer base {
+
+    /* ------------------------------------------------------------------ */
+    /* Variable definitions — sizes only (no color values)                 */
+    /* ------------------------------------------------------------------ */
+
+    :root {
+        --switch-width:                    calc(var(--font-size) * 5);
+        --switch-height:                   calc(var(--font-size) * 2.8);
+        /* The room kept between the knob and the edge of the track, the side
+           of the knob, and the two radii: a page changes the look of a switch
+           by these values, without writing a rule. */
+        --switch-gap:                      calc(0.4 * var(--font-size));
+        --switch-radius:                   var(--border-radius);
+        --switch-knob-radius:              var(--border-radius);
+        --switch-slider-unselected-opacity: 0;
+        --text-reveal-height:              calc(var(--font-size) * 1.6);
+        --text-reveal-width:               calc(var(--font-size) * 1.6);
+        --icon-button-size:                calc(var(--font-size) * 2.2);
+        --button-busy-animation:           spin;
+    }
+
+    /* -----------------------------------------------------------------------
+     Toggle switch -- with or without text; squared or rounded.
+     ----------------------------------------------------------------------- */
+
+    /* The switch container. Usually it's a label element. */
+    /* --------------------------------------------------- */
+    /* Override the switch width specifically for label, which is defined to
+    'fit-content' in wexa.css */
+    label.switch {
+        width: var(--switch-width);
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: var(--switch-width);
+        height: var(--switch-height);
+        font-family: var(--font-family-serif);
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    /* The designed switch. Usually in a span element. */
+    /* ----------------------------------------------- */
+    .switch-slider {
+        /* The side of the knob is said on the track and not on the root: a
+           switch given another height carries its own, and the knob follows
+           it. */
+        --switch-knob-size: calc(var(--switch-height) - var(--switch-gap));
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        color: var(--switch-fg-color);
+        background-color: var(--switch-bg-color);
+        transition: background-color 0.4s ease, transform 0.4s ease;
+        border-radius: var(--switch-radius);
+        border: var(--border-width) solid var(--border-color);
+    }
+
+    /* Rounded switch: the two radii are said here, and the rules that draw
+       the track, the knob and the texts read them where they are. */
+    .switch-slider.round {
+        --switch-radius: calc(var(--switch-height) / 2);
+        --switch-knob-radius: 50%;
+    }
+
+    /* The switch indicator, with or without text */
+    /* ------------------------------------------ */
+
+    .switch-slider .switch-off-text,
+    .switch-slider .switch-on-text
+    {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: calc(var(--font-size) * 0.75);
+        font-weight: var(--font-weight-semibold);
+        text-align: center;
+        min-width: var(--switch-knob-size);
+        max-width: var(--switch-knob-size);
+        width: fit-content;
+        height: var(--switch-knob-size);
+        line-height: normal;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .switch-slider .switch-off-text {
+        background-color: var(--switch-slider-off-color);
+        left: var(--switch-gap);
+        opacity: 1;
+    }
+
+    .switch-slider .switch-on-text {
+        background-color: var(--switch-slider-on-color);
+        right: var(--switch-gap);
+        opacity: var(--switch-slider-unselected-opacity);
+    }
+
+    .switch-slider.switch-no-text:before {
+        content: "";
+        width: var(--switch-knob-size);
+        background-color: var(--switch-slider-off-color);
+        left: var(--switch-gap);
+    }
+
+    .switch-slider .switch-off-text,
+    .switch-slider .switch-on-text,
+    .switch-slider.switch-no-text:before {
+        position: absolute;
+        padding: 0 var(--switch-gap);
+        height: var(--switch-knob-size);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+        color: var(--switch-fg-color);
+        border-radius: var(--switch-knob-radius);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* Adjust slider position when checked */
+    /* ----------------------------------- */
+
+    input:checked + .switch-slider {
+        background-color: var(--switch-bg-color);
+    }
+
+    input:checked + .switch-slider.switch-no-text:before {
+        background-color: var(--switch-slider-on-color);
+        transform: translateY(-50%) translateX(calc(var(--switch-width) - var(--switch-height) - var(--switch-gap)));
+    }
+
+    input:checked + .switch-slider .switch-off-text {
+        opacity: var(--switch-slider-unselected-opacity);
+        transform: translateY(-50%) translateX(0);
+    }
+
+    input:checked + .switch-slider .switch-on-text {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+
+    /* Switch focus */
+    /* ------------ */
+
+    input[type="checkbox"]:focus + .switch-slider {
+        outline: var(--outline-size) solid var(--outline-color);
+        box-shadow: 0 0 calc(var(--font-size) / 3) var(--shadow-color);
+    }
+
+    /* -----------------------------------------------------------------------
+     Text-reveal button: img + a span text displayed on hover.
+     No transition is defined because of "width: auto".
+     ----------------------------------------------------------------------- */
+
+    .text-reveal-button {
+        height: var(--text-reveal-height);
+        width: var(--text-reveal-width);
+        /* The room a drawing takes here is the room the button has, less its
+           border: an icon follows the size of the button and not the size of
+           the text, as it does everywhere else. Said as a coefficient, it was
+           wider than the room and the drawing came out cut. */
+        --icon-width:  calc(var(--text-reveal-width) - 2 * var(--border-width));
+        --icon-height: calc(var(--text-reveal-height) - 2 * var(--border-width));
+        position: relative;
+        white-space: nowrap;
+    }
+
+    /* The drawing keeps the room the button gave it: a flexible item is
+       squeezed when the button is closed, and would grow back on hover. The
+       size is the one the button decided, whether the drawing is written in
+       the page, injected by an icon set, or an image. */
+    .text-reveal-button > img,
+    .text-reveal-button > svg {
+        flex: none;
+        width: var(--icon-width);
+        height: var(--icon-height);
+        object-fit: contain;
+    }
+
+    .text-reveal-button > span {
+        font-size: calc(0.8 * var(--font-size));
+        display: none;
+        padding: calc(0.2 * var(--font-size));
+    }
+
+    .text-reveal-button:hover,
+    .text-reveal-button:focus {
+        width: auto;
+    }
+
+    .text-reveal-button:hover > span,
+    .text-reveal-button:focus > span {
+        display: inline;
+    }
+
+    .text-reveal-button[data-clicked="true"] > span {
+        display: none;
+    }
+
+    .text-reveal-button:not(:focus):not(:hover) > span {
+        display: none;
+    }
+
+    /* -----------------------------------------------------------------------
+     The reach of an action: what destroys, what engages, what validates.
+     ----------------------------------------------------------------------- */
+
+    /* An action says its reach before it is clicked: the color of an error for
+       what cannot be undone, of a warning for what engages without destroying,
+       of a success for what validates or adds. Drawn at rest and filled under
+       the pointer, so the reach is said twice: by the color, and by the ground
+       that changes. */
+
+    .danger-button {
+        --action-color: var(--error-color);
+    }
+
+    .warning-button {
+        --action-color: var(--warning-color);
+    }
+
+    .success-button {
+        --action-color: var(--success-color);
+    }
+
+    .danger-button,
+    .warning-button,
+    .success-button {
+        border-color: var(--action-color);
+        background: var(--bg-color);
+        color: var(--action-color);
+    }
+
+    /* wexa.css gives the children of a command the color of a command: here
+       they take the color the button carries. */
+    .danger-button *,
+    .warning-button *,
+    .success-button * {
+        color: inherit;
+    }
+
+    .danger-button:enabled:is(:hover, :active, :focus),
+    .warning-button:enabled:is(:hover, :active, :focus),
+    .success-button:enabled:is(:hover, :active, :focus) {
+        background: var(--action-color);
+        color: var(--bg-color);
+    }
+
+    /* -----------------------------------------------------------------------
+     Busy: the command has been clicked and the answer is not there yet.
+     ----------------------------------------------------------------------- */
+
+    /* A ring at the end of the label says the work is not finished. The
+       command keeps its place and the size of its text; what changes is the
+       pointer, and that mark. */
+
+    :is(button, [type=button], [type=submit], [role=button])[aria-busy=true] {
+        cursor: progress;
+    }
+
+    :is(button, [type=button], [type=submit], [role=button])[aria-busy=true]::after {
+        content: "";
+        flex: none;
+        width: calc(0.8 * var(--font-size));
+        height: calc(0.8 * var(--font-size));
+        margin-left: calc(0.5 * var(--typography-spacing-horizontal));
+        border: var(--border-width) solid currentColor;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: var(--button-busy-animation) 0.8s linear infinite;
+    }
+
+    /* -----------------------------------------------------------------------
+     Icon button: a drawing alone, named for whoever does not see it.
+     ----------------------------------------------------------------------- */
+
+    /* A square the size of a command, holding a drawing and nothing else. The
+       name is written in aria-label: it is read, it is never shown, and it
+       does not wait for a pointer that a touch screen has not got. */
+
+    .icon-button {
+        width: var(--icon-button-size);
+        height: var(--icon-button-size);
+        --icon-width:  calc(0.6 * var(--icon-button-size));
+        --icon-height: calc(0.6 * var(--icon-button-size));
+    }
+
+    .icon-button > svg,
+    .icon-button > img {
+        flex: none;
+        width: var(--icon-width);
+        height: var(--icon-height);
+    }
+
+} /* end @layer base */
+
+
+/* =======================================================================
+                    @layer theme — color variables
+   ======================================================================== */
+
+@layer theme {
+
+    /* ------------------------------------------------------------------ */
+    /* Color variable definitions for switches                             */
+    /* ------------------------------------------------------------------ */
+
+    :root {
+        --switch-bg-color:          var(--inputs-bg-color);
+        --switch-fg-color:          var(--buttons-fg-color);
+        --switch-slider-off-color:  var(--error-color);
+        --switch-slider-on-color:   var(--success-color);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* The room around the label of a command                              */
+    /* ------------------------------------------------------------------ */
+
+    /* wexa.css says it in this layer, for every command at once: a class that
+       gives a command another size has to say it from here too, or the one of
+       every command would cover it. */
+
+    /* A danger says nothing about the size of a command: it keeps the room
+       wexa.css gives to every one of them, and stands beside them. */
+
+    .icon-button,
+    .text-reveal-button {
+        padding: 0;
+    }
+
+} /* end @layer theme */
+
+
+/* =======================================================================
+                    @layer accessibility — contrast mode
+   ======================================================================== */
+
+@layer accessibility {
+
+    /* A mark that turns is a movement: in contrast mode it stands still, as
+       every other movement of the framework does. */
+
+    .contrast {
+        --button-busy-animation: animDisabled;
+    }
+
+} /* end @layer accessibility */

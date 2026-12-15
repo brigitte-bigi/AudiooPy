@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="">
 
         <head>
             
@@ -10,82 +10,49 @@
             <meta name="description" content="Python Class Documentation of ChannelVolume. Estimate stats of the volume of an audio channel." />
 
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/wexa.css" type="text/css" media="screen" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/print.css" type="text/css" media="print" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/extras/book.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-
-            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
-            <script>
-            (function () {
-              const usingFile = (window.location.protocol === 'file:');
-              const s = document.createElement('script');
-            
-              if (usingFile) {
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
-              } else {
-                s.type = 'module';
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
-              }
-            
-              s.onload = function () {
-                window.Wexa.onload.addLoadFunction(function () {
-                  const book = new window.Wexa.Book("main-content");
-                  book.fill_table(false);
-                });
-              };
-            
-              document.head.appendChild(s);
-            })();
-            </script>
 
        </head>
        
-       <body class="light">
+       <body>
         <header>
 
             <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
             </a>
-            <nav>
-                <ul>
-                    <li>
-                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
-                        </button>
-                    </li>
-                    <li>
-                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
-                        </button>
-                    </li>
-                </ul>
+            <nav class="nav-wexa top" aria-label="Accessibility">
+                <button id="btn-contrast" class="menuitem accessibility print-off" aria-label="Contrast" aria-pressed="false" onclick="window.Wexa.accessibility.switchContrastScheme()"></button>
+                <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.0</h1>
+    <h1>AudiooPy 1.1</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
-    <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 1.0</h1>
+    <nav id="nav-book" class="book-toc" aria-label="Table of contents">
+    <h1>AudiooPy 1.1</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
-<li><a role="button" tabindex="0" href="audioopy.html"> &crarr; Prev. Module</a></li>
-<li><a role="button" tabindex="0" href="AudioVolume.html"> &uarr; Prev. Class</a></li>
-<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-module" href="audioopy.html" class="wexa-link" data-target="_self"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-class" href="AudioVolume.html" class="wexa-link" data-target="_self"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" id="nav-index" href="index.html" class="wexa-link" data-target="_self"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" id="nav-next-class" aria-disabled="true"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" id="nav-next-module" aria-disabled="true"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://github.com/brigitte-bigi/ClammingPy">ClammingPy</a></small></p>
 </nav>
     <main id="main-content">
-    <section id="#audioopy.ipus">
+    <section id="#audioopy.ipus" class="chapter nonumber">
     <h1>audioopy.ipus module</h1>
     <section id="readme">
 
@@ -167,7 +134,7 @@ Because <strong>the focus of the search is on the sounding segments</strong>, th
 
 <div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">audioopy.aio</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">audioopy.ipus.channelsilences</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChannelSilences</span>
-<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;tests/samples/oriana1.wav&quot;</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"tests/samples/oriana1.wav"</span><span class="p">)</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create the instance: estimate the rms values in windows of 20 ms length</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="n">channel_silences</span> <span class="o">=</span> <span class="n">ChannelSilences</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">vagueness</span><span class="o">=</span><span class="mf">0.005</span><span class="p">)</span>
@@ -203,7 +170,7 @@ Because <strong>the focus of the search is on the sounding segments</strong>, th
 
 <div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">audioopy.aio</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">audioopy.ipus.searchfor</span><span class="w"> </span><span class="kn">import</span> <span class="n">SearchForIPUs</span>
-<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;tests/samples/oriana1.wav&quot;</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">audio</span> <span class="o">=</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"tests/samples/oriana1.wav"</span><span class="p">)</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">extract_channel</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="c1"># Create a SearchForIPUs instance</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="n">search_ipus</span> <span class="o">=</span> <span class="n">SearchForIPUs</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
@@ -247,29 +214,54 @@ Because <strong>the focus of the search is on the sounding segments</strong>, th
 
         <section class="cards-panel">
         <article class="card">
-            <header><span>1</span></header>
-            <main>
+            <div class="card-header"><span>1</span></div>
+            <div class="card-body">
                 <h3>ChannelSilences</h3>
-            </main>
-            <footer>
-                <a role="button" href="ChannelSilences.html">Read me →</a>
-            </footer>
+            </div>
+            <div class="card-footer">
+                <a role="button" id="card-link-ChannelSilences" class="wexa-link" data-target="_self" href="ChannelSilences.html">Read me →</a>
+            </div>
         </article>
         <article class="card">
-            <header><span>2</span></header>
-            <main>
+            <div class="card-header"><span>2</span></div>
+            <div class="card-body">
                 <h3>SearchForIPUs</h3>
-            </main>
-            <footer>
-                <a role="button" href="SearchForIPUs.html">Read me →</a>
-            </footer>
+            </div>
+            <div class="card-footer">
+                <a role="button" id="card-link-SearchForIPUs" class="wexa-link" data-target="_self" href="SearchForIPUs.html">Read me →</a>
+            </div>
         </article>
         </section>
     </section>    </main>
     
             <footer>
                 <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Powered by <a href="https://brigitte-bigi.github.io/Whakerexa/">Whakerexa</a></p>
             </footer>
         
+    
+    <script>
+        /**
+         * Start what this page has of its own: its table of contents, and the
+         * links that carry the theme and the accessibility choices to the page
+         * they open.
+         *
+         * @param {Object} wexa - The framework and the extras the loader was asked for.
+         * @returns {void}
+         */
+        function bootPage(wexa) {
+            const book = new wexa.Book("main-content");
+            book.fillTable(false);
+
+            const wexaLinks = [];
+            document.querySelectorAll('a.wexa-link[id]').forEach(function (a) { wexaLinks.push(a.id); });
+            wexa.links.handleLinksWithParameters(wexaLinks);
+        }
+    </script>
+
+    <script src="./whakerexa/wexa_statics/js/wexa.loader.js"
+            data-base="./whakerexa/wexa_statics/"
+            data-extras="js/extras/book.js"></script>
+
 </body>
 </html>

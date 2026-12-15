@@ -357,9 +357,9 @@ def fix_threshold_vol(self) -> int:
         volumes = sorted(self.__volume_stats.volumes())
     logging.info('- rms min={:.2f}'.format(vmin))
     logging.info('- rms mean={:.2f}'.format(vmean))
-    logging.info('- rms median={:2f}'.format(vmedian))
-    logging.info('- rms coef. var={:2f}'.format(vvar))
-    vcvar = 1.5 * vvar
+    logging.info('- rms median={:.2f}'.format(vmedian))
+    logging.info('- rms coef. var={:.2f}'.format(vvar))
+    vcvar = 1.5 * (vvar / 10000.0)
     if vmedian > vmean:
         median_index = 0.55 * len(volumes)
         threshold = int(volumes[int(median_index)])
@@ -1188,4 +1188,4 @@ def __track_data(self, tracks: list) -> None:
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 2.1 ~
+~ Created using [Clamming](https://github.com/brigitte-bigi/ClammingPy) version 3.3 ~

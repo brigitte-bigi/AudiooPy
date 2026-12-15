@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="">
 
         <head>
             
@@ -10,82 +10,49 @@
             <meta name="description" content="Python Class Documentation of ChannelFormatter. Utility to format frames of a channel." />
 
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/wexa.css" type="text/css" media="screen" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/print.css" type="text/css" media="print" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/extras/book.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-
-            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
-            <script>
-            (function () {
-              const usingFile = (window.location.protocol === 'file:');
-              const s = document.createElement('script');
-            
-              if (usingFile) {
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
-              } else {
-                s.type = 'module';
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
-              }
-            
-              s.onload = function () {
-                window.Wexa.onload.addLoadFunction(function () {
-                  const book = new window.Wexa.Book("main-content");
-                  book.fill_table(false);
-                });
-              };
-            
-              document.head.appendChild(s);
-            })();
-            </script>
 
        </head>
        
-       <body class="light">
+       <body>
         <header>
 
             <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
             </a>
-            <nav>
-                <ul>
-                    <li>
-                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
-                        </button>
-                    </li>
-                    <li>
-                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
-                        </button>
-                    </li>
-                </ul>
+            <nav class="nav-wexa top" aria-label="Accessibility">
+                <button id="btn-contrast" class="menuitem accessibility print-off" aria-label="Contrast" aria-pressed="false" onclick="window.Wexa.accessibility.switchContrastScheme()"></button>
+                <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.0</h1>
+    <h1>AudiooPy 1.1</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
-    <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 1.0</h1>
+    <nav id="nav-book" class="book-toc" aria-label="Table of contents">
+    <h1>AudiooPy 1.1</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
-<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
-<li><a role="button" tabindex="0" href="ChannelFrames.html"> &uarr; Prev. Class</a></li>
-<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
-<li><a role="button" tabindex="0" href="ChannelMixer.html"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-module" href="audioopy.aio.html" class="wexa-link" data-target="_self"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-class" href="ChannelFrames.html" class="wexa-link" data-target="_self"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" id="nav-index" href="index.html" class="wexa-link" data-target="_self"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" id="nav-next-class" href="ChannelMixer.html" class="wexa-link" data-target="_self"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" id="nav-next-module" href="audioopy.ipus.html" class="wexa-link" data-target="_self"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://github.com/brigitte-bigi/ClammingPy">ClammingPy</a></small></p>
 </nav>
     <main id="main-content">
-    <section id="#audioopy">    <h1>Module audioopy</h1>
+    <section id="#audioopy" class="chapter nonumber">    <h1>Module audioopy</h1>
 <section id="#ChannelFormatter">
 <h2>Class ChannelFormatter</h2>
 
@@ -98,6 +65,8 @@
 </section>
 <section>
 <h3 id="#constructor_ChannelFormatter">Constructor</h3>
+<h4>__init__</h4>
+
     <article class="docstring">
 <p><em>Create a ChannelFormatter instance.</em></p>
 
@@ -121,14 +90,14 @@
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a ChannelFormatter instance.</span>
+<span class="w">    </span><span class="sd">"""Create a ChannelFormatter instance.</span>
 
 <span class="sd">    :param channel: (Channel) The channel to work on.</span>
 <span class="sd">    :raises: TypeError: if channel is not a Channel instance.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">Channel</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Given &#39;channel&#39; must be of type Channel. Got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span><span class="si">}</span><span class="s2"> instead.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Given 'channel' must be of type Channel. Got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">channel</span><span class="p">)</span><span class="si">}</span><span class="s2"> instead."</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">channel</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
@@ -153,7 +122,7 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the Channel.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Return the Channel."""</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span>
 </code></pre></div>
 
@@ -182,14 +151,14 @@ current one of the channel.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the expected frame rate for the channel.</span>
+<span class="w">    </span><span class="sd">"""Return the expected frame rate for the channel.</span>
 
 <span class="sd">        Notice that while convert is not applied, it can be different of the</span>
 <span class="sd">        current one of the channel.</span>
 
 <span class="sd">        :return: (int) the frame rate that will be used by the converter</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span>
 </code></pre></div>
 
@@ -218,14 +187,14 @@ current one  of the channel.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the expected sample width for the channel.</span>
+<span class="w">    </span><span class="sd">"""Return the expected sample width for the channel.</span>
 
 <span class="sd">        Notice that while convert is not applied, it can be different of the</span>
 <span class="sd">        current one  of the channel.</span>
 
 <span class="sd">        :return: (int) the sample width that will be used by the converter</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
 </code></pre></div>
 
@@ -254,14 +223,14 @@ current one  of the channel.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_framerate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">framerate</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the expected frame rate for the channel.</span>
+<span class="w">    </span><span class="sd">"""Fix the expected frame rate for the channel.</span>
 
 <span class="sd">        Notice that while convert is not applied, it can be different of the</span>
 <span class="sd">        current one  of the channel.</span>
 
 <span class="sd">        :param framerate: (int) Commonly 8000, 16000 or 48000</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">framerate</span><span class="p">)</span>
 </code></pre></div>
 
@@ -290,14 +259,14 @@ current one  of the channel.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fix the expected sample width for the channel.</span>
+<span class="w">    </span><span class="sd">"""Fix the expected sample width for the channel.</span>
 
 <span class="sd">        Notice that while convert is not applied, it can be different of the</span>
 <span class="sd">        current one  of the channel.</span>
 
 <span class="sd">        :param sampwidth: (int) 1, 2 or 4</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">)</span>
 </code></pre></div>
 
@@ -319,11 +288,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel.</span>
 
 <span class="sd">        Convert to the expected (already) given sample width and frame rate.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">new_channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">()</span>
     <span class="n">new_channel</span><span class="o">.</span><span class="n">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__convert_frames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()))</span>
     <span class="n">new_channel</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">)</span>
@@ -355,13 +324,13 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bias</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bias_value</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel with a bias added to each frame.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel with a bias added to each frame.</span>
 
 <span class="sd">        Samples wrap around in case of overflow.</span>
 
 <span class="sd">        :param bias_value: (int) the value to bias the frames</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">bias_value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">bias_value</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">bias_value</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span>
@@ -396,7 +365,7 @@ Samples are truncated in case of overflow.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mul</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel.</span>
 
 <span class="sd">        All frames in the original channel are multiplied by the floating-point</span>
 <span class="sd">        value factor.</span>
@@ -404,7 +373,7 @@ View Source
 
 <span class="sd">        :param factor: (float) the factor to multiply the frames</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">factor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">factor</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">factor</span> <span class="o">==</span> <span class="mf">1.0</span><span class="p">:</span>
         <span class="k">return</span>
@@ -429,9 +398,9 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">remove_offset</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by removing the offset in the channel.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel by removing the offset in the channel.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">current_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
     <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">current_frames</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">avg</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">avg</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
@@ -460,13 +429,13 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">sync</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel with the parameters from the channel put in input.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel with the parameters from the channel put in input.</span>
 
 <span class="sd">        :param channel: (Channel) the channel used as a model</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">Channel</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">&#39;Expected a channel, got </span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">channel</span><span class="p">))</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'Expected a channel, got </span><span class="si">%s</span><span class="s1">'</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">channel</span><span class="p">))</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_framerate</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">convert</span><span class="p">()</span>
@@ -501,22 +470,22 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">remove_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">begin</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by removing frames.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel by removing frames.</span>
 
 <span class="sd">        :param begin: (int) the position of the beginning of the frames to remove (included)</span>
 <span class="sd">        :param end: (int) the position of the end of the frames to remove (included)</span>
 <span class="sd">        :raises: ValueError: invalid begin or end</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">begin</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">begin</span><span class="p">)</span>
     <span class="n">end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">begin</span> <span class="o">&gt;</span> <span class="n">end</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The &#39;end&#39; index must be greater than &#39;begin&#39;.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The 'end' index must be greater than 'begin'."</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">begin</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">end</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Indices &#39;begin&#39; and &#39;end&#39; must be non-negative.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Indices 'begin' and 'end' must be non-negative."</span><span class="p">)</span>
     <span class="n">frame_length</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
     <span class="k">if</span> <span class="n">end</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="n">frame_length</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&#39;end&#39; index </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2"> exceeds the number of frames </span><span class="si">{</span><span class="n">frame_length</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'end' index </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2"> exceeds the number of frames </span><span class="si">{</span><span class="n">frame_length</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="n">byte_begin</span> <span class="o">=</span> <span class="n">begin</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
     <span class="n">byte_end</span> <span class="o">=</span> <span class="p">(</span><span class="n">end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
     <span class="n">current_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
@@ -553,23 +522,23 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by adding frames.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel by adding frames.</span>
 
 <span class="sd">        :param frames: (bytes) Audio frames</span>
 <span class="sd">        :param position: (int) the position where the frames will be inserted</span>
 <span class="sd">        :raises: ValueError: invalid frames</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">position</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;&#39;frames&#39; must be of type bytes.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"'frames' must be of type bytes."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Length of &#39;frames&#39; (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span><span class="s2">) must be a multiple of sampwidth (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="si">}</span><span class="s2">).&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Length of 'frames' (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span><span class="s2">) must be a multiple of sampwidth (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">position</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Position must be non-negative.&#39;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Position must be non-negative.'</span><span class="p">)</span>
     <span class="n">frame_length</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
     <span class="k">if</span> <span class="n">position</span> <span class="o">&gt;</span> <span class="n">frame_length</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Position </span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s1"> exceeds the number of frames </span><span class="si">{</span><span class="n">frame_length</span><span class="si">}</span><span class="s1">.&#39;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Position </span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s1"> exceeds the number of frames </span><span class="si">{</span><span class="n">frame_length</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
     <span class="n">byte_position</span> <span class="o">=</span> <span class="n">position</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span>
     <span class="n">current_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
     <span class="n">updated_frames</span> <span class="o">=</span> <span class="n">current_frames</span><span class="p">[:</span><span class="n">byte_position</span><span class="p">]</span> <span class="o">+</span> <span class="n">frames</span> <span class="o">+</span> <span class="n">current_frames</span><span class="p">[</span><span class="n">byte_position</span><span class="p">:]</span>
@@ -598,15 +567,15 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">append_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert the channel by appending frames.</span>
+<span class="w">    </span><span class="sd">"""Convert the channel by appending frames.</span>
 
 <span class="sd">        :param frames: (bytes) the frames to append</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;&#39;frames&#39; must be of type bytes.&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"'frames' must be of type bytes."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Length of &#39;frames&#39; (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span><span class="s2">) must be a multiple of sampwidth (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="si">}</span><span class="s2">).&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Length of 'frames' (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span><span class="s2">) must be a multiple of sampwidth (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">current_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
@@ -639,11 +608,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__convert_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert frames to the expected sample width and frame rate.</span>
+<span class="w">    </span><span class="sd">"""Convert frames to the expected sample width and frame rate.</span>
 
 <span class="sd">        :param frames: (bytes) the frames to convert</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">frames</span>
     <span class="n">fragment</span> <span class="o">=</span> <span class="n">ChannelFrames</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampwidth</span><span class="p">:</span>
@@ -661,7 +630,32 @@ View Source
     
             <footer>
                 <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Powered by <a href="https://brigitte-bigi.github.io/Whakerexa/">Whakerexa</a></p>
             </footer>
         
+    
+    <script>
+        /**
+         * Start what this page has of its own: its table of contents, and the
+         * links that carry the theme and the accessibility choices to the page
+         * they open.
+         *
+         * @param {Object} wexa - The framework and the extras the loader was asked for.
+         * @returns {void}
+         */
+        function bootPage(wexa) {
+            const book = new wexa.Book("main-content");
+            book.fillTable(false);
+
+            const wexaLinks = [];
+            document.querySelectorAll('a.wexa-link[id]').forEach(function (a) { wexaLinks.push(a.id); });
+            wexa.links.handleLinksWithParameters(wexaLinks);
+        }
+    </script>
+
+    <script src="./whakerexa/wexa_statics/js/wexa.loader.js"
+            data-base="./whakerexa/wexa_statics/"
+            data-extras="js/extras/book.js"></script>
+
 </body>
 </html>

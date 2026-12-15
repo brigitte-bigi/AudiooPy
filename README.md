@@ -400,4 +400,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       Supported formats: AIFF (big-endian PCM), AIFF-C (`NONE` and `sowt` variants),
       AU 8/16/32-bit PCM. The `AudioFactory` and `aio.open()` / `aio.save()` API are unchanged.
     * WAV: float32 and float64 WAV files (IEEE 754, format tag 3) are now read transparently
+
+- Version 1.1:
+    * Bug correction in estimating the median for the volume. Allows to properly detect IPUs in
+     any wav..
       instead of crashing. Samples are converted to int16 on the fly; no external dependency.

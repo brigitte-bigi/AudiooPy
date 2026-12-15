@@ -12,18 +12,18 @@
 
 [project]
     name = "AudiooPy"
-    version = "1.0"
+    version = "1.1"
     authors = [
       { name="Brigitte Bigi", email="contact@sppas.org" },
     ]
     description = "Audio manager in Python Object-Oriented Programming"
     readme = "README.md"
     requires-python = ">=3.9"
-    license = {file = "LICENSE"}
+    license = "AGPL-3.0-or-later"
+    license-files = ["LICENSE.md"]
     keywords = ["python", "class", "module", "audio", "mixer", "wav", "channel", "frames", "extract", "ipus"]
     classifiers = [
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
         "Operating System :: OS Independent",
         "Topic :: Multimedia :: Sound/Audio",
         "Topic :: Software Development :: Libraries :: Python Modules",
@@ -141,7 +141,7 @@
 
 [tool.pylint.format]
     # Maximum number of characters on a single line.
-    max-line-length = 120
+    max-line-length = 119
     max-module-lines = 1500
 
 [tool.pylint.main]

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <title>Whakerexa</title>
+
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="keywords" content="framework, html, css, javascript" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+
+    <link rel="stylesheet" href="wexa_statics/css/wexa.css" type="text/css" />
+    <link id="wexa-theme" rel="stylesheet" href="wexa_statics/css/themes/wexa_theme.css" type="text/css" />
+    <link rel="stylesheet" href="wexa_statics/css/layout.css" type="text/css" />
+    <link rel="stylesheet" href="wexa_statics/css/menu.css" type="text/css" />
+    <link rel="stylesheet" href="wexa_statics/css/button.css" type="text/css" />
+
+    <style>
+        /* wexa uses @layer — these unlayered rules win automatically, no !important needed */
+        :root {
+            --header-height:   20rem;
+            --header-slidein:  none;
+            --nav-min-height:  0;
+            --nav-min-width:   max(calc(4rem / var(--size-divisor)), 3rem);
+            --nav-item-width-v-collapsed: calc(var(--nav-min-width) - var(--typography-spacing-horizontal));
+            --nav-item-width-v-expanded:  calc(var(--nav-expanded-width) - var(--typography-spacing-horizontal));
+            --appmenu-position: left;
+            --appmenu-align:    left top;
+            --card-max-width:  18rem;
+        }
+        :root {
+            --nav-item-min-height: calc(var(--font-size) * 2.5);
+            --nav-item-height:     calc(var(--font-size) * 2.5);
+            --nav-item-max-height: calc(var(--font-size) * 2.5);
+        }
+        .card-header > svg {
+            height: 2rem;
+            width:  2rem;
+        }
+        .panel-item {
+            padding: 2rem;
+        }
+        header .flex-panel {
+            margin-top: 1.5rem;
+        }
+        #footer-content p img {
+            height: 3.5rem;
+        }
+    </style>
+
+    <script src="wexa_statics/js/wexa.loader.js"
+            data-base="wexa_statics/"
+            data-default="wexa_theme"
+            data-links="nav-wexa,nav-quickstart,nav-architecture,nav-javascript,nav-themes,nav-cssvariables,nav-colors,nav-accessibility,nav-icons,nav-gallery,nav-containers,nav-typography,nav-code,nav-tables,nav-inputs,nav-button,nav-switch,nav-progressbar,nav-menu,nav-menu-side,nav-menu-bottom,nav-accordion,nav-dialog,nav-links,nav-autotoc,nav-book,nav-sortatable,nav-bibliography,nav-publications,nav-keypiano,nav-slides,nav-poster,nav-bundle,card-nav-wexa,card-nav-cssvariables,card-nav-architecture,card-nav-accessibility,card-nav-bundle,card-nav-slides,start-quickstart,cta-quickstart,cta-browsedocs"></script>
+
+<script>
+        (function () {
+            function initMenu() {
+                if (!window.Wexa || !window.Wexa.MenuManager) return false;
+                const m = new window.Wexa.MenuManager();
+                window.mainmenu = m;
+                m.initSideMenu();
+                m.initMobileToggle();
+                m.registerSubmenu('appmenu-framework',    'submenu-toggle-framework');
+                m.registerSubmenu('appmenu-components',   'submenu-toggle-components');
+                m.registerSubmenu('appmenu-extras',       'submenu-toggle-extras');
+                return true;
+            }
+            function start() {
+                const t = setInterval(function () {
+                    if (initMenu()) clearInterval(t);
+                }, 20);
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', start, { once: true });
+            } else {
+                start();
+            }
+        })();
+    </script>
+
+</head>
+
+<body>
+
+<header id="header-content">
+    <a class="skip" href="#main-content" aria-label="skip to main content">
+        Skip to main content
+    </a>
+    <button id="menu-button" aria-controls="nav-content" aria-expanded="false"
+            aria-label="Toggle navigation menu" data-icon="menu">
+    </button>
+    <input type="checkbox" id="mobile" role="button"
+           aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+
+    <nav id="header-nav-content" class="nav-wexa header" aria-label="Accessibility navigation">
+        <button id="btn-css-theme" class="menuitem" type="button"
+                aria-label="Switch theme" title="Switch theme"
+                onclick="window.themes && window.themes.next()">
+        </button>
+        <button id="btn-contrast" class="menuitem accessibility"
+                type="button" aria-label="Switch contrast" title="Switch contrast" aria-pressed="false"
+                onclick="Wexa.accessibility.switchContrastScheme()"></button>
+        <button id="btn-color" class="menuitem accessibility"
+                type="button" aria-label="Switch light and dark" title="Switch light and dark" aria-pressed="false"
+                onclick="Wexa.accessibility.switchColorScheme()"></button>
+    </nav>
+
+    <h1>Whakerexa</h1>
+    <h2>A minimal toolkit for clean, accessible HTML</h2>
+    <nav aria-label="Where to start">
+        <ul class="wrap-panel">
+            <li><a class="menuitem" id="cta-quickstart" href="docs/quick-start.html" data-target="_self">Quick start</a></li>
+            <li><a class="menuitem" id="cta-browsedocs" href="docs/accessibility.html" data-target="_self">Accessibility</a></li>
+        </ul>
+    </nav>
+</header>
+
+<nav id="nav-content" class="nav-wexa side collapsible" aria-label="Main navigation">
+
+    <section>
+        <button aria-label="Pin menu"
+                id="pin-menu" type="button"
+                aria-controls="nav-content"
+                aria-pressed="false"
+                title="Pin menu"
+                class="menuitem menu-pin" data-icon="pin">
+        </button>
+    </section>
+
+
+    <!-- Framework -->
+    <section>
+    <button class="menuitem" id="submenu-toggle-framework"
+            aria-haspopup="true" aria-controls="appmenu-framework" data-icon="book">
+        <span>Framework</span>
+    </button>
+    </section>
+
+    <!-- Components -->
+    <section>
+    <button class="menuitem" id="submenu-toggle-components"
+            aria-haspopup="true" aria-controls="appmenu-components" data-icon="grid-view">
+        <span>Components</span>
+    </button>
+    </section>
+
+    <!-- Extras -->
+    <section>
+    <button class="menuitem" id="submenu-toggle-extras"
+            aria-haspopup="true" aria-controls="appmenu-extras" data-icon="favorite">
+        <span>Extras</span>
+    </button>
+    </section>
+
+    <section>
+    <a class="menuitem" id="nav-bundle" data-href="docs/wexa.bundle.html" data-target="_self" data-icon="box">
+        <span>Bundle</span>
+    </a>
+    </section>
+
+    <!-- Submenus -->
+    <aside id="appmenu-framework" class="appmenu" aria-label="Framework submenu">
+        <nav>
+            <section>
+            <p class="nav-section-label">Getting started:</p>
+            <a class="menuitem" id="nav-wexa"          data-href="docs/wexa.html"           data-target="_self">Wexa CSS</a>
+            <a class="menuitem" id="nav-quickstart"    data-href="docs/quick-start.html"    data-target="_self">Quick start</a>
+            <a class="menuitem" id="nav-architecture"  data-href="docs/architecture.html"   data-target="_self">Architecture</a>
+            <a class="menuitem" id="nav-javascript"    data-href="docs/javascript.html"     data-target="_self">JavaScript</a>
+            <a class="menuitem" id="nav-accessibility" data-href="docs/accessibility.html"  data-target="_self">Accessibility</a>
+            </section>
+            <section>
+            <p class="nav-section-label">Customization:</p>
+            <a class="menuitem" id="nav-cssvariables"  data-href="docs/css-variables.html"  data-target="_self">CSS Variables</a>
+            <a class="menuitem" id="nav-colors"        data-href="docs/colors.html"         data-target="_self">Colors</a>
+            <a class="menuitem" id="nav-themes"        data-href="docs/themes.html"         data-target="_self">Themes</a>
+            <a class="menuitem" id="nav-icons"         data-href="docs/icons.html"          data-target="_self">Icons</a>
+            <a class="menuitem" id="nav-gallery"       data-href="docs/gallery.html"        data-target="_self">Gallery</a>
+            </section>
+        </nav>
+    </aside>
+
+    <aside id="appmenu-components" class="appmenu" aria-label="Components submenu">
+        <nav>
+            <section>
+            <p class="nav-section-label">Navigation:</p>
+            <a class="menuitem" id="nav-menu"          data-href="docs/menu.html"         data-target="_self">Menus</a>
+            <a class="menuitem" id="nav-menu-side"     data-href="docs/menu-side.html"    data-target="_self">Side menu</a>
+            <a class="menuitem" id="nav-menu-bottom"   data-href="docs/menu-bottom.html"  data-target="_self">Bottom/Top menus</a>
+            </section>
+            <section>
+            <p class="nav-section-label">Layout:</p>
+            <a class="menuitem" id="nav-containers"    data-href="docs/layout.html"       data-target="_self">Containers</a>
+            </section>
+            <section>
+            <p class="nav-section-label">Content:</p>
+            <a class="menuitem" id="nav-typography"    data-href="docs/typography.html"   data-target="_self">Typography</a>
+            <a class="menuitem" id="nav-code"          data-href="docs/code.html"         data-target="_self">Code</a>
+            <a class="menuitem" id="nav-tables"        data-href="docs/tables.html"       data-target="_self">Tables</a>
+            </section>
+            <section>
+            <p class="nav-section-label">Forms:</p>
+            <a class="menuitem" id="nav-inputs"        data-href="docs/inputs.html"       data-target="_self">Inputs</a>
+            <a class="menuitem" id="nav-button"        data-href="docs/button.html"       data-target="_self">Button</a>
+            <a class="menuitem" id="nav-switch"        data-href="docs/switch.html"       data-target="_self">Switch</a>
+            <a class="menuitem" id="nav-progressbar"   data-href="docs/progressbar.html"  data-target="_self">Progress bar</a>
+            </section>
+            <section>
+            <p class="nav-section-label">Utilities:</p>
+            <a class="menuitem" id="nav-accordion"     data-href="docs/accordion.html"    data-target="_self">Accordion</a>
+            <a class="menuitem" id="nav-dialog"        data-href="docs/dialog.html"       data-target="_self">Dialogs</a>
+            <a class="menuitem" id="nav-links"         data-href="docs/links.html"        data-target="_self">Links</a>
+            </section>
+        </nav>
+    </aside>
+
+    <aside id="appmenu-extras" class="appmenu" aria-label="Extras submenu">
+        <nav>
+            <section>
+            <a class="menuitem" id="nav-sortatable"    data-href="docs/sortatable.html"   data-target="_self">Sortable table</a>
+            <a class="menuitem" id="nav-book"          data-href="docs/book.html"         data-target="_self">Book</a>
+            <a class="menuitem" id="nav-autotoc"       data-href="docs/autotoc.html"      data-target="_self">Auto ToC</a>
+            <a class="menuitem" id="nav-bibliography"  data-href="docs/bibliography.html" data-target="_self">Bibliography</a>
+            <a class="menuitem" id="nav-publications"  data-href="docs/publications.html" data-target="_self">Publications</a>
+            <a class="menuitem" id="nav-keypiano"      data-href="docs/keypiano.html"     data-target="_self">KeyPiano</a>
+            <a class="menuitem" id="nav-slides"        data-href="docs/slides.html"       data-target="_self">Slides</a>
+            <a class="menuitem" id="nav-poster"        data-href="docs/poster.html"       data-target="_self">Poster</a>
+            </section>
+        </nav>
+    </aside>
+
+</nav>
+
+<main id="main-content">
+
+    <!-- ================================================================ -->
+    <!-- Section 1 — Features                                              -->
+    <!-- ================================================================ -->
+
+    <section class="panel-item">
+
+        <h2 class="center">What Whakerexa gives you</h2>
+
+        <ul class="cards-panel">
+
+            <li><article class="card">
+                <div class="card-header" data-icon="page">
+                </div>
+                <div class="card-body">
+                    <h3>Semantic HTML first</h3>
+                    <p>Wexa styles tags directly. No <code>.btn</code>, no <code>.container</code>, no utility class soup — your markup stays readable.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-wexa" data-href="docs/wexa.html" data-target="_self" class="more-link">See it</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="settings">
+                </div>
+                <div class="card-body">
+                    <h3>CSS Variables</h3>
+                    <p>Every color, size and spacing is a variable. Redefine a handful and the whole design follows — themes included.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-cssvariables" data-href="docs/css-variables.html" data-target="_self" class="more-link">Explore</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="layers">
+                </div>
+                <div class="card-body">
+                    <h3>@layer architecture</h3>
+                    <p>Your CSS wins over wexa defaults automatically. No <code>!important</code>, no specificity fights — just write your rules.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-architecture" data-href="docs/architecture.html" data-target="_self" class="more-link">Learn more</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="accessibility">
+                </div>
+                <div class="card-body">
+                    <h3>Accessibility built in</h3>
+                    <p>Light, dark and contrast modes. Skip links, ARIA roles, keyboard navigation — from the ground up, not as an afterthought.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-accessibility" data-href="docs/accessibility.html" data-target="_self" class="more-link">See modes</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="grid-view">
+                </div>
+                <div class="card-body">
+                    <h3>Modular ES6 JS</h3>
+                    <p>Import only what you need. Or use the single-file bundle for offline and <code>file://</code> environments. No build step.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-bundle" data-href="docs/wexa.bundle.html" data-target="_self" class="more-link">Bundle docs</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="book">
+                </div>
+                <div class="card-body">
+                    <h3>BibTeX bibliography</h3>
+                    <p>Give it your <code>.bib</code> file: citations are numbered in the order they are read, each one leads to its reference, and the table at the end leads back to every place it is cited.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-bibliography" data-href="docs/bibliography.html" data-target="_self" class="more-link">Cite from BibTeX</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="screen">
+                </div>
+                <div class="card-body">
+                    <h3>Slides</h3>
+                    <p>A full accessible presentation framework. Keyboard control, handout and memo modes, themes — runs in any browser.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-slides" data-href="docs/slides.html" data-target="_self" class="more-link">See slides</a>
+                </div>
+            </article></li>
+
+            <li><article class="card">
+                <div class="card-header" data-icon="print">
+                </div>
+                <div class="card-body">
+                    <h3>Conference poster</h3>
+                    <p>One page of one size &mdash; A0 by default &mdash; printed whole as a vector PDF. Everything is placed in millimetres, and the stylesheet asks for no JavaScript.</p>
+                </div>
+                <div class="card-footer">
+                    <a id="card-nav-poster" data-href="docs/poster.html" data-target="_self" class="more-link">Lay out a poster</a>
+                </div>
+            </article></li>
+
+        </ul>
+
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- Section 2 — This page is Whakerexa                               -->
+    <!-- ================================================================ -->
+
+    <section class="panel-item">
+
+        <div class="flex-panel">
+
+            <div class="flex-item width_60">
+                <h2>This page is built with Whakerexa</h2>
+                <p>
+                    The documentation does not just describe the framework — it uses it.
+                    The side navigation, the cards above, the accessibility controls in the header,
+                    the themes/colors/contrast toggle: all of it is Whakerexa, with no custom JavaScript
+                    beyond initialization and no CSS written for this page alone.
+                </p>
+                <p>
+                    Each page in the docs is a live example.
+                    Open its HTML source and you see exactly how it is done.
+                </p>
+            </div>
+
+            <div class="flex-item flex-border-left">
+                <p><strong>What you are looking at right now:</strong></p>
+                <ul>
+                    <li>Side navigation — <code>menu.css</code> + <code>MenuManager</code></li>
+                    <li>Feature cards — <code>layout.css</code> cards-panel</li>
+                    <li>Light / dark / contrast — <code>wexa.css</code> @layer</li>
+                    <li>Accessibility controls — <code>AccessibilityManager</code></li>
+                    <li>CSS theme switcher — <code>ThemeManager</code></li>
+                </ul>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- Section 3 — Start                                                 -->
+    <!-- ================================================================ -->
+
+    <section class="panel-item">
+
+        <h2>Start in three steps</h2>
+
+        <ol class="enumerate-cards">
+            <li class="enumerate-cards-item">
+                Download — <a href="https://github.com/brigitte-bigi/Whakerexa" class="external-link">github.com/brigitte-bigi/Whakerexa</a> &nbsp; Unzip. Done.
+            </li>
+            <li class="enumerate-cards-item">
+                Link the CSS — <code>&lt;link rel="stylesheet" href="wexa_statics/css/wexa.css"&gt;</code> and whichever extras you need.
+            </li>
+            <li class="enumerate-cards-item">
+                Write semantic HTML. Wexa styles tags directly — no class required for buttons, tables, headings or forms.
+            </li>
+        </ol>
+
+        <p>
+            Need more? See the <a id="start-quickstart" data-href="docs/quick-start.html" data-target="_self">Quick start</a>
+            or browse individual component pages from the menu.
+        </p>
+
+        <details>
+            <summary>Readable CSS vs minified — which to link?</summary>
+            <p>
+                <code>wexa_statics/css/</code> holds the stylesheets as they are written,
+                comments included: this is what the documentation links, and what you read
+                when you want to know how something is drawn.
+                <code>wexa_statics/css.min/</code> holds the same sheets, same names, same
+                folders, at half the weight — point a site in production at it.
+            </p>
+        </details>
+
+        <details>
+            <summary>ES6 modules vs bundle — which to use?</summary>
+            <p>
+                Modules (<code>wexa.js</code>) require an HTTP server — run <code>python -m http.server 8000</code>
+                then open <code>http://localhost:8000/</code>.
+                The bundle (<code>wexa.bundle.js</code>) works directly from disk on <code>file://</code>.
+                This index auto-loads the right one.
+            </p>
+        </details>
+
+    </section>
+
+</main>
+
+
+<footer id="footer-content">
+    <section>
+        <p class="center">
+            <a href="index.html" aria-label="Whakerexa — home">
+                <img src="wexa_statics/logos/whakerexa-512.webp" alt="Whakerexa">
+            </a>
+        </p>
+        <p class="center">This site respects your privacy. No tracking, no cookies.</p>
+        <p class="copyright">
+            Copyright @ 2023-2026 <a href="https://sppas.org/bigi/" class="external-link">Brigitte Bigi</a>,
+            CNRS - Laboratoire Parole et Langage, Aix-en-Provence, France
+        </p>
+    </section>
+</footer>
+
+</body>
+</html>

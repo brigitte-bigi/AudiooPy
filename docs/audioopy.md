@@ -4221,10 +4221,10 @@ def median(self):
         """
     if len(self._volumes) == 0:
         return 0.0
-    middle = len(self._volumes) // 2
-    if len(self._volumes) % 2:
-        return self._volumes[middle]
     newlist = sorted(self._volumes)
+    middle = len(newlist) // 2
+    if len(newlist) % 2 == 1:
+        return newlist[middle]
     return float(newlist[middle] + newlist[middle - 1]) / 2.0
 ```
 
@@ -4295,8 +4295,7 @@ def coefvariation(self):
     m = self.mean()
     if m < 0.001:
         return 0.0
-    percent_mean = m * 100.0
-    return self.stdev() / percent_mean
+    return self.stdev() / m * 100.0
 ```
 
 *Return the coefficient of variation of RMS values.*
@@ -4321,6 +4320,8 @@ def zscores(self):
     all_scores = [0.0] * len(self._volumes)
     mean = self.mean()
     stdev = self.stdev()
+    if stdev == 0.0:
+        return all_scores
     for i, rms_value in enumerate(self._volumes):
         all_scores[i] = (rms_value - mean) / stdev
     return all_scores
@@ -4676,4 +4677,4 @@ def __repr__(self):
 
 
 
-~ Created using [Clamming](https://clamming.sf.net) version 2.1 ~
+~ Created using [Clamming](https://github.com/brigitte-bigi/ClammingPy) version 3.3 ~

@@ -1,0 +1,427 @@
+/*
+ :filename: wexa_statics/css/extras/wexa_theme_aurora.css
+ :author: Brigitte Bigi
+ :contact: contact@sppas.org
+ :summary: Aurora theme for Whakerexa — blue, mauve, violet gradients.
+
+ -------------------------------------------------------------------------
+
+ This file is part of Whakerexa: https://github.com/brigitte-bigi/Whakerexa
+
+ Copyright (C) 2023-2026 Brigitte Bigi, CNRS
+ Laboratoire Parole et Langage, Aix-en-Provence, France
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU Affero General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU Affero General Public License for more details.
+
+ You should have received a copy of the GNU Affero General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+ This banner notice must not be removed.
+
+ -------------------------------------------------------------------------
+
+ Load AFTER wexa.css:
+   <link rel="stylesheet" href="wexa.css">
+   <link rel="stylesheet" href="extras/wexa_theme_aurora.css">
+
+ Architecture:
+   - Color/font-family variables are unlayered so they win over all wexa.css
+     @layer rules regardless of load order.
+   - Sizing variables (--font-size, --typography-spacing-*, --border-radius) are
+     inside @layer theme so that unlayered page-specific CSS (e.g. slides.css)
+     can override them without specificity games.
+   - Decoration overrides (element rules) are inside @layer theme.
+
+ Aurora theme — blue, mauve, violet palette with gradients.
+ Flat type scale, system-ui font, card-style articles.
+
+ Variable conventions used in this file:
+   [override] — variable already defined in wexa.css, value changed for Aurora style
+   [new]      — variable that does not exist in wexa.css, created for Aurora-specific needs
+*/
+
+
+/* =========================================================================
+   CSS variables -- unlayered, win over all @layer rules in wexa.css
+   ========================================================================= */
+
+/* ======================================================================
+   Typography — normal mode
+   ====================================================================== */
+
+/* ======================================================================
+   Light mode — CSS variable overrides
+   ====================================================================== */
+
+:root:not(.dark) {
+
+    /* ── @layer theme color overrides ──────────────────────────────── */
+    --body-bg-color: rgb(248, 242, 255);
+    --bg-color:     rgb(252, 250, 255);
+    --img-bg-color: rgba(175, 160, 200, 0.5);
+    --bg-color-alt: rgb(240, 236, 255);
+    --fg-color:     rgb(28, 18, 60);
+    --fg-color-alt: rgb(58, 44, 95);
+
+    --border-color:     rgb(110, 70, 200);
+    --border-color-alt: rgb(235, 228, 248);
+
+    /* [override] Primary accent — Aurora violet */
+    --a-color:                rgb(80, 40, 185);
+    --li-color:               rgb(100, 55, 200);
+    --buttons-bg-color:       rgb(95, 50, 200);
+    --buttons-bg-color-hover: rgb(76, 36, 168);
+    --buttons-fg-color:       rgb(255, 255, 255);
+
+    --header-bg-color: linear-gradient(135deg, rgb(38, 12, 110) 0%, rgb(80, 35, 170) 55%, rgb(130, 65, 200) 100%);
+    --nav-bg-color:    rgb(38, 12, 110);
+    --footer-bg-color: rgb(240, 236, 255);
+    --header-fg-color: rgb(255, 255, 255);
+    --nav-fg-color:    rgb(210, 195, 255);
+    --footer-fg-color: rgb(58, 44, 95);
+
+    --h1-color: rgb(20, 10, 55);
+    --h2-color: rgb(35, 22, 80);
+    --h3-color: rgb(55, 38, 105);
+    --h4-color: rgb(55, 38, 105);
+    --h5-color: rgb(75, 55, 128);
+    --h6-color: rgb(95, 72, 150);
+
+    --blockquote-footer-color: rgb(128, 98, 168);
+
+    --table-cell-bg-color:          rgb(252, 250, 255);
+    --table-row-stripped-bg-color:  rgb(248, 245, 255);
+    --table-head-bg-color:          rgb(232, 226, 255);
+    --table-head-fg-color:          rgb(28, 18, 60);
+    --table-caption-bg-color:       rgb(232, 226, 255);
+    --table-caption-fg-color:       rgb(58, 44, 95);
+
+    --inputs-bg-color: rgb(255, 255, 255);
+
+    --progress-bg-color: rgb(218, 210, 248);
+    --progress-fg-color: rgb(95, 50, 200);
+
+    --shadow-color: rgba(95, 50, 200, 0.14);
+
+    /* A card is the one violet surface of a light page, as it is the one
+       lighted surface of a dark one. */
+    --card-bg-color: rgb(240, 236, 255);
+    --card-fg-color: rgb(28, 18, 60);
+
+    --dialog-bg-color: rgb(238, 235, 246);
+    --dialog-fg-color: rgb(44, 35, 74);
+
+}
+
+
+/* =========================================================================
+   Dark mode — CSS variable overrides (unlayered)
+   ========================================================================= */
+
+/* The dark mode holds two axes instead of one: the violet of Aurora for what is
+   read at length, plum and magenta for what frames it, and a cream that answers
+   them both. A single violet axis, which this mode used to be, has no warm
+   color to set its own off. */
+
+:root.dark {
+    --body-bg-color: rgb(17, 11, 40);
+    --bg-color: rgb(12, 8, 28);
+    --img-bg-color: rgba(190, 175, 215, 0.5);
+}
+
+
+/* ======================================================================
+   Dark mode — CSS variable overrides
+   ====================================================================== */
+
+.dark {
+
+        --bg-color-alt: rgb(22, 14, 50);
+        --fg-color:     rgb(228, 222, 240);
+        --fg-color-alt: rgb(250, 248, 255);
+
+        --border-color:     rgb(150, 120, 175);
+        --border-color-alt: rgb(60, 47, 79);
+
+        /* A link is read, so it is written light, and in the hue of the theme:
+           the plum of the accents, lightened until it holds 10:1 on the ground
+           and 9.4:1 on a card, where a text asks for 4.5. */
+        --a-color:          rgb(214, 173, 212);
+        /* The plum of the accents, lightened until it is seen: the deeper one
+           holds 2.7:1 on night blue, where a mark asks for 3:1. This one
+           holds 4.7:1, and keeps its hue. */
+        --li-color:         rgb(175, 95, 170);
+        --buttons-bg-color:       rgb(31, 3, 87);
+        --buttons-bg-color-hover: rgb(49, 2, 92);
+        --buttons-fg-color:       rgb(243, 248, 250);
+
+        --header-bg-color: linear-gradient(323deg, rgb(70, 15, 70) 0%, rgb(49, 5, 92) 70%, rgb(30, 0, 70) 100%);
+        --nav-bg-color:    rgb(30, 0, 70);
+        --footer-bg-color: linear-gradient(to bottom,
+            var(--bg-color) 0%,
+            rgb(35, 0, 75) 30%,
+            rgb(70, 15, 70) 50%,
+            rgb(100, 50, 90) 70%,
+            rgb(130, 60, 130) 100%);
+        --header-fg-color: rgb(240, 230, 210);
+        --nav-fg-color:    rgb(240, 230, 210);
+        --footer-fg-color: rgb(243, 248, 250);
+
+        /* What is written on a violet ground is written in cream. */
+        --card-bg-color: rgb(30, 0, 70);
+        --card-fg-color: rgb(240, 230, 210);
+
+        --dialog-bg-color: rgb(31, 28, 46);
+        --dialog-fg-color: rgb(212, 206, 223);
+
+        /* The titles walk from the cream of the frames down to the plum of the
+           accents, which is what ties the two axes together. */
+        --h1-color: rgb(212, 175, 203);
+        --h2-color: rgb(220, 190, 205);
+        --h3-color: rgb(228, 205, 207);
+        --h4-color: rgb(228, 205, 207);
+        --h5-color: rgb(234, 218, 208);
+        --h6-color: rgb(240, 230, 210);
+
+        --blockquote-footer-color: rgb(198, 165, 195);
+
+        --table-cell-bg-color:          rgb(12, 8, 28);
+        --table-row-stripped-bg-color:  rgb(28, 18, 55);
+        --table-head-bg-color:          rgb(22, 14, 50);
+        --table-head-fg-color:          rgb(240, 230, 210);
+        --table-caption-bg-color:       rgb(22, 14, 50);
+        --table-caption-fg-color:       rgb(228, 222, 240);
+
+        --inputs-bg-color: rgb(22, 14, 50);
+
+        --progress-bg-color: rgb(247, 230, 190);
+        --progress-fg-color: rgb(130, 60, 130);
+
+    --shadow-color: rgba(130, 60, 130, 0.28);
+
+}
+
+
+
+/* =========================================================================
+   Decoration overrides -- inside @layer theme
+   ========================================================================= */
+
+@layer theme {
+
+    /* ======================================================================
+       Slides accent colors — override slides.css defaults
+       ====================================================================== */
+
+    /* Said with the same reach as the rest of a light palette: the default of
+       the framework is written on :root:not(.dark), and a plain :root would
+       lose to it. */
+    :root:not(.dark) {
+        --custom-color1: rgb(28, 11, 76);
+        --custom-color2: rgb(208, 197, 246);
+    }
+
+    .dark {
+        --custom-color1: rgb(240, 230, 210);
+        --custom-color2: rgb(30, 0, 70);
+    }
+
+    /* ======================================================================
+       Sizing variables — in @layer so unlayered page CSS (e.g. slides.css)
+       can override without specificity games.
+       ====================================================================== */
+
+    :root:not(.contrast) {
+        --border-radius:                 6px;
+        --border-width:                  1px;
+        --border-width-alt:              0px;
+        --font-size:                     calc(16px / var(--fontsize-divisor));
+        --typography-spacing-vertical:   calc(0.8 * 16px / var(--size-divisor));
+        --typography-spacing-horizontal: calc(0.6 * 16px / var(--size-divisor));
+    }
+
+    .contrast {
+        --border-radius:                 6px;
+        --font-size:                     calc(17px / var(--fontsize-divisor));
+        --typography-spacing-vertical:   calc(1.0 * 17px / var(--size-divisor));
+        --typography-spacing-horizontal: calc(0.8 * 17px / var(--size-divisor));
+    }
+    /* ======================================================================
+       Decoration overrides — Aurora visual style
+       Interactive element padding uses var(--font-size) multiples.
+       Block-level structural spacing uses var(--typography-spacing-*).
+       ====================================================================== */
+
+    /* ── Headings: flat type scale ───────────────────────────────────────── */
+    /* Overrides wexa.css context-dependent sizing (header/main/footer) with  */
+    /* a flat scale. Sets bold on all levels (wexa uses semibold for h3/h4).  */
+    /* Removes h6 italic. Adds line-height on all levels.                     */
+
+    h1 {
+        font-size: calc(2 * var(--font-size));
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h2 {
+        font-size: calc(1.75 * var(--font-size));
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h3 {
+        font-size: calc(1.5 * var(--font-size));
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h4 {
+        font-size: calc(1.25 * var(--font-size));
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h5 {
+        font-size: calc(1.125 * var(--font-size));
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h6 {
+        font-size: var(--font-size);
+        line-height: var(--line-height);
+        font-weight: var(--font-weight-bold);
+    }
+
+    /* ── Blockquote: left border only, no background ─────────────────────── */
+    /* border shorthand resets ALL borders before adding left border.         */
+
+    blockquote {
+        border: none;
+        /* The frame of this theme is drawn with no width at all: the bar of a
+           quote is the one line it keeps, so it takes the width of a command. */
+        border-left: var(--border-width) solid var(--border-color-alt);
+        border-radius: 0;
+        background-image: none;
+        background-color: transparent;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    blockquote,
+    blockquote > p,
+    blockquote > a {
+        font-weight: var(--font-weight-normal);
+    }
+
+    /* ── Progress: thin bar ─────────────────────────────────────────────── */
+
+    progress {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        display: block;
+        width: 100%;
+        height: calc(0.5 * var(--font-size));
+        border: 0;
+        border-radius: var(--border-radius);
+        background-color: var(--progress-bg-color);
+        overflow: hidden;
+        color: var(--progress-fg-color);
+        margin-bottom: var(--typography-spacing-vertical);
+    }
+
+    progress::-webkit-progress-bar {
+        background-color: var(--progress-bg-color);
+        border-radius: var(--border-radius);
+    }
+
+    progress::-webkit-progress-value {
+        background-color: var(--progress-fg-color);
+        border-radius: var(--border-radius);
+    }
+
+    progress::-moz-progress-bar {
+        background-color: var(--progress-fg-color);
+        border-radius: var(--border-radius);
+    }
+
+    /* ── Table: horizontal lines only, no outer border ──────────────────── */
+
+    table:not([role="presentation"]) {
+        border: none;
+    }
+
+    td, th {
+        border-left: none;
+        border-bottom: var(--border-width) solid var(--border-color-alt);
+    }
+
+    thead td, thead th {
+        border-bottom: calc(var(--border-width) * 3) solid var(--border-color-alt);
+    }
+
+    tfoot td, tfoot th {
+        border-top: var(--border-width) solid var(--border-color-alt);
+        border-bottom: none;
+    }
+
+    /* ── Switch: compact toggle ──────────────────────────────────────────── */
+
+    .switch,
+    label.switch {
+        --switch-width:  calc(2.625 * var(--font-size));
+        --switch-height: calc(1.375 * var(--font-size));
+    }
+
+    /* ── What a frame no longer draws ───────────────────────────────────── */
+    /* This theme gives a frame no width at all: an element a frame used to
+       hold is held by a shadow instead, the one a card is given below. */
+
+    fieldset,
+    fieldset legend,
+    details,
+    progress,
+    table:not([role="presentation"]),
+    .highlight,
+    .slide {
+        box-shadow: 0 calc(0.125 * var(--font-size)) calc(0.5 * var(--font-size)) var(--shadow-color);
+    }
+
+    /* A line that the frame no longer draws takes the width of a command, as
+       the bar of a quote and the lines of a table do above. */
+
+    pre {
+        border-left-width: calc(2 * var(--border-width));
+    }
+
+    optgroup,
+    option {
+        border-top-width: var(--border-width);
+    }
+
+    /* ── Article: card with Aurora gradient ──────────────────────────────── */
+
+    article {
+        padding: calc(1.8 * var(--font-size));
+        border-radius: var(--border-radius);
+        background: linear-gradient(135deg, var(--bg-color-alt) 0%, var(--bg-color) 100%);
+        box-shadow: 0 calc(0.125 * var(--font-size)) calc(0.5 * var(--font-size)) var(--shadow-color);
+        overflow: hidden;
+    }
+
+    article > footer {
+        margin-top: var(--typography-spacing-vertical);
+        padding-top: calc(1.2 * var(--font-size));
+        border-top: var(--border-width) solid var(--border-color-alt);
+    }
+
+}

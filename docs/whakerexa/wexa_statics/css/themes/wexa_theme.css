@@ -1,0 +1,118 @@
+/*
+ :filename: wexa_statics/css/extras/wexa_theme.css
+ :author: Brigitte Bigi
+ :contact: contact@sppas.org
+ :summary: Main theme for Whakerexa — navy, teal, elegant.
+
+ -------------------------------------------------------------------------
+
+ This file is part of Whakerexa: https://github.com/brigitte-bigi/Whakerexa
+
+ Copyright (C) 2023-2026 Brigitte Bigi, CNRS
+ Laboratoire Parole et Langage, Aix-en-Provence, France
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU Affero General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU Affero General Public License for more details.
+
+ You should have received a copy of the GNU Affero General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+ This banner notice must not be removed.
+
+ -------------------------------------------------------------------------
+
+ Load AFTER wexa.css:
+   <link rel="stylesheet" href="wexa.css">
+   <link rel="stylesheet" href="extras/wexa_theme.css">
+*/
+
+/* =========================================================================
+   Light mode — CSS variable overrides (unlayered)
+   ========================================================================= */
+
+:root:not(.dark) {
+
+    --bg-color:     transparent;
+    --bg-color-alt: transparent;
+    /* The ground the page sits on, drawn along the diagonal it is read on: the
+       navy of the header at the top, the cream of the nav at the bottom. */
+    --body-bg-color: linear-gradient(160deg,
+        rgb(226, 236, 250) 0%,
+        rgb(230, 230, 236) 45%,
+        rgb(242, 233, 214) 100%);
+
+}
+
+/* =========================================================================
+   Dark mode — CSS variable overrides (unlayered)
+   ========================================================================= */
+
+:root.dark {
+
+    --bg-color: transparent;
+    /* The content is laid straight on this ground, both --bg-color and
+       --bg-color-alt being transparent: it is what a dark mode is read on, so
+       it is dark, and the navy and the teal are only what tint it. */
+    --body-bg-color: linear-gradient(160deg,
+        rgb(6, 10, 24) 0%,
+        rgb(8, 20, 40) 45%,
+        rgb(8, 30, 36) 100%);
+
+    /* Transparent as in light mode: what a section holds is read on the ground
+       html carries, and not on a band of its own. */
+    --bg-color-alt: transparent;
+
+}
+
+/* =========================================================================
+   Decoration overrides — inside @layer theme
+   ========================================================================= */
+
+@layer theme {
+
+    /* ======================================================================
+       Slides accent colors — override slides.css defaults
+       ====================================================================== */
+
+    /* Said with the same reach as the rest of a light palette: the default of
+       the framework is written on :root:not(.dark), and a plain :root would
+       lose to it. */
+    :root:not(.dark) {
+        --custom-color1: rgb(17, 25, 53);
+        --custom-color2: rgb(130, 189, 215);
+    }
+
+    .dark {
+        --custom-color2: rgb(15, 20, 40);
+        --custom-color1: rgb(132, 203, 234);
+    }
+
+    /* ======================================================================
+       Links — animated fill from bottom (signature feature)
+       Scoped to main content only; menu items are excluded.
+       ====================================================================== */
+
+    main a:not(.menuitem):not(:has(img)) {
+        background-image: linear-gradient(var(--buttons-bg-color), var(--buttons-bg-color));
+        background-size: 100% 0%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+        transition: background-size 0.25s ease, color 0s linear 0.25s;
+    }
+
+    main a:not(.menuitem):not(:has(img)):hover,
+    main a:not(.menuitem):not(:has(img)):focus-visible {
+        color: var(--buttons-fg-color);
+        background-size: 100% 100%;
+        transition: background-size 0.2s ease, color 0s;
+        text-decoration: none;
+    }
+
+}

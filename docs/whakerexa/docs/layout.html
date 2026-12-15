@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8" />
+    <title>Layout</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
+
+    <link rel="icon" href="../wexa_statics/icons/whakerexa.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../wexa_statics/css/wexa.css" type="text/css" media="screen" />
+    <link rel="stylesheet" id="wexa-theme" href="../wexa_statics/css/themes/wexa_theme.css" type="text/css" />
+    <link rel="stylesheet" href="../wexa_statics/css/print.css" type="text/css" media="print" />
+    <link rel="stylesheet" href="../wexa_statics/css/menu.css" type="text/css" media="all" />
+    <link rel="stylesheet" href="../wexa_statics/css/layout.css" type="text/css" media="all" />
+    <link rel="stylesheet" href="doc.css" type="text/css" media="all" />
+
+
+</head>
+<body>
+
+    <header id="header-content">
+        <a class="skip" href="#main-content" aria-label="skip to main content">Skip to main content</a>
+        <p>Whakerexa &gt; Layout &gt; Containers</p>
+    </header>
+<nav class="nav-wexa top" aria-label="Page navigation">
+            <a class="menuitem" id="btn-back" data-href="../index.html" data-target="_self" aria-label="Back" title="Back" data-icon="chevron-left">
+            </a>
+            <button id="btn-css-theme" class="menuitem" type="button"
+                    aria-label="Switch theme" title="Switch theme"
+                    onclick="window.themes && window.themes.next()">
+            </button>
+            <button id="btn-contrast" class="menuitem accessibility"
+                    type="button" aria-label="Switch contrast" title="Switch contrast" aria-pressed="false"
+                    onclick="Wexa.accessibility.switchContrastScheme()"></button>
+            <button id="btn-color" class="menuitem accessibility"
+                    type="button" aria-label="Switch light and dark" title="Switch light and dark" aria-pressed="false"
+                    onclick="Wexa.accessibility.switchColorScheme()"></button>
+        </nav>
+
+
+
+    <main id="main-content">
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h1>Containers</h1>
+            <p><b>layout.css</b> provides layout containers and a card component for Whakerexa pages.
+                Load it after <code>wexa.css</code>:</p>
+            <pre class="dark"><code>&lt;link rel="stylesheet" href=".../wexa_statics/css/wexa.css" media="screen" /&gt;
+&lt;link rel="stylesheet" href=".../wexa_statics/css/layout.css" media="all" /&gt;</code></pre>
+
+            <h2>Variables</h2>
+            <p><code>layout.css</code> exposes the following CSS variables:</p>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Role</th>
+                    <th>Default</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>--card-bg-color</code></td>
+                    <td>Card background — undeclared, so the fallback is resolved on the card itself</td>
+                    <td><code>var(--bg-color-alt)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--card-fg-color</code></td>
+                    <td>Card text color — undeclared, so the fallback is resolved on the card itself</td>
+                    <td><code>var(--fg-color)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--panel-bg-color</code></td>
+                    <td>Reference background of odd <code>.panel-item</code> sections</td>
+                    <td><code>var(--bg-color)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--panel-fg-color</code></td>
+                    <td>Reference text color of odd <code>.panel-item</code> sections</td>
+                    <td><code>var(--fg-color)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--panel-bg-color-alt</code></td>
+                    <td>Reference background of even <code>.panel-item</code> sections</td>
+                    <td><code>var(--bg-color-alt)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--panel-fg-color-alt</code></td>
+                    <td>Reference text color of even <code>.panel-item</code> sections</td>
+                    <td><code>var(--fg-color-alt)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--card-padding</code></td>
+                    <td>Inner padding; header and footer bleed to edges</td>
+                    <td><code>0.6rem</code></td>
+                </tr>
+                <tr>
+                    <td><code>--card-max-width</code></td>
+                    <td>Max width of cards inside <code>.cards-panel</code></td>
+                    <td><code>15rem</code></td>
+                </tr>
+                <tr>
+                    <td><code>--border-width-alt</code></td>
+                    <td>Border width of a frame, a card among them</td>
+                    <td><code>1px</code></td>
+                </tr>
+                <tr>
+                    <td><code>--border-radius-alt</code></td>
+                    <td>Corner radius of a frame, a card among them</td>
+                    <td><code>0.5rem</code></td>
+                </tr>
+                <tr>
+                    <td><code>--card-box-shadow</code></td>
+                    <td>Card drop shadow</td>
+                    <td><code>-0.1rem 0.1rem 0.4rem 0.1rem var(--shadow-color)</code></td>
+                </tr>
+                <tr>
+                    <td><code>--columns-sep-color</code></td>
+                    <td>Color for <code>.flex-border-left</code> separators</td>
+                    <td><code>rgba(128, 128, 128, 0.5)</code></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Simple panel</h2>
+            <p>Use <code>.panel</code> for a basic block container that clears floats.</p>
+            <article class="card card-doc" aria-label="Simple panel — example">
+                <div class="card-view">
+                    <div class="panel" style="border: 1px solid var(--border-color); padding: 1rem; min-width: 10rem;">
+                        <p>Panel content</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="panel"&gt;
+    Content
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Scrolled panel</h2>
+            <p>Use <code>.scrolled-panel</code> for a container with scrollable overflow.
+                Set an explicit height to activate scrolling.</p>
+            <article class="card card-doc" aria-label="Scrolled panel — example">
+                <div class="card-view">
+                    <div class="scrolled-panel" style="height: 4rem; width: 14rem; border: 1px solid var(--border-color); padding: 0.5rem;">
+                        <p>Line 1</p><p>Line 2</p><p>Line 3</p><p>Line 4</p><p>Line 5</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="scrolled-panel" style="height: 4rem;"&gt;
+    &lt;!-- content taller than container --&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Flex panel</h2>
+            <p>Use <code>.flex-panel</code> for a responsive row of items.
+                Each child takes <code>.flex-item</code>.
+                Width helpers (<code>.width_30</code>, <code>.width_60</code>, etc.) control proportions.
+                On narrow screens the layout collapses to a single column.
+                Add <code>.flex-border-left</code> to a <code>.flex-item</code> for a vertical separator.</p>
+            <article class="card card-doc" aria-label="Flex panel — example">
+                <div class="card-view" style="width: 100%;">
+                    <div class="flex-panel width_full">
+                        <p class="flex-item width_30" style="border: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">30 %</p>
+                        <p class="flex-item width_40 flex-border-left" style="border-right: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">40 %</p>
+                        <p class="flex-item width_20 flex-border-left" style="padding: 0.5rem; text-align: center;">20 %</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="flex-panel"&gt;
+    &lt;p class="flex-item width_30"&gt;30 %&lt;/p&gt;
+    &lt;p class="flex-item width_40 flex-border-left"&gt;40 %&lt;/p&gt;
+    &lt;p class="flex-item width_20 flex-border-left"&gt;20 %&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Grid panel</h2>
+            <p>Use <code>.grid-panel</code> for an equal-column auto-fit grid.
+                Items use <code>.grid-item</code>.
+                The number of columns adapts to the available space.</p>
+            <article class="card card-doc" aria-label="Grid panel — example">
+                <div class="card-view" style="width: 100%;">
+                    <div class="grid-panel width_full">
+                        <p class="grid-item" style="border: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">Cell 1</p>
+                        <p class="grid-item" style="border: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">Cell 2</p>
+                        <p class="grid-item" style="border: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">Cell 3</p>
+                        <p class="grid-item" style="border: 1px solid var(--border-color); padding: 0.5rem; text-align: center;">Cell 4</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="grid-panel"&gt;
+    &lt;p class="grid-item"&gt;Cell 1&lt;/p&gt;
+    &lt;p class="grid-item"&gt;Cell 2&lt;/p&gt;
+    &lt;p class="grid-item"&gt;Cell 3&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Wrap panel</h2>
+            <p>Use <code>.wrap-panel</code> for a row of items that keep their natural size and wrap to a new line only when space runs out.
+                Each child takes <code>.wrap-item</code>.
+                Unlike <code>.flex-panel</code>, there is no forced single-column collapse on narrow screens — wrapping follows the actual available space.</p>
+            <article class="card card-doc" aria-label="Wrap panel — example">
+                <div class="card-view" style="width: 100%;">
+                    <div class="wrap-panel">
+                        <p class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">Short item</p>
+                        <p class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">A bit longer item</p>
+                        <p class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">Even longer longer longer item</p>
+                        <p class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">Yet another longer longer item</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="wrap-panel"&gt;
+    &lt;p class="wrap-item"&gt;Short item&lt;/p&gt;
+    &lt;p class="wrap-item"&gt;A bit longer item&lt;/p&gt;
+    &lt;p class="wrap-item"&gt;Even longer longer longer item&lt;/p&gt;
+    &lt;p class="wrap-item"&gt;Yet another longer longer item&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>A panel written as a list</h2>
+            <p>When a panel holds a set — three themes, four cells, a row of
+                cards — write it as a list, and a reader who listens is told it
+                is one. Any of the panels above takes <code>&lt;ul&gt;</code> or
+                <code>&lt;ol&gt;</code> in place of its container, and
+                <code>&lt;li&gt;</code> in place of each item. The square the
+                framework draws before an item is not drawn there, and the room
+                it reserves is not taken: the item is the place the panel gives.</p>
+            <article class="card card-doc" aria-label="A panel written as a list">
+                <div class="card-view" style="width: 100%;">
+                    <ul class="wrap-panel">
+                        <li class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">First</li>
+                        <li class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">Second</li>
+                        <li class="wrap-item" style="border: 1px solid var(--border-color); padding: 0.5rem;">Third</li>
+                    </ul>
+                </div>
+                <pre class="dark"><code>&lt;ul class="wrap-panel"&gt;
+    &lt;li class="wrap-item"&gt;First&lt;/li&gt;
+    &lt;li class="wrap-item"&gt;Second&lt;/li&gt;
+    &lt;li class="wrap-item"&gt;Third&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Collapsible panel</h2>
+            <p>Use the native HTML <code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code> elements.
+                No CSS class required — <code>wexa.css</code> styles them directly.
+                Keyboard-accessible: Tab to focus, Enter or Space to toggle.</p>
+            <article class="card card-doc" aria-label="Collapsible panel — example">
+                <div class="card-view">
+                    <details>
+                        <summary>Toggle me</summary>
+                        <p>Hidden content revealed on click.</p>
+                    </details>
+                </div>
+                <pre class="dark"><code>&lt;details&gt;
+    &lt;summary&gt;Toggle me&lt;/summary&gt;
+    &lt;p&gt;Hidden content.&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Cards</h2>
+            <p>Use <code>.card</code> on an <code>&lt;article&gt;</code> or <code>&lt;section&gt;</code> element.
+                A card can contain up to three zones: <code>.card-header</code>, <code>.card-body</code>, <code>.card-footer</code>.
+                Group cards in a <code>.cards-panel</code> container for a responsive grid layout.</p>
+
+            <article class="card card-doc" aria-label="Simple card — example">
+                <div class="card-view">
+                    <article class="card">
+                        <div class="card-body">
+                            <h2>Card title</h2>
+                            <p>Card content — wraps when needed.</p>
+                            <a href="#" class="more-link">Learn more</a>
+                        </div>
+                    </article>
+                </div>
+                <pre class="dark"><code>&lt;article class="card"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;h2&gt;Card title&lt;/h2&gt;
+        &lt;p&gt;Content&lt;/p&gt;
+        &lt;a href="#" class="more-link"&gt;Learn more&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+            </article>
+
+            <article class="card card-doc" aria-label="Card with header, body and footer — example">
+                <div class="card-view">
+                    <article class="card">
+                        <div class="card-header"><h2>Header</h2></div>
+                        <div class="card-body">
+                            <p>Body content.</p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="#">Footer link</a>
+                        </div>
+                    </article>
+                </div>
+                <pre class="dark"><code>&lt;article class="card"&gt;
+    &lt;div class="card-header"&gt;&lt;h2&gt;Title&lt;/h2&gt;&lt;/div&gt;
+    &lt;div class="card-body"&gt;&lt;p&gt;Content&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="card-footer"&gt;
+        &lt;a href="#"&gt;Link&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+            </article>
+
+            <article class="card card-doc" aria-label="cards-panel — example">
+                <div class="card-view">
+                    <section class="cards-panel">
+                        <article class="card">
+                            <div class="card-header"><h2>Card A</h2></div>
+                            <div class="card-body"><p>First card in the grid.</p></div>
+                            <div class="card-footer"><a href="#" class="more-link">More</a></div>
+                        </article>
+                        <article class="card">
+                            <div class="card-header"><h2>Card B</h2></div>
+                            <div class="card-body"><p>Second card in the grid.</p></div>
+                            <div class="card-footer"><a href="#" class="more-link">More</a></div>
+                        </article>
+                        <article class="card">
+                            <div class="card-header"><h2>Card C</h2></div>
+                            <div class="card-body"><p>Third card in the grid.</p></div>
+                            <div class="card-footer"><a href="#" class="more-link">More</a></div>
+                        </article>
+                    </section>
+                </div>
+                <pre class="dark"><code>&lt;section class="cards-panel"&gt;
+    &lt;article class="card"&gt;
+        &lt;div class="card-header"&gt;...&lt;/div&gt;
+        &lt;div class="card-body"&gt;...&lt;/div&gt;
+        &lt;div class="card-footer"&gt;...&lt;/div&gt;
+    &lt;/article&gt;
+&lt;/section&gt;</code></pre>
+            </article>
+
+            <article class="card card-doc" aria-label="full-cards-panel — example">
+                <div class="card-view">
+                    <section class="full-cards-panel" style="width: 100%;">
+                        <article class="card full-card">
+                            <div class="card-body">
+                                <p>A <code>.full-card</code> inside a <code>.full-cards-panel</code>
+                                    spans the full available width — suitable for featured content.</p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="#" class="more-link">See more</a>
+                            </div>
+                        </article>
+                    </section>
+                </div>
+                <pre class="dark"><code>&lt;section class="full-cards-panel"&gt;
+    &lt;article class="card full-card"&gt;
+        &lt;div class="card-body"&gt;...&lt;/div&gt;
+        &lt;div class="card-footer"&gt;...&lt;/div&gt;
+    &lt;/article&gt;
+&lt;/section&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>A drawing beside what it illustrates</h2>
+            <p>
+                <code>.illustrated-content</code> gives a drawing a share of the
+                width and the text the rest. Under 640&nbsp;px, where two columns
+                would leave lines too short to read, one follows the other and the
+                text is centred. The drawing is the <code>&lt;img&gt;</code>; what
+                it illustrates is whatever else the container holds.
+            </p>
+
+            <article class="card card-doc" aria-label="Illustrated content — example">
+                <div class="card-view" style="width: 100%;">
+                    <div class="illustrated-content" style="border: var(--border-width-alt) solid var(--border-color-alt);">
+                        <img src="../wexa_statics/logos/whakerexa-128.webp" alt="The logo of Whakerexa">
+                        <section>
+                            <h3>What it is for</h3>
+                            <p>A figure and what it says, side by side, without a
+                               panel and without a class on each of the two.</p>
+                        </section>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="illustrated-content"&gt;
+    &lt;img src="logo.webp" alt="..."&gt;
+    &lt;section&gt;...&lt;/section&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+
+            <h3>Two utilities and the size of a logo</h3>
+            <p>
+                <code>.flow</code> puts one space between what follows what, and
+                none before the first: the container says the distance once, and
+                each element after the first takes it. A child that wants another
+                distance writes <code>--flow-space</code> on itself.
+                <code>.noborder</code> removes a border.
+            </p>
+            <p>
+                <code>.small-logo</code>, <code>.medium-logo</code> and
+                <code>.large-logo</code> bound an image by its height on a wide
+                screen — 3.5, 6.5 and 10&nbsp;rem — and by its width on a narrow
+                one. The other side is left free, so the drawing keeps its shape.
+            </p>
+
+            <article class="card card-doc" aria-label="Flow and logo sizes — example">
+                <div class="card-view" style="width: 100%;">
+                    <div class="flow" style="width: 100%;">
+                        <img src="../wexa_statics/logos/whakerexa-128.webp" alt="The logo of Whakerexa" class="small-logo">
+                        <img src="../wexa_statics/logos/whakerexa-128.webp" alt="The logo of Whakerexa" class="medium-logo">
+                        <p style="--flow-space: 2rem;">This paragraph asks for twice the distance.</p>
+                    </div>
+                </div>
+                <pre class="dark"><code>&lt;div class="flow"&gt;
+    &lt;img src="logo.webp" alt="..." class="small-logo"&gt;
+    &lt;img src="logo.webp" alt="..." class="medium-logo"&gt;
+    &lt;p style="--flow-space: 2rem;"&gt;...&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Alternating section backgrounds</h2>
+            <p>Direct <code>.panel-item</code> children of <code>&lt;main&gt;</code> alternate their background.
+                Odd sections use <code>--bg-color</code>, even sections use <code>--bg-color-alt</code>.</p>
+            <p>The two colors are <b>swapped</b>, not overwritten: inside an even section,
+                <code>--bg-color-alt</code> takes the value of the page background.
+                Nested elements that build their contrast on that pair — cards, code blocks —
+                therefore stay visible in both cases.</p>
+            <p>The card below sits in an <b>odd</b> section.</p>
+            <article class="card">
+                <div class="card-body">
+                    <p>Card on an odd section — background is <code>--bg-color-alt</code>.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- ============================================================ -->
+        <section class="panel-item">
+            <h2>Alternating backgrounds — even section</h2>
+            <p>Same markup, in an <b>even</b> section. The card keeps a background distinct
+                from the section: both must remain readable.</p>
+            <article class="card">
+                <div class="card-body">
+                    <p>Card on an even section — background is the swapped <code>--bg-color-alt</code>,
+                        that is the page background color.</p>
+                </div>
+            </article>
+        </section>
+
+
+    </main>
+
+    <footer>
+        <p class="center">This site respects your privacy.</p>
+        <p class="center">We do not collect any information and do not use cookies.</p>
+        <hr>
+        <p>Copyright @ 2023-2026 Brigitte Bigi, CNRS<br>
+            Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+        <p><a href="https://www.gnu.org/licenses/fdl-1.3.en.html" class="external-link">
+            This document is under the terms of the GNU Free Documentation License, v1.3.</a>
+        </p>
+    </footer>
+
+<script src="../wexa_statics/js/wexa.loader.js"
+        data-base="../wexa_statics/"
+        data-links="btn-back"></script>
+</body>
+</html>

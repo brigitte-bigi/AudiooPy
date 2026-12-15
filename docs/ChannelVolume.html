@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="">
 
         <head>
             
@@ -10,82 +10,49 @@
             <meta name="description" content="Python Class Documentation of ChannelVolume. Estimate stats of the volume of an audio channel." />
 
             <link rel="logo icon" href="./statics/audioopy32x32.ico" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/wexa.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/layout.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/book.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/menu.css" type="text/css" />
-            <link rel="stylesheet" href="./Whakerexa-2.0/wexa_statics/css/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/wexa.css" type="text/css" media="screen" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/print.css" type="text/css" media="print" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/extras/book.css" type="text/css" />
             <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
-
-            <!-- Whakerexa JS loader: ES6 modules on http(s), bundle on file:// -->
-            <script>
-            (function () {
-              const usingFile = (window.location.protocol === 'file:');
-              const s = document.createElement('script');
-            
-              if (usingFile) {
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.bundle.js';
-              } else {
-                s.type = 'module';
-                s.src = './Whakerexa-2.0/wexa_statics/js/wexa.js';
-              }
-            
-              s.onload = function () {
-                window.Wexa.onload.addLoadFunction(function () {
-                  const book = new window.Wexa.Book("main-content");
-                  book.fill_table(false);
-                });
-              };
-            
-              document.head.appendChild(s);
-            })();
-            </script>
 
        </head>
        
-       <body class="light">
+       <body>
         <header>
 
             <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
                 Go to main content
             </a>
-            <nav>
-                <ul>
-                    <li>
-                        <button id="btn-contrast" role="menuitem" class="print-off" onclick="window.Wexa.accessibility.switch_contrast_scheme()" aria-label="Contrast">
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/contrast_switcher.jpg" alt="Contrast" id="img-contrast"/>
-                        </button>
-                    </li>
-                    <li>
-                        <button id="btn-theme" class="print-off" role="menuitem" onclick="window.Wexa.accessibility.switch_color_scheme()" aria-label="Theme" >
-                            <img class="nav-item-img" src="./Whakerexa-2.0/wexa_statics/icons/theme_switcher.png" alt="Theme" id="img-theme"/>
-                        </button>
-                    </li>
-                </ul>
+            <nav class="nav-wexa top" aria-label="Accessibility">
+                <button id="btn-contrast" class="menuitem accessibility print-off" aria-label="Contrast" aria-pressed="false" onclick="window.Wexa.accessibility.switchContrastScheme()"></button>
+                <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.0</h1>
+    <h1>AudiooPy 1.1</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
-    <nav id="nav-book" class="side-nav">
-    <h1>AudiooPy 1.0</h1>
+    <nav id="nav-book" class="book-toc" aria-label="Table of contents">
+    <h1>AudiooPy 1.1</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
-<li><a role="button" tabindex="0" href="audioopy.aio.html"> &crarr; Prev. Module</a></li>
-<li><a role="button" tabindex="0" href="AudioVolume.html"> &uarr; Prev. Class</a></li>
-<li><a role="button" tabindex="0" href="index.html"> &#8962; Index</a></li>
-<li><a role="button" tabindex="0" aria-disabled="true"> &darr; Next Class</a></li>
-<li><a role="button" tabindex="0" href="audioopy.ipus.html"> &rdsh; Next Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-module" href="audioopy.aio.html" class="wexa-link" data-target="_self"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-class" href="AudioVolume.html" class="wexa-link" data-target="_self"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" id="nav-index" href="index.html" class="wexa-link" data-target="_self"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" id="nav-next-class" aria-disabled="true"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" id="nav-next-module" href="audioopy.ipus.html" class="wexa-link" data-target="_self"> &rdsh; Next Module</a></li>
     </ul>
     <h2>Table of Contents</h2>
     <ul id="toc"></ul>
     <hr>
-    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://clamming.sf.net">ClammingPy</a></small></p>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://github.com/brigitte-bigi/ClammingPy">ClammingPy</a></small></p>
 </nav>
     <main id="main-content">
-    <section id="#audioopy">    <h1>Module audioopy</h1>
+    <section id="#audioopy" class="chapter nonumber">    <h1>Module audioopy</h1>
 <section id="#ChannelVolume">
 <h2>Class ChannelVolume</h2>
 
@@ -110,6 +77,8 @@ values.</p>
 </section>
 <section>
 <h3 id="#constructor_ChannelVolume">Constructor</h3>
+<h4>__init__</h4>
+
     <article class="docstring">
 <p><em>Create a volume estimator for the given channel.</em></p>
 
@@ -137,7 +106,7 @@ values.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a volume estimator for the given channel.</span>
+<span class="w">    </span><span class="sd">"""Create a volume estimator for the given channel.</span>
 
 <span class="sd">    Fields:</span>
 
@@ -149,7 +118,7 @@ View Source
 <span class="sd">    :param channel: (Channel) The channel to work on.</span>
 <span class="sd">    :param win_len: (float) Window length to estimate the volume.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="nb">super</span><span class="p">(</span><span class="n">ChannelVolume</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="n">channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
@@ -186,12 +155,12 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_volume_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Set manually the rms at a given position.</span>
+<span class="w">    </span><span class="sd">"""Set manually the rms at a given position.</span>
 
 <span class="sd">        :param index: (int) The index of the value to set.</span>
 <span class="sd">        :param value: (float) The value of the channel.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 </code></pre></div>
 
@@ -217,14 +186,14 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Force to re-estimate the global rms value and re-assign all members.</span>
+<span class="w">    </span><span class="sd">"""Force to re-estimate the global rms value and re-assign all members.</span>
 
 <span class="sd">        :param win_len: (float) Window length to estimate the volume.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-    <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">        nb_frames = int(win_len * self._channel.get_framerate())</span><span class="se">\n</span><span class="s1">        nb_vols = int(self._channel.get_duration()/win_len) + 1</span><span class="se">\n</span><span class="s1">        previous_rms = 0</span><span class="se">\n</span><span class="s1">        for i in range(nb_vols):</span><span class="se">\n</span><span class="s1">            frames = self._channel.get_frames(nb_frames)</span><span class="se">\n</span><span class="s1">            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)</span><span class="se">\n</span><span class="s1">            rms = a.rms()</span><span class="se">\n</span><span class="s1">            if rms &gt; 0:  # provide negative values of corrupted audio files</span><span class="se">\n</span><span class="s1">                self._volumes[i] = rms</span><span class="se">\n</span><span class="s1">            elif rms &lt; 0:</span><span class="se">\n</span><span class="s1">                self._volumes[i] = previous_rms</span><span class="se">\n</span><span class="s1">                logging.warning(&quot;Corrupted audio? The RMS shouldn</span><span class="se">\&#39;</span><span class="s1">t be a negative value. Got </span><span class="si">{}</span><span class="s1">.&quot;.format(rms))</span><span class="se">\n</span><span class="s1">            previous_rms = rms</span><span class="se">\n</span><span class="s1">        &#39;</span>
+    <span class="s1">'</span><span class="se">\n</span><span class="s1">        nb_frames = int(win_len * self._channel.get_framerate())</span><span class="se">\n</span><span class="s1">        nb_vols = int(self._channel.get_duration()/win_len) + 1</span><span class="se">\n</span><span class="s1">        previous_rms = 0</span><span class="se">\n</span><span class="s1">        for i in range(nb_vols):</span><span class="se">\n</span><span class="s1">            frames = self._channel.get_frames(nb_frames)</span><span class="se">\n</span><span class="s1">            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)</span><span class="se">\n</span><span class="s1">            rms = a.rms()</span><span class="se">\n</span><span class="s1">            if rms &gt; 0:  # provide negative values of corrupted audio files</span><span class="se">\n</span><span class="s1">                self._volumes[i] = rms</span><span class="se">\n</span><span class="s1">            elif rms &lt; 0:</span><span class="se">\n</span><span class="s1">                self._volumes[i] = previous_rms</span><span class="se">\n</span><span class="s1">                logging.warning("Corrupted audio? The RMS shouldn</span><span class="se">\'</span><span class="s1">t be a negative value. Got </span><span class="si">{}</span><span class="s1">.".format(rms))</span><span class="se">\n</span><span class="s1">            previous_rms = rms</span><span class="se">\n</span><span class="s1">        '</span>
     <span class="n">volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">volumes</span>
@@ -257,7 +226,7 @@ readings.</p>
 
 <h5>Example</h5>
 
-<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="n">framerate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">sampwidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;    &#39;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="n">framerate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">sampwidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="sa">b</span><span class="s1">'    '</span><span class="p">)</span>
  <span class="o">&gt;&gt;&gt;</span> <span class="n">volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
  <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span>
  <span class="o">&gt;</span> <span class="p">[</span><span class="mf">2.74</span><span class="p">]</span>
@@ -285,7 +254,7 @@ View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Estimate the volume values of an audio channel.</span>
+<span class="w">    </span><span class="sd">"""Estimate the volume values of an audio channel.</span>
 
 <span class="sd">        Computes the Root Mean Square (RMS) values of audio frames in a given</span>
 <span class="sd">        channel over specified time windows. It handles corrupted audio by</span>
@@ -301,7 +270,7 @@ View Source
 <span class="sd">        5. Return the list of RMS values.</span>
 
 <span class="sd">        :example:</span>
-<span class="sd">        &gt;&gt;&gt; channel = Channel(framerate=16000, sampwidth=2, frames=b&#39;\x01\x00\x02\x00\x03\x00\x04\x00&#39;)</span>
+<span class="sd">        &gt;&gt;&gt; channel = Channel(framerate=16000, sampwidth=2, frames=b'\x01\x00\x02\x00\x03\x00\x04\x00')</span>
 <span class="sd">        &gt;&gt;&gt; volumes = ChannelVolume.calculate_volumes(channel, win_len=0.01)</span>
 <span class="sd">        &gt;&gt;&gt; print(volumes)</span>
 <span class="sd">        [2.74]</span>
@@ -310,7 +279,7 @@ View Source
 <span class="sd">        :param win_len: (float) Window length to estimate the volume.</span>
 <span class="sd">        :return: (list) The volume values.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
     <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
     <span class="n">volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_vols</span>
@@ -323,7 +292,7 @@ View Source
             <span class="n">volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rms</span>
         <span class="k">elif</span> <span class="n">rms</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_rms</span>
-            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Corrupted audio? The RMS shouldn&#39;t be a negative value but got </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Corrupted audio? The RMS shouldn't be a negative value but got </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
         <span class="n">previous_rms</span> <span class="o">=</span> <span class="n">rms</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">volumes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">volumes</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
@@ -355,14 +324,14 @@ and caps any volume values above this threshold to the threshold value.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_volumes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove outliers from the volume statistics of the channel.</span>
+<span class="w">    </span><span class="sd">"""Remove outliers from the volume statistics of the channel.</span>
 
 <span class="sd">        It sorts the volume values, determines a threshold at the 85th percentile,</span>
 <span class="sd">        and caps any volume values above this threshold to the threshold value.</span>
 
 <span class="sd">        :return: (int) Number of modified outliers.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="mi">0</span>
     <span class="n">nb</span> <span class="o">=</span> <span class="mi">0</span>
@@ -399,7 +368,32 @@ View Source
     
             <footer>
                 <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Powered by <a href="https://brigitte-bigi.github.io/Whakerexa/">Whakerexa</a></p>
             </footer>
         
+    
+    <script>
+        /**
+         * Start what this page has of its own: its table of contents, and the
+         * links that carry the theme and the accessibility choices to the page
+         * they open.
+         *
+         * @param {Object} wexa - The framework and the extras the loader was asked for.
+         * @returns {void}
+         */
+        function bootPage(wexa) {
+            const book = new wexa.Book("main-content");
+            book.fillTable(false);
+
+            const wexaLinks = [];
+            document.querySelectorAll('a.wexa-link[id]').forEach(function (a) { wexaLinks.push(a.id); });
+            wexa.links.handleLinksWithParameters(wexaLinks);
+        }
+    </script>
+
+    <script src="./whakerexa/wexa_statics/js/wexa.loader.js"
+            data-base="./whakerexa/wexa_statics/"
+            data-extras="js/extras/book.js"></script>
+
 </body>
 </html>
