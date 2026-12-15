@@ -190,11 +190,11 @@ class BaseVolume(object):
         if len(self._volumes) == 0:
             return 0.
 
-        middle = len(self._volumes) // 2
-        if len(self._volumes) % 2:
-            return self._volumes[middle]
-
         newlist = sorted(self._volumes)
+        middle = len(newlist) // 2
+        if len(newlist) % 2 == 1:
+            return newlist[middle]
+
         return float(newlist[middle] + newlist[middle - 1]) / 2.
 
     # -----------------------------------------------------------------------
@@ -239,8 +239,7 @@ class BaseVolume(object):
         if m < 0.001:
             return 0.
 
-        percent_mean = m * 100.
-        return self.stdev() / percent_mean
+        return (self.stdev() / m) * 100.
 
     # -----------------------------------------------------------------------
 
@@ -258,6 +257,8 @@ class BaseVolume(object):
         all_scores = [0.] * len(self._volumes)
         mean = self.mean()
         stdev = self.stdev()
+        if stdev == 0.:
+            return all_scores
         for i, rms_value in enumerate(self._volumes):
             all_scores[i] = (rms_value - mean) / stdev
 

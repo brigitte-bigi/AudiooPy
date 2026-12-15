@@ -315,13 +315,14 @@ class ChannelSilences(object):
 
         logging.info("- rms min={:.2f}".format(vmin))
         logging.info("- rms mean={:.2f}".format(vmean))
-        logging.info("- rms median={:2f}".format(vmedian))
-        logging.info("- rms coef. var={:2f}".format(vvar))
+        logging.info("- rms median={:.2f}".format(vmedian))
+        logging.info("- rms coef. var={:.2f}".format(vvar))
 
         # Several alternatives in case the audio is not as good as expected -
         # - a too low volume or some outliers make the coeff var very high, or
         # the general case.
-        vcvar = 1.5 * vvar
+        # The estimators below expect the coefficient of variation divided by 10000.
+        vcvar = 1.5 * (vvar / 10000.)
         if vmedian > vmean:
             # often means a lot of low volume values and some very high
             median_index = 0.55 * len(volumes)

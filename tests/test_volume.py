@@ -161,6 +161,25 @@ class TestBaseVolume(unittest.TestCase):
         bv._volumes = []
         self.assertEqual(bv.median(), 0.)
 
+        bv = BaseVolume(win_len=0.02)
+        bv._volumes = [0.4]
+        self.assertEqual(bv.median(), 0.4)
+
+        bv = BaseVolume(win_len=0.02)
+        bv._volumes = [0.5, 0.1, 0.4, 0.2, 0.3]
+        self.assertEqual(bv.median(), 0.3)
+        self.assertEqual(bv.median(), statistics.median(bv._volumes))
+
+        bv = BaseVolume(win_len=0.02)
+        bv._volumes = [0.4, 0.1, 0.3, 0.2]
+        self.assertAlmostEqual(bv.median(), 0.25)
+        self.assertAlmostEqual(bv.median(), statistics.median(bv._volumes))
+
+        bv = BaseVolume(win_len=0.02)
+        bv._volumes = [0.5, 0.1, 0.4, 0.2, 0.3]
+        bv.median()
+        self.assertEqual(bv._volumes, [0.5, 0.1, 0.4, 0.2, 0.3])
+
     def test_variance(self):
         """Test BaseVolume variance volume."""
         bv = BaseVolume(win_len=0.02)
@@ -186,8 +205,9 @@ class TestBaseVolume(unittest.TestCase):
         bv = BaseVolume(win_len=0.02)
         bv._volumes = [0.1, 0.2, 0.3, 0.4, 0.5]
         result = bv.coefvariation()
-        expected_result = bv.stdev() / (bv.mean() * 100.)
+        expected_result = (bv.stdev() / bv.mean()) * 100.
         self.assertAlmostEqual(result, expected_result, places=6)
+        self.assertAlmostEqual(result, 47.140452, places=6)
 
         bv = BaseVolume(win_len=0.02)
         bv._volumes = []
@@ -209,6 +229,10 @@ class TestBaseVolume(unittest.TestCase):
         bv = BaseVolume(win_len=0.02)
         bv._volumes = []
         self.assertEqual(bv.zscores(), [])
+
+        bv = BaseVolume(win_len=0.02)
+        bv._volumes = [0.3, 0.3, 0.3]
+        self.assertEqual(bv.zscores(), [0., 0., 0.])
 
     def test_stderr(self):
         """Test BaseVolume standard error of volumes."""

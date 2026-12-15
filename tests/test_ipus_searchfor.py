@@ -191,7 +191,7 @@ class TestSearchForIPUs(unittest.TestCase):
         self.assertEqual(stats[1], 0.5)  # max
         self.assertAlmostEqual(stats[2], 0.3)  # mean
         self.assertAlmostEqual(stats[3], 0.3)  # median
-        self.assertAlmostEqual(stats[4],  0.00471, places=5)  # coefvariation
+        self.assertAlmostEqual(stats[4],  47.14045, places=5)  # coefvariation
 
     def test_ipus_searchfor(self):
         channel = Channel(framerate=16000, sampwidth=2, frames=b"\x01\x02" * 100)
