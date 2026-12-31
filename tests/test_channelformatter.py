@@ -181,7 +181,7 @@ class TestChannelFormatter(unittest.TestCase):
             formatter.remove_frames(0, -1)  # end negative
 
         # Simulate frames and test frame removal
-        formatter.set_sampwidth(1)
+        formatter.get_channel().set_sampwidth(1)
 
         formatter.get_channel().set_frames(initial_frames)
         formatter.remove_frames(1, 3)  # Remove frames 1 and 2
@@ -227,7 +227,7 @@ class TestChannelFormatter(unittest.TestCase):
             formatter.add_frames(b"\x01\x02\x03", 2)  # Length is not a multiple of sampwidth
 
         #
-        formatter.set_sampwidth(1)
+        formatter.get_channel().set_sampwidth(1)
 
         # Test adding frames at a valid position
         formatter.add_frames(b"\x00\x01\x02\x03", 10)
@@ -259,7 +259,7 @@ class TestChannelFormatter(unittest.TestCase):
         self.assertEqual(expected_frames, modified_frames)
 
         # Test adding frames to an empty channel
-        formatter.set_sampwidth(1)
+        formatter.get_channel().set_sampwidth(1)
         initial_frames = b""
         formatter.get_channel().set_frames(initial_frames)
         new_frames = b"\x05\x06\x07\x08"

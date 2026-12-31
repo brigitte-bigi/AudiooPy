@@ -186,15 +186,15 @@ class TestGetMinmax(unittest.TestCase):
         mixer = ChannelMixer()
         mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=500))
         lo, hi = mixer.get_minmax()
-        self.assertEqual(lo, 0)
-        self.assertGreater(hi, 0)
+        self.assertEqual(lo, 500)
+        self.assertEqual(hi, 500)
 
     def test_negative_values(self):
         mixer = ChannelMixer()
         mixer.append_channel(make_channel(nsamples=4, sampwidth=2, value=-300))
         lo, hi = mixer.get_minmax()
-        self.assertLess(lo, 0)
-        self.assertEqual(hi, 0)
+        self.assertEqual(lo, -300)
+        self.assertEqual(hi, -300)
 
     def test_mixed_values(self):
         # channel A positive, channel B negative → mixed result spans both sides

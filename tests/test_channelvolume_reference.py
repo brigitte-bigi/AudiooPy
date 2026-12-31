@@ -97,10 +97,10 @@ class TestChannelVolumeReference(unittest.TestCase):
     # -----------------------------------------------------------------------
 
     def test_volumes_silence_at_the_end(self):
-        # A full window of silence is estimated, but the silence of a window which is not full is ignored
+        # The volume of the last window is estimated, even if it is a silence and if it is not full
         samples = self.create_samples(320)
         expected = self.get_expected(samples, 160)
-        for nb_zeros, silence in ((80, []), (160, [0.]), (240, [0.])):
+        for nb_zeros, silence in ((80, [0.]), (160, [0.]), (240, [0., 0.])):
             volume = ChannelVolume(self.create_channel(samples + [0] * nb_zeros))
             self.assertEqual(expected + silence, volume.volumes())
 

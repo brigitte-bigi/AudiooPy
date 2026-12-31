@@ -95,15 +95,28 @@ class TestChannelMixerReference(unittest.TestCase):
     # -----------------------------------------------------------------------
 
     def test_minmax(self):
-        # Only the signals with both negative and positive samples
         for width in (1, 2, 4):
             signals = self.reference["signals"][str(width)]
-            nb_signals = 0
             for name, expected in self.reference["minmax"][str(width)]:
-                if len(signals[name]) > 0 and min(signals[name]) <= 0 <= max(signals[name]):
+                if len(signals[name]) > 0:
                     self.assertEqual(tuple(expected), create_mixer(width, (signals[name], 1)).get_minmax())
-                    nb_signals += 1
-            self.assertGreater(nb_signals, 3)
+            # Only positive samples, or only negative ones
+            self.assertEqual((3, 9), create_mixer(width, ([5, 3, 9], 1)).get_minmax())
+            self.assertEqual((-9, -3), create_mixer(width, ([-5, -3, -9], 1)).get_minmax())
+            # There are no samples: same result as AudioFrames
+            self.assertEqual((0, 0), create_mixer(width, ([], 1)).get_minmax())
+
+    # -----------------------------------------------------------------------
+
+    def test_mix_factor(self):
+        # The mix of only one channel with a factor is rounded like mul()
+        for width in (1, 2, 4):
+            signals = self.reference["signals"][str(width)]
+            for name, factor, expected in self.reference["mul"][str(width)]:
+                mixer = create_mixer(width, (signals[name], factor))
+                self.assertEqual(expected, unpack(mixer.mix().get_frames(), width))
+                if len(expected) > 0:
+                    self.assertEqual((min(expected), max(expected)), mixer.get_minmax())
 
 # ---------------------------------------------------------------------------
 

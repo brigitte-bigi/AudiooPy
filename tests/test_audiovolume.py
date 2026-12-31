@@ -42,6 +42,7 @@ import wave
 
 from audioopy.aio import open as audio_open
 from audioopy.audiovolume import AudioVolume
+from audioopy.channelvolume import ChannelVolume
 
 # ---------------------------------------------------------------------------
 
@@ -125,6 +126,15 @@ class TestAudioVolume(unittest.TestCase):
         samples = self.create_samples(16100 * 2)
         volume = AudioVolume(self.open_audio(samples, 16000, 2))
         self.assertEqual(self.get_expected(samples, 320), volume.volumes())
+
+    # -----------------------------------------------------------------------
+
+    def test_same_volumes_as_the_channel(self):
+        # The last window can be a silence, full or not
+        for nb_zeros in (0, 80, 160, 240):
+            audio = self.open_audio(self.create_samples(320) + [0] * nb_zeros, 16000)
+            audio.extract_channel(0)
+            self.assertEqual(AudioVolume(audio).volumes(), ChannelVolume(audio[0]).volumes())
 
     # -----------------------------------------------------------------------
 

@@ -153,7 +153,12 @@ class TestSearchForIPUsReference(unittest.TestCase):
         searcher = SearchForIPUs(channel)
         searcher.set_shift_start(0.1)
         searcher.set_shift_end(0.05)
-        self.assertEqual([(sounds[0][0] - 1600, sounds[0][1] + 800), (sounds[1][0] - 1600, sounds[1][1])],
+        # The sounds start and stop suddenly: there is no slope to be followed
+        self.assertEqual(sounds, searcher.get_tracks())
+        # The tracks are systematically reduced with negative values
+        searcher.set_shift_start(-0.1)
+        searcher.set_shift_end(-0.05)
+        self.assertEqual([(sounds[0][0] + 1600, sounds[0][1] - 800), (sounds[1][0] + 1600, sounds[1][1])],
                          searcher.get_tracks())
 
     # -----------------------------------------------------------------------

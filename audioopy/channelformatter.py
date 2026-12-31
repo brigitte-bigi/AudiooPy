@@ -219,13 +219,15 @@ class ChannelFormatter(object):
         if begin < 0 or end+1 < 0:
             raise ValueError("Indices 'begin' and 'end' must be non-negative.")
 
-        frame_length = len(self._channel.get_frames()) // self._sampwidth
+        # The current frames are not converted yet
+        sampwidth = self._channel.get_sampwidth()
+        frame_length = len(self._channel.get_frames()) // sampwidth
         if end+1 > frame_length:
             raise ValueError(f"'end' index {end} exceeds the number of frames {frame_length}.")
 
         # Compute byte positions
-        byte_begin = begin * self._sampwidth
-        byte_end = (end+1) * self._sampwidth
+        byte_begin = begin * sampwidth
+        byte_end = (end+1) * sampwidth
 
         # Update frames
         current_frames = self._channel.get_frames()
@@ -246,17 +248,19 @@ class ChannelFormatter(object):
         position = int(position)
         if isinstance(frames, bytes) is False:
             raise TypeError("'frames' must be of type bytes.")
-        if len(frames) % self._sampwidth != 0:
-            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({self._sampwidth}).")
+        # The current frames are not converted yet
+        sampwidth = self._channel.get_sampwidth()
+        if len(frames) % sampwidth != 0:
+            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({sampwidth}).")
         if position < 0:
             raise ValueError("Position must be non-negative.")
 
-        frame_length = len(self._channel.get_frames()) // self._sampwidth
+        frame_length = len(self._channel.get_frames()) // sampwidth
         if position > frame_length:
             raise ValueError(f"Position {position} exceeds the number of frames {frame_length}.")
 
         # Compute byte position
-        byte_position = position * self._sampwidth
+        byte_position = position * sampwidth
 
         # Update frames: Inserting frames at the given position
         current_frames = self._channel.get_frames()

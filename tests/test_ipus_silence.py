@@ -287,7 +287,7 @@ class TestIntegrationSilences(unittest.TestCase):
 
         # Get the (from_pos, to_pos) of the tracks during more than a given duration
         tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
-        expected_tracks = [(26720, 72320), (102080, 152320), (182720, 231840)]
+        expected_tracks = [(26720, 72320), (102080, 152240), (182720, 231600)]
         self.assertEqual(list(tracks), expected_tracks)
 
     def test_full_tracks_detection_sample_2(self):
@@ -318,8 +318,8 @@ class TestIntegrationSilences(unittest.TestCase):
 
         # Get the (from_pos, to_pos) of the tracks during more than a given duration
         tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
-        expected_tracks = [(110245, 203737), (212121, 371317), (405273, 526327), (553229, 602181),
-                           (613647, 659069), (731615, 771965), (779683, 875601)]
+        expected_tracks = [(110465, 203293), (212121, 371313), (405273, 526323), (553229, 602177),
+                           (614307, 659069), (731615, 771961), (780123, 875597)]
         self.assertEqual(list(tracks), expected_tracks)
 
 # ---------------------------------------------------------------------------

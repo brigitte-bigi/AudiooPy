@@ -189,10 +189,6 @@ class ChannelVolume(BaseVolume):
                                 "".format(rms))
             previous_rms = rms
 
-        # remove last estimated value if un-significant: silence of a window which is not full
-        if nb_samples % nb_frames > 0 and volumes[-1] == 0:
-            volumes.pop()
-
         return volumes
 
     # -----------------------------------------------------------------------

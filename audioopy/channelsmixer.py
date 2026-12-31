@@ -34,6 +34,7 @@
 
 """
 
+import math
 import struct
 
 from .channel import Channel
@@ -106,18 +107,20 @@ class ChannelMixer(object):
     def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
         """Return the sample value, applying a factor and an attenuator.
 
+        The value is rounded down to the nearest integer, like audioop does.
+
         :param channels: (Channel[]) the list of channels
         :param pos: (int) the position of the sample to calculate
         :param sampwidth: (int) the sample width
         :param factors: (float[]) the list of factors to apply to each sample of a channel (1 channel = 1 factor)
         :param attenuator: (float) a factor to apply to each sum of samples
 
-        :return: (float) the value of the sample calculated
+        :return: (int) the value of the sample calculated
 
         """
         # variables to compare the value of the result sample to avoid clipping
-        minval = float(ChannelFrames().get_minval(sampwidth))
-        maxval = float(ChannelFrames().get_maxval(sampwidth))
+        minval = ChannelFrames().get_minval(sampwidth)
+        maxval = ChannelFrames().get_maxval(sampwidth)
 
         # the result sample is the sum of each sample with the application of the factors
         sampsum = 0
@@ -126,6 +129,7 @@ class ChannelMixer(object):
             sample = AudioFrames(data, sampwidth, 1).get_sample(0)
             # without a cast, sum is a float!
             sampsum += (sample * factor * attenuator)
+        sampsum = math.floor(sampsum)
 
         # truncate the values if there is clipping
         if sampsum < 0:
@@ -134,7 +138,7 @@ class ChannelMixer(object):
         elif sampsum > 0:
             return min(sampsum, maxval)
 
-        return 0.
+        return 0
 
     # -----------------------------------------------------------------------
 
@@ -176,26 +180,25 @@ class ChannelMixer(object):
     def get_minmax(self):
         """Return a tuple with the minimum and the maximum samples values.
 
-        :return: the tuple (minvalue, maxvalue)
+        :return: the tuple (minvalue, maxvalue), or (0, 0) if there are no samples
 
         """
         # ensuring conformity
         self.check_channels()
 
         sampwidth = self._channels[0].get_sampwidth()
-        minval = 0
-        maxval = 0
-        sampsum = 0
+        values = list()
         for s in range(0, len(self._channels[0].get_frames()), sampwidth):
             value = ChannelMixer._sample_calculator(self._channels, s, sampwidth, self._factors, 1)
             try:
                 sampsum = long(value)   # python 2
             except:
                 sampsum = int(value)  # python 3
-            maxval = max(sampsum, maxval)
-            minval = min(sampsum, minval)
+            values.append(sampsum)
 
-        return minval, maxval
+        if len(values) == 0:
+            return 0, 0
+        return min(values), max(values)
 
     # -----------------------------------------------------------------------
 

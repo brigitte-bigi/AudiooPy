@@ -50,9 +50,9 @@ REFERENCE = os.path.join(TESTS, "samples", "aio24reference.json")
 
 
 class TestAio24Bits(unittest.TestCase):
-    """The 24-bit files are created with wave and aifc, and converted to 32 bits with audioop."""
+    """The 24-bit files are created with wave, aifc and sunau, and converted to 32 bits with audioop."""
 
-    EXTENSIONS = {"wav": "wav", "wav_extensible": "wav", "aiff": "aiff", "aifc": "aifc"}
+    EXTENSIONS = {"wav": "wav", "wav_extensible": "wav", "aiff": "aiff", "aifc": "aifc", "au": "au"}
 
     def setUp(self):
         self._directory = tempfile.TemporaryDirectory()

@@ -52,7 +52,7 @@ AudiooPy is a solution to replace 'audioop' which was part of Python standard li
 >
 > | Opened file | Samples in AudiooPy | **SAVED FILE** | Loss of information |
 > |---|---|---|---|
-> | WAV, AIFF or SPHERE, 24 bits | 32 bits | **32 BITS, NOT 24** | No |
+> | WAV, AIFF, AU or SPHERE, 24 bits | 32 bits | **32 BITS, NOT 24** | No |
 > | WAV, AU or SPHERE, µ-law or A-law | 16 bits | **16 BITS PCM, NOT µ-LAW OR A-LAW** | No |
 > | WAV, float 32 or 64 bits | 16 bits | **16 BITS, NOT FLOAT** | **YES** |
 >
@@ -66,7 +66,7 @@ AudiooPy is a solution to replace 'audioop' which was part of Python standard li
 |---|---|---|---|
 | WAV | `.wav`, `.wave` | 8, 16, **24**, 32 bits, **float, µ-law, A-law** | 8, 16, 32 bits |
 | AIFF, AIFF-C (not compressed) | `.aif`, `.aiff`, `.aifc` | 8, 16, **24**, 32 bits | 8, 16, 32 bits |
-| AU | `.au`, `.snd` | 8, 16, 32 bits, **µ-law, A-law** | 8, 16, 32 bits |
+| AU | `.au`, `.snd` | 8, 16, **24**, 32 bits, **µ-law, A-law** | 8, 16, 32 bits |
 | NIST SPHERE (not compressed) | `.sph`, `.nist`, and `.wav`, `.wave` | 8, 16, **24**, 32 bits, **µ-law, A-law** | **NO** |
 
 ### Scientific and technical relevance
@@ -469,6 +469,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       - `lin2adpcm()` and `adpcm2lin()`: `TypeError` or `ValueError` is raised if the state is invalid;
       - `error` is raised if a parameter is invalid.
     * Fixed the script `audioresample.py` for the stereo and the 32-bit files.
+    * WAV: the 16-bit and 32-bit files with an extensible format can be read with Python 3.9 to 3.11.
+    * Fixed `ChannelMixer`:
+      - `mix()`: results are rounded down, like `audioop` does;
+      - `get_minmax()`: the minimum was never positive, and the maximum was never negative.
+    * Fixed `ChannelFormatter`: `add_frames()` and `remove_frames()` use the sample width of the current frames, even if `convert()` is not applied.
+    * Fixed `ChannelVolume`: the last window is kept if it is a silence which is not full, like `AudioVolume` does.
+    * `audioopy.ipus`: `shift_start` and `shift_end` are now maximum durations. The slope of the volumes is followed to find where the speech really starts and stops: see `refine()`.
     * Fixed `audioopy.ipus`:
       - the boundaries were shifted if the window had not an integer number of samples, like 10 ms at 22050 Hz;
       - `extract_tracks()`: the start of the last track is shifted like the other ones;
@@ -476,7 +483,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       - `filter_silences_from_tracks()`: some silences were lost, and an `IndexError` was raised if all the tracks were short;
       - the vagueness is never higher than the length of the window;
       - the default minimum duration of a silence is 250 ms everywhere. It was 200 ms in the script `audioipus.py` and in `filter_silences()`.
-    * WAV and AIFF: the 24-bit files can be read. **WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.**
+    * WAV, AIFF and AU: the 24-bit files can be read. **WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.**
     * WAV and AU: the µ-law and A-law files can be read. **WARNING: they are converted to 16 bits, and SAVED AS 16-BIT PCM FILES.**
     * New class `SphereIO`: the uncompressed NIST SPHERE files can be read. **WARNING: they can't be saved as SPHERE files.**
     * `WaveIO`: the NIST SPHERE files with the extension `.wav` can be read. **WARNING: they are SAVED AS REAL WAV FILES.**

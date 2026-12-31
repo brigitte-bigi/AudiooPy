@@ -86,8 +86,8 @@ class SearchForIPUs(ChannelSilences):
         - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
         - _vol_threshold: Volume threshold for silence detection.
         - _auto_threshold: Automatically estimated volume threshold for silence detection.
-        - _shift_start: Start shift value.
-        - _shift_end: End shift value.
+        - _shift_start: Maximum shift value of the start of an IPU.
+        - _shift_end: Maximum shift value of the end of an IPU.
 
         :param channel: (Channel)
 
@@ -212,7 +212,11 @@ class SearchForIPUs(ChannelSilences):
     # -----------------------------------------------------------------------
 
     def set_shift_start(self, s: float) -> None:
-        """Fix the default minimum boundary shift value.
+        """Fix the maximum shift value of the start of an IPU.
+
+        The boundary is moved to the real beginning of the speech, during this
+        duration at most. With a negative value, the IPU is systematically
+        reduced.
 
         :param s: (float) Duration in seconds.
         :raises: ValueError: Invalid given s value.
@@ -225,7 +229,11 @@ class SearchForIPUs(ChannelSilences):
     # -----------------------------------------------------------------------
 
     def set_shift_end(self, s: float) -> None:
-        """Fix the default minimum boundary shift value.
+        """Fix the maximum shift value of the end of an IPU.
+
+        The boundary is moved to the real end of the speech, during this
+        duration at most. With a negative value, the IPU is systematically
+        reduced.
 
         :param s: (float) Duration in seconds.
 
@@ -259,8 +267,8 @@ class SearchForIPUs(ChannelSilences):
             - the volume threshold
             - the minimum duration for a silence,
             - the minimum duration for a track,
-            - the duration to remove to the start boundary,
-            - the duration to add to the end boundary.
+            - the maximum duration to remove to the start boundary,
+            - the maximum duration to add to the end boundary.
 
         If max_ipu_dur > 0, any track that exceeds it triggers a re-segmentation
         pass (see __segment_with_max_constraint).

@@ -37,6 +37,7 @@ from __future__ import annotations
 import struct
 
 from ..audio import AudioPCM
+from ..audioconvert import AudioConverter
 from ..audioframes import AudioFrames
 
 # ---------------------------------------------------------------------------
@@ -56,6 +57,9 @@ _AU_ENCODINGS = {
 _AU_ULAW = 1
 _AU_ALAW = 27
 
+# AU encoding ID of the 24-bit linear PCM, converted to 32 bits: it can only be read
+_AU_PCM24 = 4
+
 # Reverse map: sample width → encoding ID
 _SAMPWIDTH_TO_ENCODING = {v: k for k, v in _AU_ENCODINGS.items()}
 
@@ -68,12 +72,19 @@ def _byteswap(data: bytes, sampwidth: int) -> bytes:
     """Reverse byte order of each sample (BE ↔ LE).
 
     :param data: (bytes) raw PCM bytes
-    :param sampwidth: (int) bytes per sample (2 or 4)
+    :param sampwidth: (int) bytes per sample (2, 3 or 4)
     :return: (bytes) byte-swapped PCM
 
     """
     if sampwidth == 1:
         return data
+    if sampwidth == 3:
+        # Only the first and the last bytes of each sample are exchanged
+        end = (len(data) // 3) * 3
+        swapped = bytearray(data[:end])
+        swapped[0::3] = data[2:end:3]
+        swapped[2::3] = data[0:end:3]
+        return bytes(swapped)
     n = len(data) // sampwidth
     fmt_map = {2: 'H', 4: 'I'}
     fmt_be = '>%d%s' % (n, fmt_map[sampwidth])
@@ -90,10 +101,11 @@ class _AuFile:
     Exposes the same interface as wave.Wave_read so that AudioPCM can use it
     transparently via _audio_fp.
 
-    Supported encodings: 2 (8-bit PCM), 3 (16-bit PCM), 5 (32-bit PCM),
-    1 (u-law) and 27 (A-law).
+    Supported encodings: 2 (8-bit PCM), 3 (16-bit PCM), 4 (24-bit PCM),
+    5 (32-bit PCM), 1 (u-law) and 27 (A-law).
     All AU PCM data is big-endian; samples are converted to little-endian on read.
-    The u-law and A-law codes are decoded to 16-bit samples on read.
+    The u-law and A-law codes are decoded to 16-bit samples on read, and the
+    24-bit samples are converted to 32 bits.
 
     """
 
@@ -126,10 +138,12 @@ class _AuFile:
 
         if encoding in (_AU_ULAW, _AU_ALAW):
             self._sampwidth = 1
+        elif encoding == _AU_PCM24:
+            self._sampwidth = 3
         elif encoding in _AU_ENCODINGS:
             self._sampwidth = _AU_ENCODINGS[encoding]
         else:
-            raise OSError("AU encoding %d not supported (only 8, 16, 32-bit PCM, u-law and A-law)." % encoding)
+            raise OSError("AU encoding %d not supported (only 8, 16, 24, 32-bit PCM, u-law and A-law)." % encoding)
 
         self._encoding = encoding
         self._framerate = framerate
@@ -165,11 +179,15 @@ class _AuFile:
             data = AudioFrames(data, 1).ulaw2lin(2)
         elif self._encoding == _AU_ALAW:
             data = AudioFrames(data, 1).alaw2lin(2)
+        elif self._encoding == _AU_PCM24:
+            data = AudioConverter.frames24to32(data)
         return data
 
     def getsampwidth(self) -> int:
         if self._encoding in (_AU_ULAW, _AU_ALAW):
             return 2        # the codes are decoded to int16
+        if self._encoding == _AU_PCM24:
+            return 4        # 24-bit samples are converted to int32
         return self._sampwidth
 
     def getframerate(self) -> int:
@@ -203,11 +221,14 @@ class AuIO(AudioPCM):
 
     Pure-Python implementation — no dependency on the removed sunau stdlib module.
     Supports uncompressed AU files with 8-bit, 16-bit, and 32-bit linear PCM.
-    The u-law and A-law files can only be read.
+    The 24-bit, u-law and A-law files can only be read.
 
-    WARNING: THE FORMAT OF THE U-LAW AND A-LAW FILES IS CHANGED IF THEY ARE
-    SAVED. They are decoded to 16 bits when they are read. No information is
-    lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
+    WARNING: THE FORMAT OF THE FOLLOWING FILES IS CHANGED IF THEY ARE SAVED.
+
+    - 24-bit files are converted to 32 bits when they are read. No information
+      is lost, BUT THE SAVED FILE IS A 32-BIT ONE.
+    - u-law and A-law files are decoded to 16 bits when they are read. No
+      information is lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
 
     :example:
     >>> au_io = AuIO()
@@ -225,8 +246,8 @@ class AuIO(AudioPCM):
     def open(self, filename: str) -> None:
         """Open an AU or SND file.
 
-        WARNING: u-law and A-law files are decoded to 16 bits. They will be
-        SAVED WITH THIS NEW FORMAT.
+        WARNING: 24-bit files are converted to 32 bits, and u-law and A-law
+        files are decoded to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
 
         :param filename: (str) input file name
         :raises: OSError if the file is not valid uncompressed AU
@@ -239,7 +260,8 @@ class AuIO(AudioPCM):
     def save(self, filename: str) -> None:
         """Write audio content as an AU file.
 
-        WARNING: a u-law or A-law file is SAVED AS A 16-BIT PCM ONE.
+        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE, and a u-law or A-law
+        file is SAVED AS A 16-BIT PCM ONE.
 
         :param filename: (str) output file name
         :raises: MixChannelError: the channels have not the same parameters

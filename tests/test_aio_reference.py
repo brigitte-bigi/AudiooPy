@@ -43,6 +43,7 @@ import unittest
 import wave
 
 import audioopy.aio
+from audioopy.aio.waveio import _IntWavFile
 from audioopy.audio import AudioPCM
 from audioopy.audioframes import AudioFrames
 from audioopy.audioopyexc import MixChannelError
@@ -199,6 +200,31 @@ class TestAioReading(AioTestCase):
                 content = bytes.fromhex(case["content"])
                 content = content[:-len(frames)].replace(b"NONE", b"sowt") + frames
                 self.assertEqual(frames, self.open_content("aifc", content).read())
+
+    # -----------------------------------------------------------------------
+
+    def test_wav_extensible(self):
+        # Before Python 3.12, the wave module can't open these files
+        nb_files = 0
+        for case in self.reference:
+            if case["format"] == "wav" and case["width"] in (2, 4):
+                content = bytes.fromhex(case["content"])
+                fmt = struct.pack("<H", 0xFFFE) + content[22:36] + struct.pack("<HHIH", 22, 8 * case["width"], 0, 1)
+                fmt += b"\x00\x00\x00\x00\x10\x00\x80\x00\x00\xaa\x00\x38\x9b\x71"
+                body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + content[36:]
+                audio = self.open_content("wav", b"RIFF" + struct.pack("<I", len(body)) + body)
+                expected = pack(case["samples"], case["width"])
+                self.assertEqual(case["width"], audio.get_sampwidth())
+                self.assertEqual(case["nchannels"], audio.get_nchannels())
+                self.assertEqual(case["framerate"], audio.get_framerate())
+                self.assertEqual(expected, audio.read())
+                # The reader used by the old versions, whatever the current one
+                reader = _IntWavFile(self.get_filename("input{:d}.wav".format(len(self._audios) - 1)))
+                self.assertEqual(case["width"], reader.getsampwidth())
+                self.assertEqual(expected, reader.readframes(reader.getnframes()))
+                reader.close()
+                nb_files += 1
+        self.assertGreater(nb_files, 0)
 
     # -----------------------------------------------------------------------
 

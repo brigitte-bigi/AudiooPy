@@ -83,6 +83,49 @@ class TestSilencesBoundaries(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def create_slope_channel(self, begin, end, duration):
+        """Return a channel in which the sound rises and falls slowly, in a noise."""
+        ramp = int(duration * self.FRAMERATE)
+        samples = [20, -20] * 12000
+        for i in range(begin, end):
+            distance = min(i - begin, end - 1 - i, ramp)
+            volume = 20 * math.pow(200, distance / ramp)
+            samples[i] = int(volume * math.sin(2 * math.pi * 1000 * i / self.FRAMERATE + 0.4))
+        return Channel(self.FRAMERATE, 2, struct.pack("<%dh" % len(samples), *samples))
+
+    # -----------------------------------------------------------------------
+
+    def test_tracks_with_a_slope(self):
+        # The maximum duration is long enough: the boundaries are the ones of the signal
+        begin, end = 8000, 16000
+        for duration, shift in ((0.025, 0.02), (0.025, 0.1), (0.06, 0.06), (0.06, 0.1)):
+            for win_len in (0.01, 0.02):
+                silences = ChannelSilences(self.create_slope_channel(begin, end, duration), win_len, 0.005)
+                silences.search_silences(threshold=1000)
+                silences.filter_silences(500, 0.1)
+                tracks = silences.extract_tracks(0.1, shift, shift)
+                self.assertEqual(1, len(tracks))
+                self.assertLessEqual(abs(begin - tracks[0][0]), 0.005 * self.FRAMERATE)
+                self.assertLessEqual(abs(end - tracks[0][1]), 0.005 * self.FRAMERATE)
+
+    # -----------------------------------------------------------------------
+
+    def test_refine_maximum_duration(self):
+        # The volume of the silence rises, then falls, very slowly
+        samples = [10 + i // 4 for i in range(8000)]
+        samples = [s if i % 2 == 0 else -s for i, s in enumerate(samples)]
+        samples.extend([8000, -8000] * 4000)
+        samples.extend(reversed(samples[:8000]))
+        channel = Channel(self.FRAMERATE, 2, struct.pack("<%dh" % len(samples), *samples))
+        for win_len in (0.01, 0.02):
+            silences = ChannelSilences(channel, win_len, 0.005)
+            for max_dur in (0., 0.01, 0.02, 0.06):
+                shift = round(max_dur * self.FRAMERATE)
+                self.assertEqual(8000 - shift, silences.refine(8000, 3000, 0.005, 1, max_dur))
+                self.assertEqual(16000 + shift, silences.refine(16000, 3000, 0.005, -1, max_dur))
+
+    # -----------------------------------------------------------------------
+
     def test_window_without_an_integer_number_of_samples(self):
         # A window of 10 ms is 110.25 samples at 11025 Hz, and 220.5 at 22050 Hz
         for framerate in (11025, 22050):

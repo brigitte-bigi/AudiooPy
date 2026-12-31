@@ -119,14 +119,14 @@ It extends the ChannelSilences class and uses various parameters to identify and
 >>> # Get tracks in the time domain
 >>> tracks = search_ipus.get_tracks(time_domain=True)
 >>> print(tracks)
-[(1.67, 4.52), (6.38, 9.52), (11.42, 14.49)]
+[(1.67, 4.52), (6.38, 9.515), (11.42, 14.475)]
 >>> # Get frames of the second track, from its positions instead of its time values
 >>> tracks = search_ipus.get_tracks()
 >>> print(tracks[1])
-(102080, 152320)
+(102080, 152240)
 >>> frames = list(search_ipus.get_track_data([tracks[1]]))
 >>> print(len(frames[0]))
-100480
+100320
 ```
 
 ## References

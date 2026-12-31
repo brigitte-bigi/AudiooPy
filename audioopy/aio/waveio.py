@@ -205,25 +205,26 @@ class _FloatWavFile:
         self._fp.close()
 
 # ---------------------------------------------------------------------------
-# Reader for 24-bit PCM WAV files
+# Reader for 16-bit, 24-bit and 32-bit PCM WAV files
 # ---------------------------------------------------------------------------
 
 
-class _Int24WavFile(_FloatWavFile):
-    """Reader of the 24-bit PCM WAV files, with or without an extensible format.
+class _IntWavFile(_FloatWavFile):
+    """Reader of the PCM WAV files, with or without an extensible format.
 
-    The samples are converted to 32 bits on the fly, without any loss, so the
-    rest of AudiooPy sees ordinary 32-bit PCM. The wave module can't be used
-    because it rejects the extensible format before Python 3.12.
+    Supported input: 16, 24 and 32 bits. The 24-bit samples are converted to
+    32 bits on the fly, without any loss, so the rest of AudiooPy sees ordinary
+    PCM. The wave module can't be used for the files with an extensible format
+    because it rejects them before Python 3.12.
 
     """
 
     def _parse_fmt(self, size: int) -> None:
         fmt_tag, bits = self._read_fmt(size)
-        if fmt_tag != _WAVE_FORMAT_PCM or bits != 24:
-            raise OSError("Expected 24-bit PCM WAV, got format %d with %d bits." % (fmt_tag, bits))
+        if fmt_tag != _WAVE_FORMAT_PCM or bits not in (16, 24, 32):
+            raise OSError("Expected 16, 24 or 32-bit PCM WAV, got format %d with %d bits." % (fmt_tag, bits))
 
-        self._sampwidth_in = 3
+        self._sampwidth_in = bits // 8
 
     # -----------------------------------------------------------------------
 
@@ -235,12 +236,16 @@ class _Int24WavFile(_FloatWavFile):
         self._fp.seek(self._data_offset + self._pos * frame_bytes)
         raw = self._fp.read(nframes * frame_bytes)
         self._pos += nframes
-        return AudioConverter.frames24to32(raw)
+        if self._sampwidth_in == 3:
+            return AudioConverter.frames24to32(raw)
+        return raw
 
     # -----------------------------------------------------------------------
 
     def getsampwidth(self) -> int:
-        return 4        # always int32 output
+        if self._sampwidth_in == 3:
+            return 4        # 24-bit samples are converted to int32
+        return self._sampwidth_in
 
 # ---------------------------------------------------------------------------
 # Reader for A-law and u-law WAV files
@@ -381,7 +386,7 @@ class WaveIO(AudioPCM):
                 self._audio_fp = _UnsignedWavFile(self._audio_fp)
             elif self._audio_fp.getsampwidth() == 3:
                 self._audio_fp.close()
-                self._audio_fp = _Int24WavFile(filename)
+                self._audio_fp = _IntWavFile(filename)
         except wave.Error:
             self._audio_fp = self._open_other_format(filename)
 
@@ -398,7 +403,7 @@ class WaveIO(AudioPCM):
         if _SphereFile.is_sphere(filename) is True:
             return _SphereFile(filename)
 
-        for reader in (_Int24WavFile, _LawWavFile):
+        for reader in (_IntWavFile, _LawWavFile):
             try:
                 return reader(filename)
             except OSError:

@@ -108,14 +108,14 @@ def get_args_from_cmd():
                         default=0.02,
                         type=float,
                         required=False,
-                        help='Systematically shift the start boundary of an IPU to the left (default: 0.020)')
+                        help='Maximum shift of the start boundary of an IPU to the left (default: 0.020)')
 
     parser.add_argument("-e",  # --shift_end
                         metavar="value",
                         default=0.02,
                         type=float,
                         required=False,
-                        help='Systematically shift the end boundary of an IPU to the right  (default: 0.020)')
+                        help='Maximum shift of the end boundary of an IPU to the right (default: 0.020)')
 
     if len(sys.argv) <= 1:
         sys.argv.append('-h')
