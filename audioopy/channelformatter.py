@@ -274,12 +274,15 @@ class ChannelFormatter(object):
         """Convert the channel by appending frames.
 
         :param frames: (bytes) the frames to append
+        :raises: ValueError: invalid frames
 
         """
         if isinstance(frames, bytes) is False:
             raise TypeError("'frames' must be of type bytes.")
-        if len(frames) % self._sampwidth != 0:
-            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({self._sampwidth}).")
+        # The current frames are not converted yet
+        sampwidth = self._channel.get_sampwidth()
+        if len(frames) % sampwidth != 0:
+            raise ValueError(f"Length of 'frames' ({len(frames)}) must be a multiple of sampwidth ({sampwidth}).")
         if len(frames) == 0:
             return
         current_frames = self._channel.get_frames()

@@ -166,7 +166,7 @@ class TestChannelFormatterFrames(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
-    def test_remove_add_before_convert(self):
+    def test_remove_add_append_before_convert(self):
         # The positions are the ones of the current samples, not of the converted ones
         for width in (1, 2, 4):
             for new_width in (1, 2, 4):
@@ -185,6 +185,13 @@ class TestChannelFormatterFrames(unittest.TestCase):
                 self.assertEqual(samples, unpack(formatter.get_channel().get_frames(), width))
                 with self.assertRaises(ValueError):
                     formatter.add_frames(pack([50], width), 17)
+
+                formatter.append_frames(pack([60], width))
+                samples.append(60)
+                self.assertEqual(samples, unpack(formatter.get_channel().get_frames(), width))
+                if width > 1:
+                    with self.assertRaises(ValueError):
+                        formatter.append_frames(pack([60], width)[1:])
 
     # -----------------------------------------------------------------------
 

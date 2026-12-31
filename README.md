@@ -469,11 +469,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       - `lin2adpcm()` and `adpcm2lin()`: `TypeError` or `ValueError` is raised if the state is invalid;
       - `error` is raised if a parameter is invalid.
     * Fixed the script `audioresample.py` for the stereo and the 32-bit files.
-    * WAV: the 16-bit and 32-bit files with an extensible format can be read with Python 3.9 to 3.11.
+    * WAV: the 8-bit, 16-bit and 32-bit files with an extensible format can be read with Python 3.9 to 3.11.
     * Fixed `ChannelMixer`:
       - `mix()`: results are rounded down, like `audioop` does;
       - `get_minmax()`: the minimum was never positive, and the maximum was never negative.
-    * Fixed `ChannelFormatter`: `add_frames()` and `remove_frames()` use the sample width of the current frames, even if `convert()` is not applied.
+    * Fixed `ChannelFormatter`: `add_frames()`, `append_frames()` and `remove_frames()` use the sample width of the current frames, even if `convert()` is not applied.
     * Fixed `ChannelVolume`: the last window is kept if it is a silence which is not full, like `AudioVolume` does.
     * `audioopy.ipus`: `shift_start` and `shift_end` are now maximum durations. The slope of the volumes is followed to find where the speech really starts and stops: see `refine()`.
     * Fixed `audioopy.ipus`:

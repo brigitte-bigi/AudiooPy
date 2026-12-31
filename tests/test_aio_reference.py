@@ -207,7 +207,7 @@ class TestAioReading(AioTestCase):
         # Before Python 3.12, the wave module can't open these files
         nb_files = 0
         for case in self.reference:
-            if case["format"] == "wav" and case["width"] in (2, 4):
+            if case["format"] == "wav" and case["width"] in (1, 2, 4):
                 content = bytes.fromhex(case["content"])
                 fmt = struct.pack("<H", 0xFFFE) + content[22:36] + struct.pack("<HHIH", 22, 8 * case["width"], 0, 1)
                 fmt += b"\x00\x00\x00\x00\x10\x00\x80\x00\x00\xaa\x00\x38\x9b\x71"

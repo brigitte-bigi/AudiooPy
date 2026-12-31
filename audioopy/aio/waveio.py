@@ -205,24 +205,25 @@ class _FloatWavFile:
         self._fp.close()
 
 # ---------------------------------------------------------------------------
-# Reader for 16-bit, 24-bit and 32-bit PCM WAV files
+# Reader for 8-bit, 16-bit, 24-bit and 32-bit PCM WAV files
 # ---------------------------------------------------------------------------
 
 
 class _IntWavFile(_FloatWavFile):
     """Reader of the PCM WAV files, with or without an extensible format.
 
-    Supported input: 16, 24 and 32 bits. The 24-bit samples are converted to
-    32 bits on the fly, without any loss, so the rest of AudiooPy sees ordinary
-    PCM. The wave module can't be used for the files with an extensible format
+    Supported input: 8, 16, 24 and 32 bits. On the fly, the 8-bit samples are
+    converted from unsigned to signed ones, and the 24-bit samples are converted
+    to 32 bits, without any loss, so the rest of AudiooPy sees ordinary PCM.
+    The wave module can't be used for the files with an extensible format
     because it rejects them before Python 3.12.
 
     """
 
     def _parse_fmt(self, size: int) -> None:
         fmt_tag, bits = self._read_fmt(size)
-        if fmt_tag != _WAVE_FORMAT_PCM or bits not in (16, 24, 32):
-            raise OSError("Expected 16, 24 or 32-bit PCM WAV, got format %d with %d bits." % (fmt_tag, bits))
+        if fmt_tag != _WAVE_FORMAT_PCM or bits not in (8, 16, 24, 32):
+            raise OSError("Expected 8, 16, 24 or 32-bit PCM WAV, got format %d with %d bits." % (fmt_tag, bits))
 
         self._sampwidth_in = bits // 8
 
@@ -236,6 +237,8 @@ class _IntWavFile(_FloatWavFile):
         self._fp.seek(self._data_offset + self._pos * frame_bytes)
         raw = self._fp.read(nframes * frame_bytes)
         self._pos += nframes
+        if self._sampwidth_in == 1:
+            return AudioConverter.change_sign(raw)
         if self._sampwidth_in == 3:
             return AudioConverter.frames24to32(raw)
         return raw
