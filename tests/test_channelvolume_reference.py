@@ -77,6 +77,12 @@ class TestChannelVolumeReference(unittest.TestCase):
             volume = ChannelVolume(self.create_channel(samples))
             self.assertEqual(self.get_expected(samples, 160), volume.volumes())
 
+    def test_low_volumes(self):
+        # The volumes are 1, lower than 1, and a little higher than 0
+        for samples in ([1, -1] * 160, [1, 0, 0, -1] * 80, [1] + [0] * 159):
+            volume = ChannelVolume(self.create_channel(samples))
+            self.assertEqual(self.get_expected(samples, 160), volume.volumes())
+
     def test_volumes_framerate_11025(self):
         samples = self.create_samples(11025 * 6)
         volume = ChannelVolume(self.create_channel(samples, 11025))
@@ -143,6 +149,25 @@ class TestChannelVolumeReference(unittest.TestCase):
         volume.evaluate(win_len=0.02)
         self.assertEqual(self.get_expected(samples, 320), volume.volumes())
         self.assertEqual(0.02, volume.get_winlen())
+
+    def test_evaluate_new_frames(self):
+        channel = self.create_channel(self.create_samples(16100))
+        volume = ChannelVolume(channel)
+        samples = self.create_samples(3200)
+        channel.set_frames(struct.pack("<%dh" % len(samples), *samples))
+        volume.evaluate()
+        self.assertEqual(self.get_expected(samples, 160), volume.volumes())
+        self.assertEqual(round(statistics.pstdev(samples, mu=0), 2), volume.volume())
+
+    def test_calculate_volumes(self):
+        # The default length of a window is 10 ms
+        samples = self.create_samples(16100)
+        volumes = ChannelVolume.calculate_volumes(self.create_channel(samples))
+        self.assertEqual(self.get_expected(samples, 160), volumes)
+
+    def test_repr(self):
+        volume = ChannelVolume(self.create_channel([3, -3] * 160))
+        self.assertEqual("[3.0, 3.0]", repr(volume))
 
     # -----------------------------------------------------------------------
 

@@ -40,6 +40,7 @@ import struct
 import unittest
 import wave
 
+from audioopy.audioopyexc import IntervalError
 from audioopy.channel import Channel
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
@@ -139,7 +140,8 @@ class TestChannelFragment(unittest.TestCase):
         for width in (1, 2, 4):
             samples = [i % 100 - 50 for i in range(1000)]
             channel = Channel(22050, width, pack(samples, width))
-            for begin, end in ((0, 0), (0, 1), (5, 5), (10, 20), (999, 1000), (1000, 1000), (0, 1000), (10, 5000)):
+            for begin, end in ((0, 0), (0, 1), (1, 1000), (1, 3), (5, 5), (10, 20),
+                               (999, 1000), (1000, 1000), (0, 1000), (10, 5000)):
                 fragment = channel.extract_fragment(begin, end)
                 self.assertEqual(pack(samples[begin:end], width), fragment.get_frames())
                 self.assertEqual((22050, width), (fragment.get_framerate(), fragment.get_sampwidth()))
@@ -147,6 +149,17 @@ class TestChannelFragment(unittest.TestCase):
             self.assertEqual(pack(samples[:10], width), channel.extract_fragment(end=10).get_frames())
             self.assertEqual(pack(samples, width), channel.extract_fragment().get_frames())
             self.assertEqual(b"", channel.extract_fragment(1001, 1002).get_frames())
+            # The positions which are out of range are the ones of the channel
+            self.assertEqual(pack(samples[:10], width), channel.extract_fragment(-1, 10).get_frames())
+            self.assertEqual(pack(samples[10:], width), channel.extract_fragment(10, -1).get_frames())
+
+    # -----------------------------------------------------------------------
+
+    def test_error_interval(self):
+        channel = Channel(16000, 2, pack([1, 2, 3, 4, 5], 2))
+        with self.assertRaises(IntervalError) as context:
+            channel.extract_fragment(3, 2)
+        self.assertEqual(str(IntervalError(3, 2)), str(context.exception))
 
 # ---------------------------------------------------------------------------
 
@@ -164,6 +177,16 @@ class TestChannelMeasures(unittest.TestCase):
             for name, expected in reference["cross"][str(width)]:
                 if len(signals[name]) > 0:
                     self.assertEqual(expected, Channel(16000, width, pack(signals[name], width)).get_cross())
+
+    # -----------------------------------------------------------------------
+
+    def test_clipping_rate(self):
+        # The highest values are 127, 32767 and 2147483647
+        for width in (1, 2, 4):
+            highest = 2 ** (8 * width - 1) - 1
+            channel = Channel(16000, width, pack([0, highest // 4, highest, -highest - 1], width))
+            self.assertEqual(0.5, channel.clipping_rate(0.5))
+            self.assertEqual(0.75, channel.clipping_rate(0.2))
 
 # ---------------------------------------------------------------------------
 

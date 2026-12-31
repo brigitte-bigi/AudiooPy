@@ -155,10 +155,12 @@ class _FloatWavFile:
         nframes = min(int(nframes), self._nframes - self._pos)
         if nframes <= 0:
             return b''
-        n_samples = nframes * self._nchannels
-        byte_count = n_samples * self._sampwidth_in
+        byte_count = nframes * self._nchannels * self._sampwidth_in
         self._fp.seek(self._data_offset + self._pos * self._nchannels * self._sampwidth_in)
         raw = self._fp.read(byte_count)
+        # The last sample is ignored if some of its bytes are missing in the file
+        n_samples = len(raw) // self._sampwidth_in
+        raw = raw[:n_samples * self._sampwidth_in]
         self._pos += nframes
 
         fmt_char = 'f' if self._sampwidth_in == 4 else 'd'
@@ -430,7 +432,7 @@ class WaveIO(AudioPCM):
         """
         if self._audio_fp is not None:
             self.rewind()
-            frames = self._audio_fp.readframes(self._audio_fp.getnframes())
+            frames = self.read()
             self.save_fragment(filename, frames)
 
         elif len(self._channels) == 1:

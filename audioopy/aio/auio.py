@@ -172,6 +172,8 @@ class _AuFile:
         frame_bytes = self._nchannels * self._sampwidth
         self._fp.seek(self._data_offset + self._pos * frame_bytes)
         data = self._fp.read(nframes * frame_bytes)
+        # The last sample is ignored if some of its bytes are missing in the file
+        data = data[:(len(data) // self._sampwidth) * self._sampwidth]
         self._pos += nframes
         if self._sampwidth > 1:
             data = _byteswap(data, self._sampwidth)
@@ -269,8 +271,8 @@ class AuIO(AudioPCM):
         """
         if self._audio_fp is not None:
             self.rewind()
-            frames = self._audio_fp.readframes(self._audio_fp.getnframes())
-            # readframes returns LE bytes; swap back to BE for AU
+            frames = self.read()
+            # read returns LE bytes; swap back to BE for AU
             if self._audio_fp.getsampwidth() > 1:
                 frames = _byteswap(frames, self._audio_fp.getsampwidth())
             self._write_au(filename, frames)

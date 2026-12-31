@@ -88,6 +88,8 @@ class TestAudioUtilsReference(unittest.TestCase):
 
     def test_times2frames(self):
         self.assertEqual([(0, 4000), (8000, 10000)], times2frames([(0., 0.5), (1., 1.25)], 8000))
+        # The position is the one of the sample at this time: the previous integer
+        self.assertEqual([(0, 1), (2, 3)], times2frames([(0.75, 1.75), (2.5, 3.999)], 1))
 
     def test_frames_times_round_trip(self):
         # The time of a frame is the one of this frame, not of the previous one
@@ -127,6 +129,13 @@ class TestAudioUtilsReference(unittest.TestCase):
         result = self.get_samples(fragment.get_frames())
         self.assertEqual(8000, len(result))
         self.assertEqual(samples[4000:8000], result[2000:6000])
+
+    def test_extract_channel_fragment_silence_sampwidth(self):
+        for sampwidth in (1, 2, 4):
+            channel = Channel(8000, sampwidth, b"\x01" * sampwidth * 8000)
+            fragment = extract_channel_fragment(channel, 0.25, 0.5, silence=0.125)
+            silence = b"\x00" * sampwidth * 1000
+            self.assertEqual(silence + b"\x01" * sampwidth * 2000 + silence, fragment.get_frames())
 
     def test_extract_channel_fragment_duration(self):
         for framerate in (8000, 16000, 32000, 44100, 48000):

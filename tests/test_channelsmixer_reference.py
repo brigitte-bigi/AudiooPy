@@ -38,6 +38,7 @@ import os
 import struct
 import unittest
 
+from audioopy.audioopyexc import MixChannelError
 from audioopy.channel import Channel
 from audioopy.channelsmixer import ChannelMixer
 
@@ -155,6 +156,26 @@ class TestChannelMixerCalculated(unittest.TestCase):
             mixer.norm_length()
             result = [unpack(mixer.get_channel(i).get_frames(), width) for i in range(3)]
             self.assertEqual([[1, 2, 3, 4, 5], [6, 7, 0, 0, 0], [0, 0, 0, 0, 0]], result)
+
+    # -----------------------------------------------------------------------
+
+    def test_norm_length_empty_channels(self):
+        mixer = create_mixer(2, ([], 1), ([], 1))
+        mixer.norm_length()
+        self.assertEqual([0, 0], [mixer.get_channel(i).get_nframes() for i in range(2)])
+
+    # -----------------------------------------------------------------------
+
+    def test_error_channels(self):
+        # The sample width, the frame rate, or the number of frames is different
+        frames = pack([1, 2, 3, 4], 2)
+        for channel, value in ((Channel(16000, 1, frames), 1), (Channel(8000, 2, frames), 2),
+                               (Channel(16000, 2, frames[2:]), 3)):
+            mixer = create_mixer(2, ([1, 2, 3, 4], 1))
+            mixer.append_channel(channel)
+            with self.assertRaises(MixChannelError) as context:
+                mixer.check_channels()
+            self.assertEqual(str(MixChannelError(value)), str(context.exception))
 
     # -----------------------------------------------------------------------
 

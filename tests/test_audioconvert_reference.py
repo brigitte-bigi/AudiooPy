@@ -55,6 +55,11 @@ class TestAudioConverterReference(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_samples2frames_default_channel(self):
+        self.assertEqual(b"\x01\x00\xfe\xff", AudioConverter.samples2frames([[1, -2]], 2))
+
+    # -----------------------------------------------------------------------
+
     def test_samples2frames(self):
         samples = [[1, -2, 127], [-128, 5, -6]]
         for width in (1, 2, 4):
@@ -97,6 +102,10 @@ class TestAudioConverterReference(unittest.TestCase):
         self.assertEqual(69300., AudioConverter.mel2hz(5190))
         for hertz in (20, 100, 440, 700, 1000, 4000, 8000, 22050):
             self.assertAlmostEqual(hertz, AudioConverter.mel2hz(AudioConverter.hz2mel(hertz)), places=2)
+        # The result has 2 digits
+        self.assertAlmostEqual(440.25, AudioConverter.mel2hz(AudioConverter.hz2mel(440.25)), delta=0.02)
+        for mel in (100, 500, 1000, 2000):
+            self.assertEqual(round(AudioConverter.mel2hz(mel), 2), AudioConverter.mel2hz(mel))
 
     # -----------------------------------------------------------------------
 

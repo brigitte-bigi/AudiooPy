@@ -40,6 +40,7 @@ import tempfile
 import unittest
 
 import audioopy.aio
+from audioopy.audioopyexc import AudioIOError
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 REFERENCE = os.path.join(TESTS, "samples", "aiolawreference.json")
@@ -126,6 +127,47 @@ class TestAioLaw(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_read_one_by_one(self):
+        for case in self.reference:
+            audio = self.open_case(case)
+            frames = [audio.read_frames(1) for i in range(case["nframes"])]
+            self.assertEqual(self.pack(case["samples"]), b"".join(frames))
+            self.assertEqual(b"", audio.read_frames(1))
+
+    # -----------------------------------------------------------------------
+
+    def test_seek_out_of_range(self):
+        # The last valid position is the end of the file
+        for case in self.reference:
+            audio = self.open_case(case)
+            audio.seek(case["nframes"])
+            self.assertEqual(b"", audio.read_frames(1))
+            audio.seek(2)
+            for position in (-1, case["nframes"] + 1):
+                with self.assertRaises(Exception) as context:
+                    audio.seek(position)
+                self.assertIn("not in range", str(context.exception))
+                self.assertEqual(2, audio.tell())
+
+    # -----------------------------------------------------------------------
+
+    def test_incomplete_files(self):
+        # Only the frames with all their bytes are read
+        for case in self.reference:
+            filename = os.path.join(self._directory.name, "incomplete." + case["format"])
+            content = bytes.fromhex(case["content"])
+            data_size = len(case["samples"])
+            frame_size = case["nchannels"]
+            for nb_bytes in range(1, data_size + 1):
+                with open(filename, "wb") as fp:
+                    fp.write(content[:-nb_bytes])
+                nb_frames = (data_size - nb_bytes) // frame_size
+                audio = audioopy.aio.open(filename)
+                self.assertEqual(self.pack(case["samples"][:nb_frames * case["nchannels"]]), audio.read())
+                audio.close()
+
+    # -----------------------------------------------------------------------
+
     def test_extract_channels(self):
         for case in self.reference:
             audio = self.open_case(case)
@@ -153,6 +195,16 @@ class TestAioLaw(unittest.TestCase):
                     audio = self.open_content("wav", b"RIFF" + struct.pack("<I", len(body)) + body)
                     self.assertEqual((2, case["nframes"]), (audio.get_sampwidth(), audio.get_nframes()))
                     self.assertEqual(self.pack(case["samples"]), audio.read())
+
+    # -----------------------------------------------------------------------
+
+    def test_wav_not_supported(self):
+        # The u-law and A-law codes are 8-bit ones
+        for tag in self.TAGS.values():
+            fmt = struct.pack("<HHIIHH", tag, 1, 16000, 32000, 2, 16)
+            body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", 4) + b"abcd"
+            with self.assertRaises(AudioIOError):
+                self.open_content("wav", b"RIFF" + struct.pack("<I", len(body)) + body)
 
     # -----------------------------------------------------------------------
 

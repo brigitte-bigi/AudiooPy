@@ -38,10 +38,13 @@ import math
 import os.path
 import statistics
 import struct
+import tempfile
 import unittest
+import wave
 
 import audioopy.audioop as audioop
 from audioopy.audioframes import AudioFrames
+from audioopy.audioframes import gcd
 
 REFERENCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "audioopreference.json")
 
@@ -202,6 +205,9 @@ class TestAudioopReference(ReferenceTestCase):
             factor = audioop.findfactor(self.pack(fragment, 2), self.pack(other, 2))
             self.assertAlmostEqual(expected, factor, places=9)
 
+    def test_findfactor_low_reference(self):
+        self.assertEqual(3., audioop.findfactor(self.pack([3, 0], 2), self.pack([1, 0], 2)))
+
     def test_findfactor_null_reference(self):
         self.assertTrue(math.isnan(audioop.findfactor(self.pack([1, 2], 2), self.pack([0, 0], 2))))
 
@@ -213,6 +219,21 @@ class TestAudioopReference(ReferenceTestCase):
                 self.assertAlmostEqual(expected_factor, factor, places=9)
         self.assert_no_difference()
 
+    # The results of audioop for short fragments: same lengths, equal errors, low volumes
+    FINDFIT = (([5, 7, 9], [1], 0, 5.), ([3, 0, 7, 1], [1, 0], 0, 3.), ([2, 4, 6], [1, 2, 3], 0, 2.),
+               ([2, 4, 7], [1, 2, 3], 0, 31. / 14.), ([9, 1, 8, 2, 9, 9, 1], [2, 5, 1], 1, 44. / 30.))
+
+    def test_findfit_short_fragments(self):
+        for fragment, other, expected, expected_factor in self.FINDFIT:
+            offset, factor = audioop.findfit(self.pack(fragment, 2), self.pack(other, 2))
+            self.assertEqual(expected, offset)
+            self.assertAlmostEqual(expected_factor, factor, places=9)
+
+    def test_findfit_null_reference(self):
+        offset, factor = audioop.findfit(self.pack([1, 5, 2, 7], 2), self.pack([0, 0], 2))
+        self.assertEqual(0, offset)
+        self.assertTrue(math.isnan(factor))
+
     def test_findfit_silence(self):
         # The search stops if the fragment starts with a silence
         other = self.pack([1, 2], 2)
@@ -223,6 +244,11 @@ class TestAudioopReference(ReferenceTestCase):
         for fragment, length, expected in self.reference["findmax"]:
             self.compare(expected, audioop.findmax(self.pack(fragment, 2), length), fragment, length)
         self.assert_no_difference()
+
+    def test_findmax_equal_volumes(self):
+        # The first one is returned
+        self.assertEqual(0, audioop.findmax(self.pack([5, 5, 5, 5], 2), 2))
+        self.assertEqual(0, audioop.findmax(self.pack([3, -3, 3], 2), 1))
 
     def test_findmax_null_length(self):
         self.assertEqual(0, audioop.findmax(self.pack([1, 2, 3], 2), 0))
@@ -312,6 +338,15 @@ class TestAudioopReference(ReferenceTestCase):
 
     def test_ratecv_stereo(self):
         self.compare_ratecv(2)
+
+    def test_ratecv_default_weights(self):
+        samples = self.pack([0, 1000, -2000, 3000, -4000, 5000], 2)
+        for in_rate, out_rate, expected in (
+                (2, 1, [0, -2000, -4000]),
+                (1, 1, [0, 1000, -2000, 3000, -4000, 5000]),
+                (1, 2, [0, 500, 1000, -500, -2000, 500, 3000, -500, -4000, 500, 5000])):
+            frames = audioop.ratecv(samples, 2, 1, in_rate, out_rate, None)[0]
+            self.assertEqual(expected, list(self.unpack(frames, 2)))
 
     # -----------------------------------------------------------------------
     # Codecs
@@ -415,13 +450,21 @@ class TestAudioopReference(ReferenceTestCase):
         with self.assertRaises(audioop.error):
             audioop.findmax(self.pack([1, 2], 2), 3)
 
+    def test_error_ratecv(self):
+        # in_rate, out_rate, weight_a, weight_b
+        for parameters in ((8000, 8000, 0, 0), (8000, 8000, 1, -1),
+                           (0, 8000, 1, 0), (8000, 0, 1, 0), (-1, 8000, 1, 0)):
+            in_rate, out_rate, weight_a, weight_b = parameters
+            with self.assertRaises(audioop.error):
+                audioop.ratecv(self.pack([1, 2, 3], 2), 2, 1, in_rate, out_rate, None, weight_a, weight_b)
+
     def test_error_adpcm_state(self):
         for name in ("lin2adpcm", "adpcm2lin"):
             function = getattr(audioop, name)
             for state in ((0, 89), (0, -1), (32768, 0), (-32769, 0)):
                 with self.assertRaises(ValueError):
                     function(b"\x01\x00", 2, state)
-            for state in ([0, 0], (0,), (0, 0, 0), (0, 1.5), "state"):
+            for state in ([0, 0], (0,), (0, 0, 0), (0, 1.5), (1.5, 0), "state"):
                 with self.assertRaises(TypeError):
                     function(b"\x01\x00", 2, state)
             for state in ((32767, 88), (-32768, 0)):
@@ -513,11 +556,26 @@ class TestAudioFramesReference(ReferenceTestCase):
         audio = AudioFrames(self.pack([0, 62, 63, 64, 127, -63, -64, -128], 1), 1)
         self.assertEqual(5, audio.clip(0.5))
         self.assertEqual(2, audio.clip(1.))
+        self.assertEqual(audio.clip(0.5), audio.clip())
 
     def test_findfactor(self):
         for fragment, other, expected in self.reference["findfactor"]:
             factor = AudioFrames(self.pack(fragment, 2), 2).findfactor(AudioFrames(self.pack(other, 2), 2))
             self.assertAlmostEqual(expected, factor, places=9)
+        # The energy of the reference is 1
+        reference = AudioFrames(self.pack([1, 0], 2), 2)
+        self.assertEqual(3., AudioFrames(self.pack([3, 0], 2), 2).findfactor(reference))
+
+    def test_findfit_short_fragments(self):
+        for fragment, other, expected, expected_factor in TestAudioopReference.FINDFIT:
+            offset, factor = AudioFrames(self.pack(fragment, 2), 2).findfit(AudioFrames(self.pack(other, 2), 2))
+            self.assertEqual(expected, offset)
+            self.assertAlmostEqual(expected_factor, factor, places=9)
+
+    def test_findfit_without_result(self):
+        for fragment, other in (([1, 2], []), ([], [1]), ([1, 2], [1, 2, 3]), ([1, 2, 3], [0, 0])):
+            result = AudioFrames(self.pack(fragment, 2), 2).findfit(AudioFrames(self.pack(other, 2), 2))
+            self.assertEqual((0, 0.), result)
 
     def test_findfit(self):
         for fragment, other, (expected, expected_factor) in self.reference["findfit"]:
@@ -532,6 +590,10 @@ class TestAudioFramesReference(ReferenceTestCase):
         for samples, expected in (([0, 0, 0, 100, 200, 0], (3, 100.)), ([5, 1, 0, 0, 100, 200], (4, 100.)),
                                   ([0, 0, 0, 0], (0, 0.))):
             self.assertEqual(expected, AudioFrames(self.pack(samples, 2), 2).findfit(other))
+
+    def test_findmax_equal_volumes(self):
+        self.assertEqual(0, AudioFrames(self.pack([5, 5, 5, 5], 2), 2).findmax(2))
+        self.assertEqual(0, AudioFrames(self.pack([3, -3, 3], 2), 2).findmax(1))
 
     def test_findmax(self):
         for fragment, length, expected in self.reference["findmax"]:
@@ -639,6 +701,14 @@ class TestAudioFramesReference(ReferenceTestCase):
                 frames = AudioFrames(self.pack(samples, width), width).resample(16000 * step, 16000)
                 self.assert_averages(samples, step, self.unpack(frames, width))
 
+    def test_resample_average_incomplete_group(self):
+        # The last group has not enough samples, but all of them have the same value
+        for step in (2, 3, 6):
+            for nb_samples in range(1, step):
+                samples = [3] * step + [30] * nb_samples
+                frames = AudioFrames(self.pack(samples, 2), 2).resample(16000 * step, 16000)
+                self.assertEqual([3, 30], self.unpack(frames, 2))
+
     def test_resample_average_stereo(self):
         for width in (1, 2, 4):
             samples = self.reference["signals"][str(width)]["random"]
@@ -706,6 +776,42 @@ class TestAudioFramesReference(ReferenceTestCase):
             frames, new_state = AudioFrames(codes, 1).adpcm2lin(2, state)
             self.compare((expected, tuple(expected_state)), (self.unpack(frames, 2), new_state), state)
         self.assert_no_difference()
+
+    def test_adpcm2lin_index_out_of_range(self):
+        # The highest index of the steps is 88
+        for index in (89, 200):
+            self.assertEqual(AudioFrames(b"\x77\x1f", 1).adpcm2lin(2, (0, 88)),
+                             AudioFrames(b"\x77\x1f", 1).adpcm2lin(2, (0, index)))
+
+    def test_default_sample_width(self):
+        # The codes are decoded to 16-bit samples
+        for name in ("ulaw2lin", "alaw2lin", "adpcm2lin"):
+            codes = AudioFrames(bytes(range(256)), 1)
+            self.assertEqual(getattr(codes, name)(2), getattr(codes, name)())
+
+    # -----------------------------------------------------------------------
+    # Files and rates
+    # -----------------------------------------------------------------------
+
+    def test_save(self):
+        # The 8-bit samples are unsigned in a WAV file
+        with tempfile.TemporaryDirectory() as directory:
+            filename = os.path.join(directory, "saved.wav")
+            for width in (1, 2, 4):
+                samples = [0, 100, -100, 127, -128, 1]
+                AudioFrames(self.pack(samples, width), width, 2).save(filename, 16000)
+                with wave.open(filename, "rb") as fp:
+                    self.assertEqual((2, width, 16000, 3), fp.getparams()[:4])
+                    frames = fp.readframes(3)
+                if width == 1:
+                    self.assertEqual([sample + 128 for sample in samples], list(frames))
+                else:
+                    self.assertEqual(self.pack(samples, width), frames)
+
+    def test_gcd(self):
+        for a in (1, 7, 8000, 11025, 16000, 22050, 44100, 48000):
+            for b in (1, 3, 8000, 16000, 44100, 44101):
+                self.assertEqual(math.gcd(a, b), gcd(a, b))
 
 # ---------------------------------------------------------------------------
 

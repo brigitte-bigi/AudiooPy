@@ -205,6 +205,8 @@ class _AiffFile:
         frame_bytes = self._nchannels * self._sampwidth
         self._fp.seek(self._data_offset + self._pos * frame_bytes)
         data = self._fp.read(nframes * frame_bytes)
+        # The last sample is ignored if some of its bytes are missing in the file
+        data = data[:(len(data) // self._sampwidth) * self._sampwidth]
         self._pos += nframes
         if self._sampwidth > 1 and not self._little_endian:
             data = _byteswap(data, self._sampwidth)
@@ -292,8 +294,8 @@ class AiffIO(AudioPCM):
         """
         if self._audio_fp is not None:
             self.rewind()
-            frames = self._audio_fp.readframes(self._audio_fp.getnframes())
-            # readframes returns LE bytes; swap back to BE for AIFF
+            frames = self.read()
+            # read returns LE bytes; swap back to BE for AIFF
             if self._audio_fp.getsampwidth() > 1:
                 frames = _byteswap(frames, self._audio_fp.getsampwidth())
             self._write_aiff(filename, frames)

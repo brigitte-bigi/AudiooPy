@@ -131,6 +131,35 @@ class TestAio24Bits(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_read_one_by_one(self):
+        for case in self.reference:
+            audio = self.open_case(case)
+            frames = [audio.read_frames(1) for i in range(case["nframes"])]
+            self.assertEqual(self.pack(case["samples"]), b"".join(frames))
+            self.assertEqual(b"", audio.read_frames(1))
+
+    # -----------------------------------------------------------------------
+
+    def test_incomplete_files(self):
+        # Only the frames with all their bytes are read
+        for case in self.reference:
+            filename = os.path.join(self._directory.name, "incomplete." + self.EXTENSIONS[case["format"]])
+            content = bytes.fromhex(case["content"])
+            data_size = len(case["samples"]) * 3
+            if case["format"] in ("aiff", "aifc") and data_size % 2 == 1:
+                # A byte is added after the samples because their size is odd
+                content = content[:-1]
+            frame_size = case["nchannels"] * 3
+            for nb_bytes in range(1, data_size + 1):
+                with open(filename, "wb") as fp:
+                    fp.write(content[:-nb_bytes])
+                nb_frames = (data_size - nb_bytes) // frame_size
+                audio = audioopy.aio.open(filename)
+                self.assertEqual(self.pack(case["samples"][:nb_frames * case["nchannels"]]), audio.read())
+                audio.close()
+
+    # -----------------------------------------------------------------------
+
     def test_extract_channels(self):
         for case in self.reference:
             audio = self.open_case(case)

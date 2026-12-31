@@ -82,6 +82,16 @@ class TestChannelFramesSilence(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_silence_of_one_sample(self):
+        frames = ChannelFrames()
+        self.assertEqual(b"", frames.get_frames())
+        frames.set_frames(pack([1, 2], 2))
+        self.assertTrue(frames.append_silence(1))
+        self.assertTrue(frames.prepend_silence(1))
+        self.assertEqual(pack([0, 1, 2, 0], 2), frames.get_frames())
+
+    # -----------------------------------------------------------------------
+
     def test_no_silence(self):
         frames = ChannelFrames(pack([1, 2], 2))
         for nb_frames in (0, -1, 0.9):

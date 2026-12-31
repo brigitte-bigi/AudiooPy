@@ -279,6 +279,9 @@ class AudioPCM(object):
     def read_frames(self, nframes):
         """Read n frames from the audio file.
 
+        If the end of the file is missing, only the frames with a sample for
+        each channel are returned.
+
         :param nframes: (int) the number of frames to read
         :return: (str) frames
 
@@ -286,7 +289,12 @@ class AudioPCM(object):
         if self._audio_fp is None:
             raise AudioError
 
-        return self._audio_fp.readframes(nframes)
+        frames = self._audio_fp.readframes(nframes)
+        frame_size = self.get_nchannels() * self.get_sampwidth()
+        if frame_size == 0:
+            return frames
+
+        return frames[:(len(frames) // frame_size) * frame_size]
 
     # ----------------------------------------------------------------------
 

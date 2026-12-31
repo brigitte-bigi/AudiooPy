@@ -149,6 +149,47 @@ class TestSphereIO(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_read_one_by_one(self):
+        for case in self.reference:
+            audio = self.open_case(case)
+            frames = [audio.read_frames(1) for i in range(case["nframes"])]
+            self.assertEqual(self.pack(case, case["samples"]), b"".join(frames))
+            self.assertEqual(b"", audio.read_frames(1))
+
+    # -----------------------------------------------------------------------
+
+    def test_seek_out_of_range(self):
+        # The last valid position is the end of the file
+        for case in self.reference:
+            audio = self.open_case(case)
+            audio.seek(case["nframes"])
+            self.assertEqual(b"", audio.read_frames(1))
+            audio.seek(2)
+            for position in (-1, case["nframes"] + 1):
+                with self.assertRaises(Exception) as context:
+                    audio.seek(position)
+                self.assertIn("not in range", str(context.exception))
+                self.assertEqual(2, audio.tell())
+
+    # -----------------------------------------------------------------------
+
+    def test_incomplete_files(self):
+        # Only the frames with all their bytes are read
+        for case in self.reference:
+            filename = os.path.join(self._directory.name, "incomplete.sph")
+            content = bytes.fromhex(case["content"])
+            data_size = len(case["samples"]) * case["bits"] // 8
+            frame_size = case["nchannels"] * case["bits"] // 8
+            for nb_bytes in range(1, data_size + 1):
+                with open(filename, "wb") as fp:
+                    fp.write(content[:-nb_bytes])
+                nb_frames = (data_size - nb_bytes) // frame_size
+                audio = audioopy.aio.open(filename)
+                self.assertEqual(self.pack(case, case["samples"][:nb_frames * case["nchannels"]]), audio.read())
+                audio.close()
+
+    # -----------------------------------------------------------------------
+
     def test_extract_channels(self):
         for case in self.reference:
             audio = self.open_case(case)
@@ -188,6 +229,19 @@ class TestSphereIO(unittest.TestCase):
         # The frame rate can be a real number
         audio = self.open_content(self.change_header(case, b"sample_rate -i 16000", b"sample_rate -r 16000.0"))
         self.assertEqual(16000, audio.get_framerate())
+
+    # -----------------------------------------------------------------------
+
+    def test_sample_count(self):
+        # The number of samples is the one of the header, or the one of the file if it is missing
+        for case in self.reference:
+            if case["tool"] == "sox":
+                field = b"sample_count -i %d\n" % case["nframes"]
+                audio = self.open_content(self.change_header(case, field, b""))
+                self.assertEqual(case["nframes"], audio.get_nframes())
+                audio = self.open_content(self.change_header(case, field, b"sample_count -i 5\n"))
+                self.assertEqual(5, audio.get_nframes())
+                self.assertEqual(self.pack(case, case["samples"][:5 * case["nchannels"]]), audio.read())
 
     # -----------------------------------------------------------------------
 
