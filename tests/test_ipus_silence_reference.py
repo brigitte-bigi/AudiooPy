@@ -146,6 +146,90 @@ class TestSilencesBoundaries(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_refine_default_values(self):
+        # The window is 5 ms, for the end of a silence, and the slope is not followed
+        silences = ChannelSilences(self._channel, 0.01)
+        self.assertLessEqual(abs(self.SOUND_BEGIN - silences.refine(8100, 200)), 80)
+        channel = self.create_slope_channel(8000, 16000, 0.06)
+        silences = ChannelSilences(channel, 0.01)
+        self.assertEqual(silences.refine(8400, 1000, 0.005, 1, 0.), silences.refine(8400, 1000))
+
+    # -----------------------------------------------------------------------
+
+    def test_refine_near_the_bounds_of_the_channel(self):
+        # The volume is rising from the beginning, and it is falling until the end
+        samples = [10 + i for i in range(800)]
+        samples = [s if i % 2 == 0 else -s for i, s in enumerate(samples)]
+        samples = samples + [8000, -8000] * 4000 + samples[::-1]
+        channel = Channel(self.FRAMERATE, 2, struct.pack("<%dh" % len(samples), *samples))
+        silences = ChannelSilences(channel, 0.01, 0.005)
+        # The precision is the one of the window: 80 frames
+        self.assertIn(silences.refine(800, 3000, 0.005, 1, 0.1), (0, 80))
+        self.assertIn(silences.refine(8800, 3000, 0.005, -1, 0.1), (9520, 9600))
+
+    # -----------------------------------------------------------------------
+
+    def test_shift_without_filter(self):
+        # The threshold is the one of the search, or it is estimated if the silences are assigned
+        begin, end = 8000, 16000
+        channel = self.create_slope_channel(begin, end, 0.025)
+        silences = ChannelSilences(channel, 0.01, 0.005)
+        silences.search_silences(threshold=1000)
+        tracks = silences.extract_tracks(0.1, 0.1, 0.1)
+        self.assertEqual(1, len(tracks))
+        self.assertLessEqual(abs(end - tracks[0][1]), 0.005 * self.FRAMERATE)
+        silences = ChannelSilences(channel, 0.01, 0.005)
+        silences.set_silences([(0, begin + 240), (end - 240, 24000)])
+        tracks = silences.extract_tracks(0.1, 0.1, 0.1)
+        self.assertEqual(1, len(tracks))
+        self.assertLessEqual(abs(begin - tracks[0][0]), 0.005 * self.FRAMERATE)
+        self.assertLessEqual(abs(end - tracks[0][1]), 0.005 * self.FRAMERATE)
+
+    # -----------------------------------------------------------------------
+
+    def test_filter_silences_with_a_low_threshold(self):
+        # The silence stops when the noise begins, even if the volume of the noise is very low
+        samples = [0] * 8000 + [20, -20] * 4000 + [8000, -8000] * 4000
+        channel = Channel(self.FRAMERATE, 2, struct.pack("<%dh" % len(samples), *samples))
+        silences = ChannelSilences(channel, 0.01, 0.005)
+        silences.set_silences([(0, 8100)])
+        self.assertEqual(1, silences.filter_silences(1, 0.25))
+        self.assertLessEqual(abs(8000 - silences[0][1]), 80)
+
+    # -----------------------------------------------------------------------
+
+    def test_automatic_threshold(self):
+        # The threshold is between the volume of the noise and the one of the sound, even if the sound is low
+        for noise, sound in ((0, 500), (20, 4000), (300, 20000), (5, 200), (20, 60)):
+            samples = [noise, -noise] * 8000 + [sound, -sound] * 6000 + [noise, -noise] * 8000
+            channel = Channel(self.FRAMERATE, 2, struct.pack("<%dh" % len(samples), *samples))
+            silences = ChannelSilences(channel)
+            threshold = silences.search_silences()
+            self.assertGreater(threshold, noise)
+            self.assertLess(threshold, sound)
+            self.assertEqual(threshold, silences.fix_threshold_vol())
+            silences.filter_silences(threshold)
+            self.assertEqual([(16000, 28000)], silences.extract_tracks(0.3, 0., 0.))
+
+    # -----------------------------------------------------------------------
+
+    def test_automatic_threshold_of_a_silence(self):
+        self.assertEqual(1, ChannelSilences(Channel(16000, 2, bytes(32000))).fix_threshold_vol())
+
+    # -----------------------------------------------------------------------
+
+    def test_default_values(self):
+        silences = ChannelSilences(self._channel)
+        self.assertEqual(0.01, silences.get_win_length())
+        self.assertEqual(0.005, silences.get_vagueness())
+        self.assertEqual(150, len(silences.get_volstats()))
+        silences = ChannelSilences(None)
+        self.assertIsNone(silences.get_channel())
+        self.assertIsNone(silences.get_volstats())
+        self.assertEqual([], list(silences))
+
+    # -----------------------------------------------------------------------
+
     def test_vagueness_is_lower_than_the_window(self):
         silences = ChannelSilences(self._channel, 0.02, 0.02)
         silences.set_win_length(0.005)
@@ -155,7 +239,7 @@ class TestSilencesBoundaries(unittest.TestCase):
 
     def test_set_silences_invalid_type(self):
         silences = ChannelSilences(self._channel)
-        for invalid in (5, 2.5, None):
+        for invalid in (5, 2.5, None, ("a", 1), (1, "a"), (1, 2, 3)):
             with self.assertRaises(TypeError):
                 silences.set_silences([invalid])
 
@@ -203,6 +287,37 @@ class TestSilencesFromTracks(unittest.TestCase):
         result = self.filter([(0, 8000), (24000, 32000), (48000, 56000), (60800, 80000)])
         self.assertIn(result, ([(0, 8000), (24000, 32000), (48000, 56000), (60800, 80000)],
                                [(0, 8000), (24000, 32000), (48000, 80000)]))
+
+    # -----------------------------------------------------------------------
+
+    def test_tracks_at_the_bounds_of_the_channel(self):
+        # There is no silence before the first track, nor after the last one
+        silences = [(8000, 16000), (24000, 32000), (40000, 48000)]
+        self.assertEqual(silences, self.filter(silences))
+
+    # -----------------------------------------------------------------------
+
+    def test_default_minimum_durations(self):
+        # Tracks: 0.6 seconds. Silences: 0.250 seconds.
+        self._silences.set_silences([(0, 8000), (12720, 24000), (29600, 40000), (64000, 80000)])
+        self._silences.filter_silences_from_tracks()
+        self.assertEqual([(0, 24000), (29600, 40000), (64000, 80000)], list(self._silences))
+        self._silences.set_silences([(0, 1600), (8000, 10400), (24000, 26000), (40000, 48000)])
+        self.assertEqual(2, self._silences.filter_silences(5))
+        self.assertEqual([(8000, 10400), (40000, 48000)], list(self._silences))
+
+    # -----------------------------------------------------------------------
+
+    def test_minimum_duration_of_the_tracks(self):
+        # The first, the second and the last tracks have the minimum duration, i.e. 4800 frames
+        self._silences.set_silences([(4800, 8000), (12800, 16000), (20799, 75200)])
+        self.assertEqual([(0, 4800), (8000, 12800), (75200, 80000)], self._silences.extract_tracks(0.6, 0., 0.))
+
+    # -----------------------------------------------------------------------
+
+    def test_no_silence_with_the_lowest_volume(self):
+        silences = ChannelSilences(Channel(8000, 2, b"\x01\x00\xff\xff" * 4000))
+        self.assertEqual([(0, 8000)], silences.extract_tracks(0.6, 0., 0.))
 
     # -----------------------------------------------------------------------
 

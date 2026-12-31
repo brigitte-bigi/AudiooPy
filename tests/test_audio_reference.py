@@ -117,6 +117,13 @@ class TestAudioPCMReference(unittest.TestCase):
                     self.assertEqual(width, channel.get_sampwidth())
                     self.assertEqual(22050, channel.get_framerate())
 
+    def test_extract_channel_default_index(self):
+        # The first channel is extracted
+        expected = self.create_channels(2)
+        audio = self.open_audio(expected)
+        audio.extract_channel()
+        self.assertEqual(expected[0], self.get_samples(audio.get_channel(0)))
+
     def test_extract_channel_any_position(self):
         expected = self.create_channels(2)
         audio = self.open_audio(expected)

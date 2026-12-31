@@ -231,7 +231,7 @@ class TestSilences(unittest.TestCase):
     def test_fix_threshold_vol(self):
         silences = ChannelSilences(self.channel, win_len=0.020, vagueness=0.005)
         threshold = silences.fix_threshold_vol()
-        self.assertEqual(376, threshold)
+        self.assertEqual(201, threshold)
 
     # -----------------------------------------------------------------------
 
@@ -242,8 +242,8 @@ class TestSilences(unittest.TestCase):
         self.assertEqual(th, threshold)
         # we have to found 2 silences: at the beginning and at the end
         self.assertEqual(2, len(silences))
-        self.assertEqual((0, 2240), silences[0])
-        self.assertEqual((5600, 8000), silences[1])
+        self.assertEqual((0, 2080), silences[0])
+        self.assertEqual((5760, 8000), silences[1])
 
     # -----------------------------------------------------------------------
 
@@ -253,7 +253,7 @@ class TestSilences(unittest.TestCase):
         self.assertEqual(2, len(silences))
         tracks = silences.extract_tracks(min_track_dur=0.2, shift_dur_start=0., shift_dur_end=0.)
         self.assertEqual(1, len(tracks))
-        self.assertEqual((2240, 5600), tracks[0])
+        self.assertEqual((2080, 5760), tracks[0])
 
 # ---------------------------------------------------------------------------
 
@@ -277,17 +277,23 @@ class TestIntegrationSilences(unittest.TestCase):
 
         # Search for all the silences, comparing each rms to an automatically estimated threshold
         threshold = channel_silences.search_silences()
-        expected_silences = [(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672.0)]
+        expected_silences = [
+            (0, 26560), (64000, 65280), (72320, 102080), (128960, 131840), (157120, 182720),
+            (196480, 197440), (210880, 214080), (228480, 229440), (234880, 241600),
+            (242240, 243520), (244160, 252480), (253120, 254080), (254720, 284672)]
         self.assertEqual(list(channel_silences), expected_silences)
 
         # Keep only silences during more than a given duration
         channel_silences.filter_silences(threshold // 2, 0.250)
-        expected_silences = [(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672.0)]
+        expected_silences = [
+            (0, 26960), (72880, 102320), (157280, 182240), (235760, 241120), (245120, 252720),
+            (255360, 284672)]
         self.assertEqual(list(channel_silences), expected_silences)
 
         # Get the (from_pos, to_pos) of the tracks during more than a given duration
         tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
-        expected_tracks = [(26720, 72320), (102080, 152240), (182720, 231600)]
+        expected_tracks = [
+            (26640, 73200), (102240, 157520), (181920, 236080)]
         self.assertEqual(list(tracks), expected_tracks)
 
     def test_full_tracks_detection_sample_2(self):
@@ -297,29 +303,32 @@ class TestIntegrationSilences(unittest.TestCase):
         # Search for all the silences, comparing each rms to an automatically estimated threshold
         threshold = channel_silences.search_silences()
         expected_silences = [
-            (0, 64386), (66150, 110250), (150822, 153468), (156996, 161406), (169344, 173754),
-            (177282, 180810), (187866, 192276), (195804, 198450), (201978, 214326), (216972, 224028),
-            (232848, 239022), (244314, 252252), (267246, 270774), (274302, 280476), (288414, 292824),
-            (297234, 303408), (309582, 313110), (340452, 344862), (358092, 365148), (369558, 404838),
-            (415422, 418068), (424242, 427770), (431298, 433944), (437472, 441000), (444528, 447174),
-            (451584, 454230), (463932, 466578), (478926, 482454), (485982, 491274), (496566, 500094),
-            (523908, 553014), (578592, 583002), (591822, 595350), (600642, 613872), (620928, 625338),
-            (633276, 635922), (657090, 732060), (735588, 739116), (747936, 754992), (756756, 759402),
-            (769986, 779688), (791154, 793800), (807030, 811440), (818496, 823788), (832608, 837018),
-            (838782, 844956), (852894, 857304), (859950, 864360), (866124, 870534), (874062, 941408.0)]
+            (0, 64386), (68796, 110250), (150822, 153468), (156996, 161406), (169344, 173754),
+            (177282, 180810), (187866, 192276), (195804, 198450), (201978, 214326),
+            (217854, 222264), (232848, 239022), (244314, 252252), (267246, 270774),
+            (274302, 280476), (288414, 292824), (297234, 303408), (309582, 313110),
+            (340452, 344862), (358092, 365148), (369558, 404838), (415422, 418068),
+            (424242, 427770), (437472, 441000), (444528, 447174), (451584, 454230),
+            (463932, 466578), (478926, 482454), (485982, 491274), (496566, 500094),
+            (523908, 553014), (578592, 583002), (591822, 595350), (600642, 613872),
+            (620928, 625338), (633276, 635922), (657090, 732060), (735588, 739116),
+            (747936, 754992), (756756, 759402), (769986, 779688), (791154, 793800),
+            (807030, 811440), (818496, 823788), (832608, 837018), (838782, 844956),
+            (852894, 857304), (859950, 864360), (866124, 870534), (874062, 941408)]
         self.assertEqual(list(channel_silences), expected_silences)
 
         # Keep only silences during more than a given duration
         channel_silences.filter_silences(threshold // 2, 0.200)
         expected_silences = [
-            (0, 65263), (69007, 111127), (202855, 213003), (370435, 406155), (525445, 554111),
-            (601299, 614529), (658187, 732497), (771083, 780565), (874719, 941408.0)]
+            (0, 65263), (71653, 111127), (203075, 213003), (370435, 406155), (525445, 554111),
+            (601299, 614529), (658407, 732497), (771083, 780565), (874719, 941408)]
         self.assertEqual(list(channel_silences), expected_silences)
 
         # Get the (from_pos, to_pos) of the tracks during more than a given duration
         tracks = channel_silences.extract_tracks(0.300, 0.02, 0.02)
-        expected_tracks = [(110465, 203293), (212121, 371313), (405273, 526323), (553229, 602177),
-                           (614307, 659069), (731615, 771961), (780123, 875597)]
+        expected_tracks = [
+            (110465, 203733), (212561, 371313), (405273, 526323), (553229, 602177),
+            (614307, 659285), (731615, 771961), (780123, 875597)]
         self.assertEqual(list(tracks), expected_tracks)
 
 # ---------------------------------------------------------------------------

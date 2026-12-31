@@ -33,10 +33,12 @@
 
 """
 
+import os
 import random
 import struct
 import unittest
 
+import audioopy.aio
 from audioopy.channel import Channel
 from audioopy.ipus import SearchForIPUs
 
@@ -175,6 +177,90 @@ class TestSearchForIPUsReference(unittest.TestCase):
 
     # -----------------------------------------------------------------------
 
+    def test_silence_with_the_shifts(self):
+        # The minimum duration is the one of the silence between the shifted boundaries.
+        # The maximum shifts are not reducing a silence between two sounds without slope.
+        channel, sounds = self.create_channel((0.5, 1., 0.3, 1., 0.5))
+        for shift_start, shift_end in ((0.02, 0.02), (0.1, 0.), (0., 0.1), (0.1, 0.1)):
+            searcher = SearchForIPUs(channel)
+            searcher.set_shift_start(shift_start)
+            searcher.set_shift_end(shift_end)
+            self.check_tracks(sounds, searcher.get_tracks(), 80)
+        # A silence of 200 ms is too short, except if the tracks are systematically reduced
+        channel, sounds = self.create_channel((0.5, 1., 0.2, 1., 0.5))
+        merged = [(sounds[0][0], sounds[1][1])]
+        searcher = SearchForIPUs(channel)
+        self.check_tracks(merged, searcher.get_tracks(), 80)
+        searcher.set_shift_start(-0.05)
+        searcher.set_shift_end(-0.05)
+        reduced = [(start + 800, end - 800) for start, end in sounds]
+        self.check_tracks(reduced, searcher.get_tracks(), 80)
+
+    # -----------------------------------------------------------------------
+
+    def test_silence_reduced_by_the_shifts(self):
+        # In this recording, a silence of 300 ms is reduced to 275 ms with shifts of 20 ms, and to 245 ms
+        # with shifts of 50 ms. It is removed only if the remaining duration is lower than the minimum.
+        filename = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "F_F_B003_P8.wav")
+        audio = audioopy.aio.open(filename)
+        audio.extract_channel(0)
+        audio.close()
+        for min_sil, shift, expected in ((0.2, 0.02, 1), (0.2, 0.05, 1), (0.25, 0.02, 1), (0.25, 0.05, 0)):
+            searcher = SearchForIPUs(audio[0])
+            searcher.set_min_sil(min_sil)
+            searcher.set_shift_start(shift)
+            searcher.set_shift_end(shift)
+            tracks = searcher.get_tracks(time_domain=True)
+            silences = [(tracks[i - 1][1], tracks[i][0]) for i in range(1, len(tracks))]
+            self.assertEqual(expected, len([1 for start, end in silences if start < 13.8 < end]))
+            for start, end in silences:
+                self.assertGreaterEqual(end - start, min_sil)
+
+    # -----------------------------------------------------------------------
+
+    def test_shift_out_of_range(self):
+        # The limits are the minimum durations of an IPU and of a silence, and they are excluded
+        searcher = SearchForIPUs(self.create_channel((0.5, 1., 0.5))[0])
+        for shift in (-0.3, 0.25):
+            searcher.set_shift_start(shift)
+            searcher.set_shift_end(shift)
+            self.assertEqual((0.02, 0.02), (searcher.get_shift_start(), searcher.get_shift_end()))
+
+    # -----------------------------------------------------------------------
+
+    def test_track_with_the_maximum_duration(self):
+        # The duration of the track is exactly the maximum one: it is not segmented
+        channel, sounds = self.create_channel((0.5, 1., 0.2, 1., 0.5))
+        searcher = self.create_searcher(channel)
+        searcher.set_max_ipu(2.2)
+        self.assertEqual([(sounds[0][0], sounds[1][1])], searcher.get_tracks())
+
+    # -----------------------------------------------------------------------
+
+    def test_maximum_number_of_iterations(self):
+        # The minimum duration is 250 ms, then it is reduced 19 times by 5 ms: the last one is 155 ms
+        for duration, is_segmented in ((0.1575, True), (0.1525, False)):
+            channel, sounds = self.create_channel((0.5, 1., duration, 1., 0.5))
+            searcher = self.create_searcher(channel, 0.005)
+            searcher.set_max_ipu(1.5)
+            expected = sounds if is_segmented is True else [(sounds[0][0], sounds[1][1])]
+            self.check_tracks(expected, searcher.get_tracks(), 80)
+
+    # -----------------------------------------------------------------------
+
+    def test_track_data_out_of_range(self):
+        # The channel has 8000 frames. A position is accepted if it is 10 frames after the end, at most.
+        searcher = SearchForIPUs(Channel(16000, 2, bytes(16000)))
+        for position in (8000, 8001, 8010):
+            self.assertEqual([b""], list(searcher.get_track_data([(position, 8020)])))
+        with self.assertRaises(ValueError):
+            list(searcher.get_track_data([(8011, 8020)]))
+        for track in (("a", 1), (1, "a"), (1, 2, 3)):
+            with self.assertRaises(TypeError):
+                list(searcher.get_track_data([track]))
+
+    # -----------------------------------------------------------------------
+
     def test_time_domain_and_data(self):
         channel, sounds = self.create_channel((0.5, 1., 0.5, 1.2, 0.5))
         searcher = self.create_searcher(channel)
@@ -183,6 +269,23 @@ class TestSearchForIPUsReference(unittest.TestCase):
         frames = channel.get_frames(channel.get_nframes())
         expected = [frames[2 * begin:2 * end] for begin, end in sounds]
         self.assertEqual(expected, list(searcher.get_track_data(searcher.get_tracks())))
+
+    # -----------------------------------------------------------------------
+
+    def test_boundaries_of_a_recording(self):
+        # The boundaries were fixed manually with Praat. The speech must not be reduced: it is
+        # better if a track starts too early, or stops too late. The intensity of the last IPU
+        # is very low from this end until 15.159.
+        ipus = ((1.687, 4.550), (6.696, 9.511), (11.437, 14.708))
+        filename = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "oriana1.wav")
+        audio = audioopy.aio.open(filename)
+        audio.extract_channel(0)
+        audio.close()
+        tracks = SearchForIPUs(audio[0]).get_tracks(time_domain=True)
+        self.assertEqual(len(ipus), len(tracks))
+        for (ipu_start, ipu_end), (start, end) in zip(ipus, tracks):
+            self.assertLessEqual(start, ipu_start)
+            self.assertGreaterEqual(end, ipu_end)
 
     # -----------------------------------------------------------------------
 

@@ -345,8 +345,8 @@ class ChannelSilences(object):
         # Several alternatives in case the audio is not as good as expected -
         # - a too low volume or some outliers make the coeff var very high, or
         # the general case.
-        # The estimators below expect the coefficient of variation divided by 10000.
-        vcvar = 1.5 * (vvar / 10000.)
+        # The coefficient of variation is a percentage.
+        vcvar = 1.5 * vvar
         if vmedian > vmean:
             # often means a lot of low volume values and some very high
             median_index = 0.55 * len(volumes)
@@ -497,6 +497,34 @@ class ChannelSilences(object):
         to_pos = self._channel.get_nframes()
         if to_pos > prev_track_end:
             filtered_sil.append((int(prev_track_end), int(to_pos)))
+
+        self.__silences = filtered_sil
+
+    # -----------------------------------------------------------------------
+
+    def _filter_shifted_silences(self, min_sil_dur: float, shift_dur_start: float, shift_dur_end: float) -> None:
+        """Remove the silences which are too short between the shifted tracks.
+
+        The boundaries of the silences are not changed: they are shifted by
+        extract_tracks(), with the same shift durations.
+
+        :param min_sil_dur: (float) Minimum silence duration in seconds
+        :param shift_dur_start: (float) The maximum time to remove to the start bound of a track
+        :param shift_dur_end: (float) The maximum time to add to the end boundary of a track
+
+        """
+        filtered_sil = list()
+        for (from_pos, to_pos) in self.__silences:
+            shift_from_pos = from_pos
+            shift_to_pos = to_pos
+            # There's no track before the beginning nor after the end of the channel
+            if from_pos > 0:
+                shift_from_pos = self.__shift_bound(from_pos, shift_dur_end, direction=-1)
+            if to_pos < self._channel.get_nframes():
+                shift_to_pos = self.__shift_bound(to_pos, shift_dur_start, direction=1)
+            duration = float(shift_to_pos - shift_from_pos) / float(self._channel.get_framerate())
+            if duration >= min_sil_dur:
+                filtered_sil.append((from_pos, to_pos))
 
         self.__silences = filtered_sil
 

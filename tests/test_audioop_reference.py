@@ -529,6 +529,31 @@ class TestAudioFramesReference(ReferenceTestCase):
     def test_maxpp(self):
         self.compare_values("maxpp", "maxpp")
 
+    def test_first_extreme_value(self):
+        # The first extreme value is not compared to 0. The expected values are the ones of audioop.
+        for width in (1, 2, 4):
+            for samples, maxpp, avgpp in (([100, 120, 110, 120, 110], 10, 10),
+                                          ([-100, -120, -110, -120, -110], 10, 10),
+                                          ([100, 120, 110], 0, 0), ([5, 9], 0, 0),
+                                          ([0, 100, -100, 50, 60, 40], 200, 180)):
+                audio = AudioFrames(self.pack(samples, width), width)
+                self.assertEqual(maxpp, audio.maxpp())
+                self.assertEqual(avgpp, audio.avgpp())
+
+    def test_ratecv_state(self):
+        # The expected values are the ones of audioop, with the same state and weights
+        for width in (1, 2, 4):
+            audio = AudioFrames(self.pack([100, 60, 20, -40], width), width)
+            for in_rate, out_rate, expected in ((16000, 32000, [90, 82, 75, 61, 47, 25, 3]), (16000, 8000, [90, 47])):
+                frames = audio._ratecv(in_rate, out_rate, 4, 4, ((50, 80),), 1, 1)
+                self.assertEqual(expected, self.unpack(b"".join(frames), width))
+
+    def test_default_values(self):
+        # The default factor is 0.5, and the default frame rate is 16000 Hz
+        audio = AudioFrames(self.pack([0, 16000, 17000, -16000, -17000], 2), 2)
+        self.assertEqual(2. / 5., audio.clipping_rate())
+        self.assertEqual(self.pack([0, 16000, 17000, -16000, -17000], 2), audio.resample(16000))
+
     def test_get_sample(self):
         for width, samples in self.get_signals():
             audio = AudioFrames(self.pack(samples, width), width)

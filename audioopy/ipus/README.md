@@ -77,16 +77,16 @@ The ChannelSilences class is designed to detect and manage silences within an au
 >>> # Search for all the silences, comparing each rms to an automatically estimated threshold
 >>> threshold = channel_silences.search_silences()
 >>> print(list(channel_silences))
-[(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672)]
+[(0, 26560), (64000, 65280), (72320, 102080), (128960, 131840), (157120, 182720), (196480, 197440), (210880, 214080), (228480, 229440), (234880, 241600), (242240, 243520), (244160, 252480), (253120, 254080), (254720, 284672)]
 >>> # Keep only silences during more than a given duration
 >>> channel_silences.filter_silences(threshold // 2, 0.250)
-4
+6
 >>> print(list(channel_silences))
-[(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672)]
+[(0, 26960), (72880, 102320), (157280, 182240), (235760, 241120), (245120, 252720), (255360, 284672)]
 >>> # Get the (from_pos, to_pos) of the tracks during more than a given duration
 >>> tracks = channel_silences.extract_tracks(0.300, 0., 0.)
 >>> print(tracks)
-[(27040, 72000), (102400, 152000), (183040, 231520)]
+[(26960, 72880), (102320, 157280), (182240, 235760)]
 ```
 
 ### SearchForIPUs
@@ -119,14 +119,14 @@ It extends the ChannelSilences class and uses various parameters to identify and
 >>> # Get tracks in the time domain
 >>> tracks = search_ipus.get_tracks(time_domain=True)
 >>> print(tracks)
-[(1.67, 4.52), (6.38, 9.515), (11.42, 14.475)]
+[(1.665, 4.575), (6.39, 9.845), (11.37, 14.755)]
 >>> # Get frames of the second track, from its positions instead of its time values
 >>> tracks = search_ipus.get_tracks()
 >>> print(tracks[1])
-(102080, 152240)
+(102240, 157520)
 >>> frames = list(search_ipus.get_track_data([tracks[1]]))
 >>> print(len(frames[0]))
-100320
+110560
 ```
 
 ## References

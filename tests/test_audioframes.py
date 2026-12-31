@@ -1395,6 +1395,7 @@ class TestAudioFramesSpectral(unittest.TestCase):
     def test_pre_emphasis(self):
         self.assertEqual((4, 6, -1), self.get_samples(self.create_frames([4, 8, 3]).pre_emphasis(0.5)))
         self.assertEqual((4, 8, 3), self.get_samples(self.create_frames([4, 8, 3]).pre_emphasis(0)))
+        self.assertEqual((4, 4, -5), self.get_samples(self.create_frames([4, 8, 3]).pre_emphasis(1)))
         self.assertEqual((4,), self.get_samples(self.create_frames([4]).pre_emphasis()))
         self.assertEqual(b"", AudioFrames(b"").pre_emphasis())
         for sampwidth in (2, 4):
@@ -1432,6 +1433,7 @@ class TestAudioFramesSpectral(unittest.TestCase):
         frames = self.create_frames([100] * 5, 4).hamming()
         self.assert_values([8., 54., 100., 54., 8.], frames, 4)
         self.assertEqual((100,), self.get_samples(self.create_frames([100]).hamming()))
+        self.assertEqual((8, 8), self.get_samples(self.create_frames([100, 100]).hamming()))
         self.assertEqual(b"", AudioFrames(b"").hamming())
         with self.assertRaises(ChannelIndexError):
             AudioFrames(b"\x01\x00\x02\x00", 2, 2).hamming()

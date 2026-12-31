@@ -209,7 +209,7 @@ class TestSearchForIPUs(unittest.TestCase):
         searcher = SearchForIPUs(a1[0], win_len=0.05)
 
         tracks = searcher.get_tracks(time_domain=True)
-        expected_tracks = [(1.675, 4.5125), (6.3875, 9.5125), (11.425, 14.62)]
+        expected_tracks = [(1.5375, 4.5625), (6.3, 9.67), (11.3625, 14.7)]
         self.assertEqual(tracks, expected_tracks)
 
     def test_tracks_data(self):

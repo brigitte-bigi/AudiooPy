@@ -386,6 +386,8 @@ class TestAioHeaders(AioTestCase):
             with open(filename, "rb") as fp:
                 content = fp.read()
             self.assertEqual(expected, content[28:38].hex())
+            # The offset and the size of a block are 0
+            self.assertEqual(b"SSND" + struct.pack(">III", 8 + 6, 0, 0), content[38:54])
             self.assertEqual(framerate, self.open_content("aiff", content).get_framerate())
         # The number zero has not the same representation as the other ones
         case, content = self.get_cases("aiff")[0]

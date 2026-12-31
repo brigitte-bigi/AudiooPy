@@ -291,13 +291,16 @@ class SearchForIPUs(ChannelSilences):
     def __one_pass(self, thr: int, min_sil_dur: float) -> list:
         """Filter silences and extract tracks for one min_sil_dur value.
 
+        The minimum duration is the one of the silences between the shifted
+        boundaries of the tracks.
+
         :param thr: (int) RMS threshold for silence boundary adjustment
         :param min_sil_dur: (float) Minimum silence duration for this pass
         :return: (list of tuples) (from_pos, to_pos) of each track
 
         """
-        msd = min_sil_dur + self._shift_start + self._shift_end
-        self.filter_silences(thr, msd)
+        self.filter_silences(thr, 0.)
+        self._filter_shifted_silences(min_sil_dur, self._shift_start, self._shift_end)
         return self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
 
     # -----------------------------------------------------------------------
