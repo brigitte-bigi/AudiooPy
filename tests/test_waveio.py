@@ -120,6 +120,7 @@ class TestWaveIO(unittest.TestCase):
         mock_channel = mock.MagicMock()
         mock_channel.get_sampwidth.return_value = 2
         mock_channel.get_framerate.return_value = 48000
+        mock_channel.get_nframes.return_value = 1000
         mock_channel.get_frames.return_value = b'\x00\x01' * 1000
 
         wave_io = WaveIO()
@@ -133,6 +134,7 @@ class TestWaveIO(unittest.TestCase):
         mock_channel2 = mock.MagicMock()
         mock_channel2.get_sampwidth.return_value = 2
         mock_channel2.get_framerate.return_value = 48000
+        mock_channel2.get_nframes.return_value = 1000
         mock_channel2.get_frames.return_value = b'\x02\x03' * 1000
 
         wave_io = WaveIO()

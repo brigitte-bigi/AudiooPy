@@ -211,6 +211,7 @@ class ChannelSilences(object):
         :return: (int) updated position
 
         """
+        win_length = max(win_length, ChannelSilences.MIN_WIN_LEN)
         delta = int(self.__volume_stats.get_winlen() * self._channel.get_framerate())
         from_pos = max(pos-delta, 0)
         self._channel.seek(from_pos)
@@ -505,7 +506,8 @@ class ChannelSilences(object):
         :return: (int) estimated position
 
         """
-        if self._vagueness == self._win_len:
+        vagueness = max(self._vagueness, ChannelSilences.MIN_WIN_LEN)
+        if vagueness == self._win_len:
             return pos
         if direction not in (-1, 1):
             return pos
@@ -519,7 +521,7 @@ class ChannelSilences(object):
         # Create a channel and estimate volume values with a window
         # of vagueness (i.e. 4 times more precise than the original)
         c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
-        vol_stats = ChannelVolume(c, self._vagueness)
+        vol_stats = ChannelVolume(c, vagueness)
 
         # Can reduce the silence? the idea is to not miss low-level volume of the
         # beginning of the first phoneme or the end of the last one.
@@ -528,7 +530,7 @@ class ChannelSilences(object):
             # start to compare at the beginning of the silence: as soon as a rms value
             # is higher than the threshold, the silence ended.
             for idx, v in enumerate(vol_stats):
-                shift = idx * (int(self._vagueness * self._channel.get_framerate()))
+                shift = idx * (int(vagueness * self._channel.get_framerate()))
                 if v > threshold:
                     new_pos = start_pos + int(shift)
                     break
@@ -539,7 +541,7 @@ class ChannelSilences(object):
             idx = len(vol_stats)  # = 12 (3 windows of 4 vagueness)
             for v in reversed(vol_stats):
                 if v >= threshold:
-                    shift = idx * (int(self._vagueness * self._channel.get_framerate()))
+                    shift = idx * (int(vagueness * self._channel.get_framerate()))
                     new_pos = start_pos + int(shift)
                     break
                 idx -= 1

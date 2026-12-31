@@ -109,8 +109,8 @@ class TestAuFile(unittest.TestCase):
             os.unlink(path)
 
     def test_unsupported_encoding(self):
-        # encoding 1 = µ-law, not supported as raw PCM
-        header = struct.pack('>4sIIIII', _AU_MAGIC, 24, 0, 1, 16000, 1)
+        # encoding 23 = G.721 ADPCM, not supported
+        header = struct.pack('>4sIIIII', _AU_MAGIC, 24, 0, 23, 16000, 1)
         with tempfile.NamedTemporaryFile(suffix='.au', delete=False) as f:
             f.write(header)
             path = f.name

@@ -144,7 +144,7 @@ class ChannelFormatter(object):
     def bias(self, bias_value: int):
         """Convert the channel with a bias added to each frame.
 
-        Samples wrap around in case of overflow.
+        Samples are truncated in case of overflow.
 
         :param bias_value: (int) the value to bias the frames
 

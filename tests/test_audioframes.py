@@ -375,13 +375,13 @@ class TestAudioFrames(unittest.TestCase):
         self.assertEqual(b'\x02\x00\x04\x00', audio.resample(48000, 16000))
 
         audio = AudioFrames(frames, 2, 1)
-        self.assertEqual(b'\x02\x00\x05\x00', audio.resample(44100, 16000))
+        self.assertEqual(b'\x01\x00\x03\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(frames, 1, 1)
-        self.assertEqual(b'\x01\x00\x00\x00', audio.resample(44100, 16000))
+        self.assertEqual(b'\x01\x00\x02\x03', audio.resample(44100, 16000))
 
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 2)
-        self.assertEqual(b'\x03\x00', audio.resample(44100, 16000))
+        self.assertEqual(b'\x01\x00\x02\x00', audio.resample(44100, 16000))
 
         audio = AudioFrames(b'', 2, 2)
         self.assertEqual(b'', audio.resample(44100, 16000))
@@ -487,14 +487,14 @@ class TestAudioFrames(unittest.TestCase):
         # Interpolation with up-sampling (e.g., 2 -> 4 samples): x2
         audio = AudioFrames(b'\x01\x00\x03\x00', 2, 1)
         self.assertEqual(
-            [b'\x00\x00', b'\x01\x00', b'\x02\x00', b'\x03\x00'],  #[b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00'],
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00'],  #[b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00'],
             audio._ratecv(16000, 32000, 2, 4)
         )
 
         # Interpolation with up-sampling (e.g., 3 -> 9 samples): x3
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00', 2, 1)
         self.assertEqual(
-            [b'\x00\x00', b'\x01\x00', b'\x01\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00', b'\x02\x00', b'\x03\x00', b'\x03\x00'],
+            [b'\x01\x00', b'\x01\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00', b'\x02\x00', b'\x03\x00'],
             audio._ratecv(32000, 96000, 2, 6)
         )
 
@@ -502,13 +502,13 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
         self.assertEqual(
             audio._ratecv(32000, 16000, 4, 2),
-            [b'\x02\x00', b'\x04\x00']  # reduced to 2 samples
+            [b'\x01\x00', b'\x03\x00']  # reduced to 2 samples
         )
 
-        # Input has only one sample, should repeat for the output size
+        # Input has only one sample: there's nothing to interpolate
         audio = AudioFrames(b'\x01\x00', 2, 1)
         self.assertEqual(
-            [b'\x00\x00', b'\x00\x00', b'\x01\x00', b'\x01\x00'],
+            [b'\x01\x00'],
             audio._ratecv(8000, 32000, 1, 4)
         )
 
@@ -520,7 +520,7 @@ class TestAudioFrames(unittest.TestCase):
         # Edge case, fractional interpolation
         audio = AudioFrames(b'\x01\x00\x03\x00\x05\x00\x07\x00', 2, 1)
         self.assertEqual(
-            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x04\x00', b'\x06\x00', b'\x07\x00'],
+            [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x05\x00', b'\x06\x00'],
             # fractional interpolation
             audio._ratecv(32000, 48000, 4, 6)
         )
@@ -540,7 +540,7 @@ class TestAudioFrames(unittest.TestCase):
         # Downsampling from 44.1 kHz to 22.05 kHz
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
         self.assertEqual(
-            [b'\x02\x00', b'\x04\x00'],
+            [b'\x01\x00', b'\x03\x00'],
             audio._ratecv(44100, 22050, 4, 2)
         )
 
@@ -548,8 +548,8 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00', 2, 1)
         self.assertEqual(
             [
-                b'\x00\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00',
-                b'\x02\x00', b'\x03\x00', b'\x04\x00', b'\x04\x00'
+                b'\x01\x00', b'\x01\x00', b'\x02\x00', b'\x02\x00',
+                b'\x03\x00', b'\x03\x00', b'\x04\x00'
             ],
             audio._ratecv(44100, 88200, 4, 8)
         )
@@ -558,14 +558,14 @@ class TestAudioFrames(unittest.TestCase):
         audio = AudioFrames(b'\x01\x00\x03\x00\x05\x00\x07\x00', 2, 1)
         self.assertEqual(
             # [b'\x01\x00', b'\x02\x00', b'\x03\x00', b'\x05\x00', b'\x06\x00'],
-            [b'\x01\x00', b'\x07\x00', b'\x00\x00', b'\x00\x00', b'\x00\x00'],
+            [b'\x01\x00', b'\x02\x00', b'\x04\x00', b'\x06\x00'],
             audio._ratecv(44100, 48000, 4, 5)
         )
 
         # Downsampling from 44.1 kHz to 16 kHz
         audio = AudioFrames(b'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00', 2, 1)
         self.assertEqual(
-            [b'\x03\x00', b'\x06\x00'],
+            [b'\x01\x00', b'\x03\x00'],
             audio._ratecv(44100, 16000, 6, 2)
         )
 
@@ -614,7 +614,8 @@ class TestAudioFrames(unittest.TestCase):
         self.assertEqual(output_params.nchannels, params.nchannels)
         self.assertEqual(output_params.sampwidth, params.sampwidth)
         self.assertEqual(output_params.framerate, params.framerate)
-        self.assertEqual(output_params.nframes, params.nframes * 2)
+        # There's nothing to interpolate after the last frame
+        self.assertEqual(output_params.nframes, params.nframes * 2 - 1)
         # self.assertEqual(len(output_frames), len(interpolated_frames))
 
         # Cleanup

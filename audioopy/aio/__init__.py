@@ -43,8 +43,9 @@ from .audiofactory import AudioFactory
 from .waveio import WaveIO
 from .aiffio import AiffIO
 from .auio import AuIO
+from .sphereio import SphereIO
 
-__all__ = ("WaveIO", "AiffIO", "AuIO")
+__all__ = ("WaveIO", "AiffIO", "AuIO", "SphereIO")
 
 # ----------------------------------------------------------------------------
 # Variables
@@ -54,9 +55,10 @@ __all__ = ("WaveIO", "AiffIO", "AuIO")
 ext_wav = ['.wav', '.wave', '.[wWaAvV]', '.[wWaAvVeE]']
 ext_aiff = ['.aif', '.aiff', '.aifc']
 ext_au = ['.au', '.snd']
+ext_sphere = ['.sph', '.nist']
 
-extensions = ['.wav', '.wave', '.aif', '.aiff', '.aifc', '.au', '.snd']
-extensionsul = ext_wav + ext_aiff + ext_au
+extensions = ['.wav', '.wave', '.aif', '.aiff', '.aifc', '.au', '.snd', '.sph', '.nist']
+extensionsul = ext_wav + ext_aiff + ext_au + ext_sphere
 
 # ----------------------------------------------------------------------------
 
@@ -71,6 +73,9 @@ def get_extension(filename):
 
 def open(filename):
     """Open an audio file.
+
+    WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
+    files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
 
     :param filename: (str) the file name (including path)
     :raise: IOError, UnicodeError, Exception
@@ -96,6 +101,9 @@ def open(filename):
 
 def save(filename, audio):
     """Write an audio file.
+
+    WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or u-law
+    file is SAVED AS A 16-BIT PCM ONE. The SPHERE files can only be read.
 
     :param filename: (str) the file name (including path)
     :param audio: (sppasAudioPCM) the Audio to write.

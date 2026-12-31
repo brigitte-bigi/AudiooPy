@@ -177,13 +177,14 @@ def audioclaps():
 
     # Coarse pass: 10 ms windows over the full signal
     cv = ChannelVolume(channel, win_len=args.l)
+    win_len = cv.get_winlen()
     volumes = cv.volumes()
     n = len(volumes)
 
     threshold = cv.mean() + args.z * cv.stdev()
 
-    start_end = min(int(args.start / args.l), n)
-    end_start = max(n - int(args.end / args.l), 0)
+    start_end = min(int(args.start / win_len), n)
+    end_start = max(n - int(args.end / win_len), 0)
 
     idx1 = find_peak_idx(volumes, 0, start_end, threshold)
     idx2 = find_peak_idx(volumes, end_start, n, threshold)
@@ -199,8 +200,8 @@ def audioclaps():
         sys.exit(1)
 
     # Fine pass: 1 ms windows within ±100 ms of each coarse peak
-    t1 = refine_peak_time(channel, idx1 * args.l, DEFAULT_FINE_WIN_LEN, DEFAULT_FINE_MARGIN)
-    t2 = refine_peak_time(channel, idx2 * args.l, DEFAULT_FINE_WIN_LEN, DEFAULT_FINE_MARGIN)
+    t1 = refine_peak_time(channel, idx1 * win_len, DEFAULT_FINE_WIN_LEN, DEFAULT_FINE_MARGIN)
+    t2 = refine_peak_time(channel, idx2 * win_len, DEFAULT_FINE_WIN_LEN, DEFAULT_FINE_MARGIN)
 
     print("{:.3f} {:.3f}".format(t1, t2))
 

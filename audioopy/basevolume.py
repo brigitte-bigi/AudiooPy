@@ -93,12 +93,14 @@ class BaseVolume(object):
     def set_winlen(self, win_len: float):
         """Fix the windows length used to estimate the volume values.
 
-        :param win_len: (float) Size of the window (in seconds)
+        The current length is not changed if the given one is out of range.
+
+        :param win_len: (float) Size of the window (in seconds), between 0.001 and 0.2
         :return: (float) Assigned value for the window length.
 
         """
         win_len = float(win_len)
-        if 0.002 <= win_len <= 0.2:
+        if 0.001 <= win_len <= 0.2:
             self._winlen = win_len
         return self._winlen
 

@@ -45,7 +45,7 @@ with::
 
     from audioopy.audioop import add, rms, ...
 
-All 25 functions of the original audioop module are implemented.
+All 26 functions of the original audioop module are implemented.
 
 Note on ``ratecv``: state chaining across successive calls is not supported;
 the returned state is always ``None``.
@@ -55,6 +55,9 @@ the returned state is always ``None``.
 import math
 
 from audioopy.audioframes import AudioFrames
+from audioopy.audioopyexc import ChannelIndexError
+from audioopy.audioopyexc import NumberFramesError
+from audioopy.audioopyexc import SampleWidthError
 
 
 class error(Exception):
@@ -64,9 +67,65 @@ class error(Exception):
 
 # ---------------------------------------------------------------------------
 
+
+def _create_frames(fragment, width, nchannels=1):
+    """Return the AudioFrames of a fragment.
+
+    :raises: error: invalid width, number of channels or number of frames
+    """
+    try:
+        return AudioFrames(fragment, width, nchannels)
+    except (SampleWidthError, ChannelIndexError, NumberFramesError) as e:
+        raise error(str(e))
+
+
+def _create_16bits_frames(fragment, width):
+    """Return the AudioFrames of a fragment, converted to 16-bit samples."""
+    return AudioFrames(_create_frames(fragment, width).change_sampwidth(2), 2)
+
+
+def _check_width(width):
+    """Raise an error if the width is not a valid one."""
+    _create_frames(b"", width)
+
+
+def _swap_adpcm_codes(codes):
+    """Exchange the two 4-bit codes of each byte.
+
+    The first code is in the high bits with audioop, and in the low ones with
+    AudioFrames.
+    """
+    return bytes([((code & 0x0F) << 4) | (code >> 4) for code in codes])
+
+
+def _check_adpcm_state(state):
+    """Raise an exception if the state of the ADPCM codec is not a valid one.
+
+    :param state: (tuple|None) The predicted value and the index of the step
+    :raises: TypeError: not a tuple of two integers
+    :raises: ValueError: a value is out of range
+    """
+    if state is None:
+        return
+    if isinstance(state, tuple) is False:
+        raise TypeError("state must be a tuple or None")
+    if len(state) != 2 or isinstance(state[0], int) is False or isinstance(state[1], int) is False:
+        raise TypeError("illegal state argument")
+    if state[0] < AudioFrames.get_minval(2) or state[0] > AudioFrames.get_maxval(2):
+        raise ValueError("bad state")
+    if state[1] < 0 or state[1] > 88:
+        raise ValueError("bad state")
+
+
+# ---------------------------------------------------------------------------
+
 def add(fragment, fragment2, width):
     """Return the sum of two fragments sample-by-sample, with clipping."""
-    return AudioFrames(fragment, width).add(AudioFrames(fragment2, width))
+    frames = _create_frames(fragment, width)
+    frames2 = _create_frames(fragment2, width)
+    if len(frames) != len(frames2):
+        raise error("Lengths should be the same")
+    return frames.add(frames2)
 
 
 def adpcm2lin(fragment, width, state):
@@ -74,50 +133,89 @@ def adpcm2lin(fragment, width, state):
 
     :return: (bytes, state) decoded frames and updated encoder state.
     """
-    return AudioFrames(fragment, 1).adpcm2lin(width, state)
+    _check_width(width)
+    _check_adpcm_state(state)
+    frames, new_state = AudioFrames(_swap_adpcm_codes(fragment), 1).adpcm2lin(2, state)
+    return AudioFrames(frames, 2).change_sampwidth(width), new_state
 
 
 def alaw2lin(fragment, width):
     """Decode G.711 a-law bytes to linear PCM."""
+    _check_width(width)
     return AudioFrames(fragment, 1).alaw2lin(width)
 
 
 def avg(fragment, width):
-    """Return the average sample value (as int)."""
-    return int(AudioFrames(fragment, width).avg())
+    """Return the average sample value (as int), rounded down."""
+    samples = _create_frames(fragment, width)._unpack_samples()
+    if len(samples) == 0:
+        return 0
+    return math.floor(sum(samples) / len(samples))
 
 
 def avgpp(fragment, width):
     """Return the average peak-to-peak amplitude."""
-    return AudioFrames(fragment, width).avgpp()
+    return _create_frames(fragment, width).avgpp()
 
 
 def bias(fragment, width, bias):
-    """Return a fragment with a constant bias added to every sample."""
-    return AudioFrames(fragment, width).bias(bias)
+    """Return a fragment with a constant bias added to every sample.
+
+    Samples wrap around in case of overflow. It allows to convert signed 8-bit
+    samples into the unsigned ones of a WAV file, with a bias of 128.
+    AudioFrames.bias() truncates the samples instead.
+    """
+    frames = _create_frames(fragment, width).get_frames()
+    bias = int(bias)
+    nb_values = 2 ** (8 * width)
+    result = bytearray()
+    for i in range(0, len(frames), width):
+        value = int.from_bytes(frames[i:i + width], "little")
+        result.extend(((value + bias) % nb_values).to_bytes(width, "little"))
+    return bytes(result)
 
 
 def byteswap(fragment, width):
     """Return a fragment with the byte order of every sample swapped."""
-    return AudioFrames(fragment, width).byteswap()
+    return _create_frames(fragment, width).byteswap()
 
 
 def cross(fragment, width):
     """Return the number of zero crossings in the fragment."""
-    return AudioFrames(fragment, width).cross()
+    return _create_frames(fragment, width).cross()
 
 
-def findfactor(fragment, reference, width):
-    """Return factor F minimising rms(fragment − reference * F)."""
-    return AudioFrames(fragment, width).findfactor(AudioFrames(reference, width))
+def findfactor(fragment, reference, width=2):
+    """Return factor F minimising rms(fragment − reference * F).
+
+    Both fragments must be 16-bit (width=2) mono. The factor is nan if all the
+    samples of the reference are 0.
+    """
+    frames = _create_frames(fragment, width)
+    reference_frames = _create_frames(reference, width)
+    if len(frames) != len(reference_frames):
+        raise error("Samples should be same size")
+    if reference_frames.absmax() == 0:
+        return math.nan
+    return frames.findfactor(reference_frames)
 
 
 def findfit(fragment, reference):
     """Return (offset, factor) for the best match of reference inside fragment.
 
-    Both fragments must be 16-bit (width=2) mono.
+    Both fragments must be 16-bit (width=2) mono. The factor is nan if all the
+    samples of the reference are 0. The result is (0, 0.) if the fragment starts
+    with a silence of the length of the reference, like the original function.
     """
-    return AudioFrames(fragment, 2).findfit(AudioFrames(reference, 2))
+    frames = _create_frames(fragment, 2)
+    reference_frames = _create_frames(reference, 2)
+    if len(frames) < len(reference_frames):
+        raise error("First sample should be longer")
+    if reference_frames.absmax() == 0:
+        return 0, math.nan
+    if AudioFrames(fragment[:len(reference)], 2).absmax() == 0:
+        return 0, 0.
+    return frames.findfit(reference_frames)
 
 
 def findmax(fragment, length):
@@ -125,55 +223,75 @@ def findmax(fragment, length):
 
     Fragment must be 16-bit (width=2) mono.
     """
-    return AudioFrames(fragment, 2).findmax(length)
+    frames = _create_frames(fragment, 2)
+    if length < 0 or len(frames) < length:
+        raise error("Input sample should be longer")
+    if length == 0:
+        return 0
+    return frames.findmax(length)
 
 
 def getsample(fragment, width, index):
     """Return the value of sample at position index."""
-    return AudioFrames(fragment, width).get_sample(index)
+    try:
+        return _create_frames(fragment, width).get_sample(index)
+    except IndexError:
+        raise error("Index out of range")
 
 
 def lin2adpcm(fragment, width, state):
-    """Encode 16-bit linear PCM to IMA/DVI ADPCM.
+    """Encode linear PCM to IMA/DVI ADPCM.
 
     :return: (bytes, state) encoded bytes and updated encoder state.
     """
-    return AudioFrames(fragment, width).lin2adpcm(state)
+    frames = _create_16bits_frames(fragment, width)
+    _check_adpcm_state(state)
+    codes, new_state = frames.lin2adpcm(state)
+    # The code of the last sample is ignored if it can't be paired
+    return _swap_adpcm_codes(codes[:len(frames) // 2]), new_state
 
 
 def lin2alaw(fragment, width):
     """Encode linear PCM to G.711 a-law."""
-    return AudioFrames(fragment, width).lin2alaw()
+    return _create_16bits_frames(fragment, width).lin2alaw()
 
 
 def lin2lin(fragment, width, newwidth):
     """Convert a fragment between sample widths (1, 2, or 4 bytes)."""
-    return AudioFrames(fragment, width).change_sampwidth(newwidth)
+    frames = _create_frames(fragment, width)
+    _check_width(newwidth)
+    return frames.change_sampwidth(newwidth)
 
 
 def lin2ulaw(fragment, width):
     """Encode linear PCM to G.711 µ-law."""
-    return AudioFrames(fragment, width).lin2ulaw()
+    return _create_16bits_frames(fragment, width).lin2ulaw()
 
 
 def max(fragment, width):
     """Return the maximum of the absolute value of all samples."""
-    return AudioFrames(fragment, width).absmax()
+    return _create_frames(fragment, width).absmax()
 
 
 def maxpp(fragment, width):
     """Return the maximum peak-to-peak amplitude."""
-    return AudioFrames(fragment, width).maxpp()
+    return _create_frames(fragment, width).maxpp()
 
 
 def minmax(fragment, width):
-    """Return (min, max) sample values."""
-    return AudioFrames(fragment, width).minmax()
+    """Return (min, max) sample values.
+
+    The values of an empty fragment are the highest and the lowest 32-bit ones.
+    """
+    frames = _create_frames(fragment, width)
+    if len(frames) == 0:
+        return AudioFrames.get_maxval(4), AudioFrames.get_minval(4)
+    return frames.minmax()
 
 
 def mul(fragment, width, factor):
     """Return a fragment with every sample multiplied by factor."""
-    return AudioFrames(fragment, width).mul(factor)
+    return _create_frames(fragment, width).mul(factor)
 
 
 def ratecv(fragment, width, nchannels, inrate, outrate, state,
@@ -183,7 +301,11 @@ def ratecv(fragment, width, nchannels, inrate, outrate, state,
     :param state: ignored; pass None (state chaining is not supported).
     :return: (bytes, None) resampled frames and None as new state.
     """
-    af = AudioFrames(fragment, width, nchannels)
+    af = _create_frames(fragment, width, nchannels)
+    if weightA < 1 or weightB < 0:
+        raise error("weightA should be >= 1, weightB should be >= 0")
+    if inrate <= 0 or outrate <= 0:
+        raise error("sampling rate not > 0")
     in_nsamples = len(fragment) // (width * nchannels)
     if in_nsamples == 0:
         return b"", None
@@ -195,24 +317,28 @@ def ratecv(fragment, width, nchannels, inrate, outrate, state,
 
 def reverse(fragment, width):
     """Return a fragment with samples in reverse order."""
-    return AudioFrames(fragment, width).reverse()
+    return _create_frames(fragment, width).reverse()
 
 
 def rms(fragment, width):
-    """Return the root-mean-square of the fragment (as int)."""
-    return int(AudioFrames(fragment, width).rms())
+    """Return the root-mean-square of the fragment (as int), rounded down."""
+    samples = _create_frames(fragment, width)._unpack_samples()
+    if len(samples) == 0:
+        return 0
+    return int(math.sqrt(sum(sample * sample for sample in samples) / len(samples)))
 
 
 def tomono(fragment, width, lfactor, rfactor):
     """Convert a stereo fragment to mono."""
-    return AudioFrames(fragment, width, 2).tomono(lfactor, rfactor)
+    return _create_frames(fragment, width, 2).tomono(lfactor, rfactor)
 
 
 def tostereo(fragment, width, lfactor, rfactor):
     """Convert a mono fragment to stereo."""
-    return AudioFrames(fragment, width, 1).tostereo(lfactor, rfactor)
+    return _create_frames(fragment, width, 1).tostereo(lfactor, rfactor)
 
 
 def ulaw2lin(fragment, width):
     """Decode G.711 µ-law bytes to linear PCM."""
+    _check_width(width)
     return AudioFrames(fragment, 1).ulaw2lin(width)

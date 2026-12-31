@@ -37,6 +37,7 @@ from __future__ import annotations
 import struct
 
 from ..audio import AudioPCM
+from ..audioframes import AudioFrames
 
 # ---------------------------------------------------------------------------
 # AU encoding constants
@@ -50,6 +51,10 @@ _AU_ENCODINGS = {
     3: 2,   # 16-bit linear PCM
     5: 4,   # 32-bit linear PCM
 }
+
+# AU encoding IDs which are decoded to 16-bit linear PCM: they can only be read
+_AU_ULAW = 1
+_AU_ALAW = 27
 
 # Reverse map: sample width → encoding ID
 _SAMPWIDTH_TO_ENCODING = {v: k for k, v in _AU_ENCODINGS.items()}
@@ -85,15 +90,18 @@ class _AuFile:
     Exposes the same interface as wave.Wave_read so that AudioPCM can use it
     transparently via _audio_fp.
 
-    Supported encodings: 2 (8-bit PCM), 3 (16-bit PCM), 5 (32-bit PCM).
+    Supported encodings: 2 (8-bit PCM), 3 (16-bit PCM), 5 (32-bit PCM),
+    1 (u-law) and 27 (A-law).
     All AU PCM data is big-endian; samples are converted to little-endian on read.
+    The u-law and A-law codes are decoded to 16-bit samples on read.
 
     """
 
     def __init__(self, filename: str):
         self._fp = open(filename, 'rb')
         self._nchannels = 0
-        self._sampwidth = 0
+        self._encoding = 0
+        self._sampwidth = 0         # width in bytes of the samples in the file
         self._framerate = 0
         self._nframes = 0
         self._data_offset = 0
@@ -116,10 +124,14 @@ class _AuFile:
         if magic != _AU_MAGIC:
             raise OSError("Not an AU file: magic %r not recognised." % magic)
 
-        if encoding not in _AU_ENCODINGS:
-            raise OSError("AU encoding %d not supported (only 8, 16, 32-bit PCM)." % encoding)
+        if encoding in (_AU_ULAW, _AU_ALAW):
+            self._sampwidth = 1
+        elif encoding in _AU_ENCODINGS:
+            self._sampwidth = _AU_ENCODINGS[encoding]
+        else:
+            raise OSError("AU encoding %d not supported (only 8, 16, 32-bit PCM, u-law and A-law)." % encoding)
 
-        self._sampwidth = _AU_ENCODINGS[encoding]
+        self._encoding = encoding
         self._framerate = framerate
         self._nchannels = nchannels
         self._data_offset = data_offset
@@ -149,9 +161,15 @@ class _AuFile:
         self._pos += nframes
         if self._sampwidth > 1:
             data = _byteswap(data, self._sampwidth)
+        if self._encoding == _AU_ULAW:
+            data = AudioFrames(data, 1).ulaw2lin(2)
+        elif self._encoding == _AU_ALAW:
+            data = AudioFrames(data, 1).alaw2lin(2)
         return data
 
     def getsampwidth(self) -> int:
+        if self._encoding in (_AU_ULAW, _AU_ALAW):
+            return 2        # the codes are decoded to int16
         return self._sampwidth
 
     def getframerate(self) -> int:
@@ -185,6 +203,11 @@ class AuIO(AudioPCM):
 
     Pure-Python implementation — no dependency on the removed sunau stdlib module.
     Supports uncompressed AU files with 8-bit, 16-bit, and 32-bit linear PCM.
+    The u-law and A-law files can only be read.
+
+    WARNING: THE FORMAT OF THE U-LAW AND A-LAW FILES IS CHANGED IF THEY ARE
+    SAVED. They are decoded to 16 bits when they are read. No information is
+    lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
 
     :example:
     >>> au_io = AuIO()
@@ -202,6 +225,9 @@ class AuIO(AudioPCM):
     def open(self, filename: str) -> None:
         """Open an AU or SND file.
 
+        WARNING: u-law and A-law files are decoded to 16 bits. They will be
+        SAVED WITH THIS NEW FORMAT.
+
         :param filename: (str) input file name
         :raises: OSError if the file is not valid uncompressed AU
 
@@ -213,7 +239,10 @@ class AuIO(AudioPCM):
     def save(self, filename: str) -> None:
         """Write audio content as an AU file.
 
+        WARNING: a u-law or A-law file is SAVED AS A 16-BIT PCM ONE.
+
         :param filename: (str) output file name
+        :raises: MixChannelError: the channels have not the same parameters
 
         """
         if self._audio_fp is not None:
@@ -232,12 +261,8 @@ class AuIO(AudioPCM):
             self._write_au(filename, frames)
 
         else:
-            self.verify_channels()
             sw = self._channels[0].get_sampwidth()
-            interleaved = b""
-            for _ in range(int(self._channels[0].get_nframes())):
-                for ch in self._channels:
-                    interleaved += ch.get_frames(1)
+            interleaved = self._interleave_channels()
             if sw > 1:
                 interleaved = _byteswap(interleaved, sw)
             self._write_au(filename, interleaved)

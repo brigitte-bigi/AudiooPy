@@ -48,6 +48,9 @@ class AudioConverter(object):
 
     """
 
+    # The new value of each one of the 256 values of a byte
+    _CHANGE_SIGN = bytes((value + 128) % 256 for value in range(256))
+
     def __init__(self):
         """Create an AudioConverter instance."""
         pass
@@ -58,9 +61,10 @@ class AudioConverter(object):
     def unpack_data(frames, samples_width, nchannels=1):
         """Turn frames into samples.
 
-        Unpack the data frames depending on their sample width.
+        Unpack the data frames depending on their sample width. The samples
+        are signed, whatever the sample width.
 
-        :param frames: (str) Audio frames
+        :param frames: (bytes) Audio frames
         :param samples_width: (int)
         :param nchannels: (int) number of channels in the frames
 
@@ -75,8 +79,7 @@ class AudioConverter(object):
             data = list(struct.unpack("<%uh" % (len(frames) // 2), frames))
 
         elif samples_width == 1:
-            tmp_data = struct.unpack("%uB" % len(frames), frames)
-            data = [s - 128 for s in tmp_data]
+            data = list(struct.unpack("%ub" % len(frames), frames))
 
         else:
             raise SampleWidthError(samples_width)
@@ -96,6 +99,9 @@ class AudioConverter(object):
     @staticmethod
     def samples2frames(samples, samples_width, nchannels=1):
         """Turn samples into frames.
+
+        It is the opposite of unpack_data(): the samples are signed, whatever
+        the sample width.
 
         :param samples: (int[][]) samples list,
         first index is the index of the channel, second is the index of the sample.
@@ -131,6 +137,44 @@ class AudioConverter(object):
             return frames
 
         raise SampleWidthError(samples_width)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def change_sign(frames):
+        """Turn signed 8-bit frames into unsigned ones, or the opposite.
+
+        The 8-bit samples of a WAV file are unsigned: the silence is 128. All
+        the other samples are signed: the silence is 0.
+
+        :param frames: (bytes) Audio frames with a sample width of 1
+        :return: (bytes) frames
+
+        """
+        return frames.translate(AudioConverter._CHANGE_SIGN)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def frames24to32(frames):
+        """Turn 24-bit frames into 32-bit ones.
+
+        Each sample is multiplied by 256, so the conversion is lossless. The
+        bytes of an incomplete sample at the end are ignored.
+
+        :param frames: (bytes) Little-endian frames with 3 bytes per sample
+        :return: (bytes) Little-endian frames with 4 bytes per sample
+
+        """
+        nb_samples = len(frames) // 3
+        end = nb_samples * 3
+        converted = bytearray(nb_samples * 4)
+        # The first byte of each converted sample, the lowest one, is 0
+        converted[1::4] = frames[0:end:3]
+        converted[2::4] = frames[1:end:3]
+        converted[3::4] = frames[2:end:3]
+
+        return bytes(converted)
 
     # -----------------------------------------------------------------------
 

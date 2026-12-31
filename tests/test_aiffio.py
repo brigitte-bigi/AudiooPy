@@ -108,9 +108,9 @@ class TestAiffFile(unittest.TestCase):
             os.unlink(path)
 
     def test_unsupported_bit_depth(self):
-        # Build an AIFF with 24-bit (unsupported)
+        # Build an AIFF with 12-bit (unsupported)
         comm_data = (struct.pack('>h', 1) + struct.pack('>I', 0) +
-                     struct.pack('>H', 24) + _int_to_float80(16000))
+                     struct.pack('>H', 12) + _int_to_float80(16000))
         comm_chunk = b'COMM' + struct.pack('>I', len(comm_data)) + comm_data
         ssnd_data = struct.pack('>II', 0, 0)
         ssnd_chunk = b'SSND' + struct.pack('>I', len(ssnd_data)) + ssnd_data

@@ -129,7 +129,7 @@ class Channel(object):
         s = p * self._sampwidth
         e = min(m, s + chunk_size * self._sampwidth)
         f = self._frames[s:e]
-        self._position = p + chunk_size
+        self._position = min(p + chunk_size, self.get_nframes())
 
         return f
 
@@ -143,7 +143,7 @@ class Channel(object):
         :return: (int) the total number of frames
 
         """
-        return len(self._frames) / self._sampwidth
+        return len(self._frames) // self._sampwidth
 
     # -----------------------------------------------------------------------
 
@@ -281,4 +281,4 @@ class Channel(object):
 
     def __str__(self):
         return "Channel: framerate %d, sampleswidth %d, position %d, nframes %d" % \
-               (self._framerate, self._sampwidth, self._position, len(self._frames))
+               (self._framerate, self._sampwidth, self._position, self.get_nframes())

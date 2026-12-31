@@ -38,6 +38,7 @@
 from .waveio import WaveIO
 from .aiffio import AiffIO
 from .auio import AuIO
+from .sphereio import SphereIO
 
 from ..audioopyexc import AudioTypeError
 
@@ -57,6 +58,8 @@ class AudioFactory(object):
         "aifc": AiffIO,
         "au": AuIO,
         "snd": AuIO,
+        "sph": SphereIO,
+        "nist": SphereIO,
         }
 
     @staticmethod

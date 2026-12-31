@@ -78,8 +78,10 @@ def times2frames(times, framerate):
     list_frames = []
     fm = float(framerate)
     for (s, e) in times:
-        fs = int(s*fm)
-        fe = int(e*fm)
+        # The product is rounded because of the precision of the float values:
+        # it can be slightly lower than the expected position.
+        fs = int(round(s*fm, 6))
+        fe = int(round(e*fm, 6))
         list_frames.append((fs, fe))
 
     return list_frames
@@ -108,18 +110,19 @@ def extract_audio_channel(input_audio, idx):
 def extract_channel_fragment(channel, fromtime, totime, silence=0.):
     """Extract a fragment of a channel in the interval [fromtime,totime].
     Eventually, surround it by silences.
+    The frame rate and the sample width are the ones of the given channel.
 
     :param channel:  (Channel)
     :param fromtime: (float) From time value in seconds.
     :param totime:   (float) To time value in seconds.
     :param silence:  (float) Duration value in seconds.
+    :return: (Channel)
 
     """
     framerate = channel.get_framerate()
 
     # Extract the fragment of the channel
-    startframe = int(fromtime*framerate)
-    toframe = int(totime*framerate)
+    startframe, toframe = times2frames([(fromtime, totime)], framerate)[0]
     fragmentchannel = channel.extract_fragment(begin=startframe, end=toframe)
 
     # Get all the frames of this fragment
@@ -128,10 +131,10 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
 
     # surround by silences
     if silence > 0.:
-        cf.prepend_silence(silence*framerate)
-        cf.append_silence(silence*framerate)
+        cf.prepend_silence(silence*framerate, channel.get_sampwidth())
+        cf.append_silence(silence*framerate, channel.get_sampwidth())
 
-    return Channel(16000, 2, cf.get_frames())
+    return Channel(framerate, channel.get_sampwidth(), cf.get_frames())
 
 # ------------------------------------------------------------------------
 

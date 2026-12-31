@@ -33,7 +33,7 @@ AudiooPy contains self-implemented useful operations on sound files and sound fr
 
 Among others, it allows the followings:
 
-- Audio reader/writer for wav -- based on Python standard library
+- Audio reader/writer for wav, aiff and au files, and reader for NIST SPHERE files. **See the warning about [24-bit, float, µ-law and A-law files](#supported-audio-files)**
 - Manipulate raw audio data
 - Audio mixer
 - Channels extractor
@@ -42,6 +42,31 @@ Among others, it allows the followings:
 - High-fidelity **automatic detection of sounding segments in speech** - also called "Search for IPUs". See: <https://hal.archives-ouvertes.fr/hal-03697808>
 
 AudiooPy is a solution to replace 'audioop' which was part of Python standard library and was unexpectedly removed in 3.13. See PEP 594 (dead batteries) for details. Actually, 'audioop' is one of the 19 removed libraries with no proposed alternative and no explanation.
+
+### Supported audio files
+
+> [!WARNING]
+> ## THE FORMAT OF 24-BIT, FLOAT, µ-LAW AND A-LAW FILES IS CHANGED WHEN THEY ARE SAVED!
+>
+> **AudiooPy can read these files, but it can't write them.** The samples are converted when the file is opened, and the file is saved with the new format:
+>
+> | Opened file | Samples in AudiooPy | **SAVED FILE** | Loss of information |
+> |---|---|---|---|
+> | WAV, AIFF or SPHERE, 24 bits | 32 bits | **32 BITS, NOT 24** | No |
+> | WAV, AU or SPHERE, µ-law or A-law | 16 bits | **16 BITS PCM, NOT µ-LAW OR A-LAW** | No |
+> | WAV, float 32 or 64 bits | 16 bits | **16 BITS, NOT FLOAT** | **YES** |
+>
+> - `get_sampwidth()` returns the new sample width: 4 for a 24-bit file, and 2 for a float, µ-law or A-law file.
+> - Once saved, the samples of a 24-bit file need a third more space, and the ones of a µ-law or A-law file need twice as much.
+> - **NIST SPHERE files can only be read, whatever their samples are.** Save the audio in another format, like WAV.
+> - **To keep the original file, always save the audio with another file name.**
+
+| File | Extensions | Opened | Saved |
+|---|---|---|---|
+| WAV | `.wav`, `.wave` | 8, 16, **24**, 32 bits, **float, µ-law, A-law** | 8, 16, 32 bits |
+| AIFF, AIFF-C (not compressed) | `.aif`, `.aiff`, `.aifc` | 8, 16, **24**, 32 bits | 8, 16, 32 bits |
+| AU | `.au`, `.snd` | 8, 16, 32 bits, **µ-law, A-law** | 8, 16, 32 bits |
+| NIST SPHERE (not compressed) | `.sph`, `.nist` | 8, 16, **24**, 32 bits, **µ-law, A-law** | **NO** |
 
 ### Scientific and technical relevance
 
@@ -98,8 +123,8 @@ from audioopy.audioop import add, rms, ratecv
 ```
 
 > **Note on `ratecv`:** state chaining across successive chunk calls is not
-> supported by this wrapper; the returned state is always `None`.  For
-> fine-grained control use `AudioFrames._ratecv()` directly.
+> supported by this wrapper; the returned state is always `None`.
+> `AudioFrames._ratecv()` doesn't support it either.
 
 #### Option 2 — Object-oriented API (migration table)
 
@@ -116,7 +141,7 @@ Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = num
 | `bias(f, w, bias)` | add a constant bias to each sample | `AudioFrames(f, w).bias(bias)` |
 | `byteswap(f, w)` | swap byte order of each sample | `AudioFrames(f, w).byteswap()` |
 | `cross(f, w)` | count zero crossings | `AudioFrames(f, w).cross()` |
-| `findfactor(f, ref, w)` | find scale factor minimising rms(f − ref×F) | `AudioFrames(f, w).findfactor(AudioFrames(ref, w))` |
+| `findfactor(f, ref)` | find scale factor minimising rms(f − ref×F) | `AudioFrames(f, 2).findfactor(AudioFrames(ref, 2))` |
 | `findfit(f, ref)` | find best position of ref inside f | `AudioFrames(f, 2).findfit(AudioFrames(ref, 2))` |
 | `findmax(f, length)` | find window of length samples with max energy | `AudioFrames(f, 2).findmax(length)` |
 | `getsample(f, w, i)` | get the value of sample i | `AudioFrames(f, w).get_sample(i)` |
@@ -136,7 +161,23 @@ Abbreviations used: `f` = frames (bytes), `w` = sample width (1/2/4), `nc` = num
 | `ulaw2lin(f, w)` | decode G.711 µ-law → linear PCM | `AudioFrames(f, 1).ulaw2lin(w)` |
 
 > **Note on `ratecv`:** `resample()` is the high-level API and handles common rates automatically.
-> For fine-grained control (custom weights, state chaining) use `_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)` directly.
+> For fine-grained control (custom weights) use `_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)` directly.
+
+> **Differences with `audioop`:** some methods of `AudioFrames` don't return the same result as the original
+> function. The `audioopy.audioop` module does.
+>
+> - `bias()`: samples are truncated in case of overflow, instead of wrapping around;
+> - `avg()` and `rms()`: the result is a float rounded to 2 digits, instead of an integer;
+> - `minmax()`: the result is `(0, 0)` if there are no frames;
+> - `findfactor()` and `findfit()`: the factor is `0.`, instead of `nan`, if all the samples of the reference are 0;
+> - `findfit()`: the result is `(0, 0.)`, instead of an error, if the reference is longer than the frames;
+> - `findfit()`: silences are ignored. The original function stops if the fragment starts with a silence;
+> - `findmax()`: a length of 0 raises a `ValueError`;
+> - `lin2ulaw()`, `lin2alaw()` and `lin2adpcm()`: only 16-bit samples are supported. Use `change_sampwidth(2)` first;
+> - `adpcm2lin()`: the result has only 16-bit samples;
+> - `lin2adpcm()` and `adpcm2lin()`: the first code of each byte is in the low bits, instead of the high ones;
+> - `resample()`: samples are averaged, instead of interpolated, from 32, 48, 96 or 192 kHz to 16 kHz;
+> - errors are the ones of `audioopy.audioopyexc`, `IndexError` or `ValueError`, instead of `audioop.error`.
 
 ### Main advantages
 
@@ -408,4 +449,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 - Version 1.2: (github branch develop)
     * Extended AudioFrames with new methods (add, avgpp, maxpp, findfit, findmax, tomono, tostereo)
+    * Results are compared to the ones of `audioop` of Python 3.9 in the tests.
+    * Fixed AudioFrames:
+      - `lin2alaw()`: most of the samples were wrongly encoded;
+      - `lin2ulaw()`: some of the negative samples were not encoded like `audioop` does;
+      - `resample()`: the channels were mixed, and the interpolated samples were shifted;
+      - `avgpp()` and `maxpp()`: the first sample was considered as an extremum if the signal was decreasing;
+      - `findfit()`: the windows with a low volume were preferred, and the silences are ignored;
+      - `mul()`, `tomono()` and `tostereo()`: results are rounded down;
+      - `get_sample()`: a negative index raises an `IndexError`.
+    * Fixed `audioopy.audioop`:
+      - `bias()`: samples wrap around in case of overflow;
+      - `avg()` and `rms()`: results are rounded down;
+      - `findfactor()`: the width is optional, `audioop` has no such parameter;
+      - `lin2adpcm()` and `adpcm2lin()`: the order of the codes is the one of `audioop`;
+      - `lin2ulaw()`, `lin2alaw()`, `lin2adpcm()` and `adpcm2lin()`: 8-bit and 32-bit samples are supported;
+      - `minmax()`, `findfactor()`, `findfit()` and `findmax()`: same results as `audioop` for empty or null data;
+      - `lin2adpcm()` and `adpcm2lin()`: `TypeError` or `ValueError` is raised if the state is invalid;
+      - `error` is raised if a parameter is invalid.
+    * Fixed the script `audioresample.py` for the stereo and the 32-bit files.
+    * WAV and AIFF: the 24-bit files can be read. **WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.**
+    * WAV and AU: the µ-law and A-law files can be read. **WARNING: they are converted to 16 bits, and SAVED AS 16-BIT PCM FILES.**
+    * New class `SphereIO`: the uncompressed NIST SPHERE files can be read. **WARNING: they can't be saved as SPHERE files.**
   

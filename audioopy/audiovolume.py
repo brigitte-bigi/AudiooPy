@@ -63,15 +63,11 @@ class AudioVolume(BaseVolume):
         audio.rewind()
 
         # Find all the rms values
-        nb_frames = int(win_len * audio.get_framerate())
-        nb_vols = int(audio.get_duration()/win_len) + 1
-        self._volumes = [0.] * nb_vols
-        i = 0
+        nb_frames = int(self.get_winlen() * audio.get_framerate())
         while audio.tell() < audio.get_nframes():
             frames = audio.read_frames(nb_frames)
             a = AudioFrames(frames, audio.get_sampwidth(), audio.get_nchannels())
-            self._volumes[i] = a.rms()
-            i += 1
+            self._volumes.append(a.rms())
 
         # Come back to the initial position
         audio.seek(pos)

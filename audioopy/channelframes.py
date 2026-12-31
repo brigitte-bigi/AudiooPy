@@ -73,32 +73,38 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def append_silence(self, nframes):
+    def append_silence(self, nframes, sampwidth=2):
         """Create n frames of silence and append it to the frames.
 
         :param nframes: (int) the number of frames of silence to append
+        :param sampwidth: (int) sample width of the frames.
+        (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
+        :return: (bool) False if there's no frame to append
 
         """
         nframes = int(nframes)
         if nframes <= 0:
             return False
 
-        self._frames += b" \x00" * nframes
+        self._frames += b"\x00" * (nframes * sampwidth)
         return True
 
     # ----------------------------------------------------------------------------
 
-    def prepend_silence(self, nframes):
+    def prepend_silence(self, nframes, sampwidth=2):
         """Create n frames of silence and prepend it to the frames.
 
-        :param nframes: (int) the number of frames of silence to append
+        :param nframes: (int) the number of frames of silence to prepend
+        :param sampwidth: (int) sample width of the frames.
+        (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)
+        :return: (bool) False if there's no frame to prepend
 
         """
         nframes = int(nframes)
         if nframes <= 0:
             return False
 
-        self._frames = b" \x00" * nframes + self._frames
+        self._frames = b"\x00" * (nframes * sampwidth) + self._frames
         return True
 
     # ----------------------------------------------------------------------------

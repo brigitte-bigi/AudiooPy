@@ -38,8 +38,8 @@ import struct
 
 from .channel import Channel
 from .channelframes import ChannelFrames
+from .audioframes import AudioFrames
 from .audioopyexc import MixChannelError
-from .audioconvert import AudioConverter
 
 # ---------------------------------------------------------------------------
 
@@ -123,10 +123,9 @@ class ChannelMixer(object):
         sampsum = 0
         for factor, channel in zip(factors, channels):
             data = channel.get_frames()[pos:pos+sampwidth]
-            data = AudioConverter().unpack_data(data, sampwidth, 1)
-            data = data[0]
+            sample = AudioFrames(data, sampwidth, 1).get_sample(0)
             # without a cast, sum is a float!
-            sampsum += (data[0] * factor * attenuator)
+            sampsum += (sample * factor * attenuator)
 
         # truncate the values if there is clipping
         if sampsum < 0:
@@ -212,7 +211,7 @@ class ChannelMixer(object):
         for i in range(len(self._channels)):
             if self._channels[i].get_nframes() < nframes:
                 fragment = ChannelFrames(self._channels[i].get_frames())
-                fragment.append_silence(nframes - self._channels[i].get_nframes())
+                fragment.append_silence(nframes - self._channels[i].get_nframes(), self._channels[i].get_sampwidth())
                 self._channels[i] = Channel(self._channels[i].get_framerate(),
                                                  self._channels[i].get_sampwidth(),
                                                  fragment.get_frames())

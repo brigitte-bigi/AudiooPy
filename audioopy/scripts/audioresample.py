@@ -84,10 +84,13 @@ def audioresample():
     frames = audio.read_frames(audio.get_nframes())
 
     # Create an AudioFrames() allowing to manipulate frames of an audio
-    resampled_frames = AudioFrames(frames).resample(in_rate=audio.get_framerate(), out_rate=args.r)
+    sampwidth = audio.get_sampwidth()
+    nchannels = audio.get_nchannels()
+    audio_frames = AudioFrames(frames, sampwidth, nchannels)
+    resampled_frames = audio_frames.resample(in_rate=audio.get_framerate(), out_rate=args.r)
 
     # Save resampled frames
-    AudioFrames(resampled_frames).save(args.o, args.r)
+    AudioFrames(resampled_frames, sampwidth, nchannels).save(args.o, args.r)
 
 # ----------------------------------------------------------------------------
 

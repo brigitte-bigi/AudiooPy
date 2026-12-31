@@ -475,16 +475,45 @@ class AudioPCM(object):
         :return: (bool)
 
         """
-        mixer = ChannelMixer()
-        f = 1./len(self._channels)
-        for c in self._channels:
-            mixer.append_channel(c, f)
         try:
-            mixer.check_channels()
+            self._check_channels()
         except MixChannelError:
             return False
 
         return True
+
+    # ----------------------------------------------------------------------
+
+    def _check_channels(self):
+        """Raise an exception if the uploaded channels have not the same parameters.
+
+        :raises: MixChannelError: different frame rates, sample widths or numbers of frames
+
+        """
+        mixer = ChannelMixer()
+        f = 1./len(self._channels)
+        for c in self._channels:
+            mixer.append_channel(c, f)
+        mixer.check_channels()
+
+    # ----------------------------------------------------------------------
+
+    def _interleave_channels(self):
+        """Return all the frames of the uploaded channels, whatever their positions.
+
+        :return: (bytes) for each frame, one sample of each channel
+        :raises: MixChannelError: the channels have not the same parameters
+
+        """
+        self._check_channels()
+        sampwidth = self._channels[0].get_sampwidth()
+        channels_frames = [channel.get_frames() for channel in self._channels]
+        samples = list()
+        for i in range(0, len(channels_frames[0]), sampwidth):
+            for frames in channels_frames:
+                samples.append(frames[i:i+sampwidth])
+
+        return b"".join(samples)
 
     # ------------------------------------------------------------------------
     # Input/Output

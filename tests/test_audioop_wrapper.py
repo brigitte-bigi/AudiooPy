@@ -118,7 +118,7 @@ class TestAudiopScalarFunctions(unittest.TestCase):
         self.assertEqual(hi, 8)
 
     def test_minmax_empty(self):
-        self.assertEqual(audioop.minmax(b"", 2), (0, 0))
+        self.assertEqual(audioop.minmax(b"", 2), (2147483647, -2147483648))
 
     def test_cross_oscillating(self):
         result = audioop.cross(F16_OSC, 2)

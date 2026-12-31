@@ -37,6 +37,7 @@ from __future__ import annotations
 import struct
 
 from ..audio import AudioPCM
+from ..audioconvert import AudioConverter
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -83,12 +84,19 @@ def _byteswap(data: bytes, sampwidth: int) -> bytes:
     """Reverse byte order of each sample in-place (BE ↔ LE).
 
     :param data: (bytes) raw PCM bytes
-    :param sampwidth: (int) bytes per sample (2 or 4)
+    :param sampwidth: (int) bytes per sample (2, 3 or 4)
     :return: (bytes) byte-swapped PCM
 
     """
     if sampwidth == 1:
         return data
+    if sampwidth == 3:
+        # Only the first and the last bytes of each sample are exchanged
+        end = (len(data) // 3) * 3
+        swapped = bytearray(data[:end])
+        swapped[0::3] = data[2:end:3]
+        swapped[2::3] = data[0:end:3]
+        return bytes(swapped)
     n = len(data) // sampwidth
     fmt_map = {2: 'H', 4: 'I'}
     fmt = '>%d%s' % (n, fmt_map[sampwidth])
@@ -108,6 +116,8 @@ class _AiffFile:
     Supported AIFF-C compression types: NONE (big-endian PCM), sowt (little-
     endian PCM, as written by macOS/iOS tools).
 
+    The 24-bit samples are converted to 32 bits on the fly, without any loss.
+
     """
 
     # AIFF-C compression type → little-endian flag
@@ -119,7 +129,7 @@ class _AiffFile:
     def __init__(self, filename: str):
         self._fp = open(filename, 'rb')
         self._nchannels = 0
-        self._sampwidth = 0
+        self._sampwidth = 0         # width in bytes of the samples in the file
         self._framerate = 0
         self._nframes = 0
         self._data_offset = 0
@@ -174,7 +184,7 @@ class _AiffFile:
         self._nchannels = struct.unpack('>h', data[0:2])[0]
         self._nframes = struct.unpack('>I', data[2:6])[0]
         bits = struct.unpack('>H', data[6:8])[0]
-        if bits not in (8, 16, 32):
+        if bits not in (8, 16, 24, 32):
             raise OSError("AIFF sample width %d bits not supported." % bits)
         self._sampwidth = bits // 8
         self._framerate = _float80_to_int(data[8:18])
@@ -198,9 +208,13 @@ class _AiffFile:
         self._pos += nframes
         if self._sampwidth > 1 and not self._little_endian:
             data = _byteswap(data, self._sampwidth)
+        if self._sampwidth == 3:
+            data = AudioConverter.frames24to32(data)
         return data
 
     def getsampwidth(self) -> int:
+        if self._sampwidth == 3:
+            return 4        # 24-bit samples are converted to int32
         return self._sampwidth
 
     def getframerate(self) -> int:
@@ -236,6 +250,10 @@ class AiffIO(AudioPCM):
     Supports uncompressed AIFF and AIFF-C (compression types NONE and sowt).
     PCM data is always stored as signed samples (8, 16, or 32 bits).
 
+    WARNING: THE FORMAT OF THE 24-BIT FILES IS CHANGED IF THEY ARE SAVED.
+    They are converted to 32 bits when they are read. No information is lost,
+    BUT THE SAVED FILE IS A 32-BIT ONE.
+
     :example:
     >>> aiff_io = AiffIO()
     >>> aiff_io.open("input.aiff")
@@ -252,6 +270,9 @@ class AiffIO(AudioPCM):
     def open(self, filename: str) -> None:
         """Open an AIFF or AIFF-C file.
 
+        WARNING: 24-bit files are converted to 32 bits. They will be SAVED
+        WITH THIS NEW SAMPLE WIDTH.
+
         :param filename: (str) input file name
         :raises: OSError if the file is not valid uncompressed AIFF/AIFF-C
 
@@ -263,7 +284,10 @@ class AiffIO(AudioPCM):
     def save(self, filename: str) -> None:
         """Write audio content as an AIFF file.
 
+        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE.
+
         :param filename: (str) output file name
+        :raises: MixChannelError: the channels have not the same parameters
 
         """
         if self._audio_fp is not None:
@@ -282,12 +306,8 @@ class AiffIO(AudioPCM):
             self._write_aiff(filename, frames)
 
         else:
-            self.verify_channels()
             sw = self._channels[0].get_sampwidth()
-            interleaved = b""
-            for _ in range(int(self._channels[0].get_nframes())):
-                for ch in self._channels:
-                    interleaved += ch.get_frames(1)
+            interleaved = self._interleave_channels()
             if sw > 1:
                 interleaved = _byteswap(interleaved, sw)
             self._write_aiff(filename, interleaved)

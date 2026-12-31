@@ -36,6 +36,7 @@
 
 from __future__ import annotations
 import logging
+import math
 
 from .channel import Channel
 from .audioframes import AudioFrames
@@ -81,8 +82,8 @@ class ChannelVolume(BaseVolume):
         channel.rewind()
 
         self._channel = channel
-        self._win_len = win_len
-        self._volumes = ChannelVolume.calculate_volumes(channel, win_len)
+        self._win_len = self.get_winlen()
+        self._volumes = ChannelVolume.calculate_volumes(channel, self._win_len)
 
         # Returns to the position where we were before
         channel.seek(pos)
@@ -127,6 +128,7 @@ class ChannelVolume(BaseVolume):
                 logging.warning("Corrupted audio? The RMS shouldn't be a negative value. Got {}.".format(rms))
             previous_rms = rms
         """
+        self._win_len = self.set_winlen(win_len)
         volumes = ChannelVolume.calculate_volumes(self._channel, self._win_len)
 
         # Return at the position where we were before
@@ -135,7 +137,6 @@ class ChannelVolume(BaseVolume):
         # Assign all members
         self._volumes = volumes
         self._rms = self._channel.rms()
-        self._win_len = win_len
 
     # -----------------------------------------------------------------------
     # Private
@@ -170,7 +171,9 @@ class ChannelVolume(BaseVolume):
 
         """
         nb_frames = int(win_len * channel.get_framerate())
-        nb_vols = int(channel.get_duration()/win_len) + 1
+        # The last window is estimated even if it is not full
+        nb_samples = int(round(channel.get_duration() * channel.get_framerate()))
+        nb_vols = math.ceil(nb_samples / nb_frames)
         volumes = [0.] * nb_vols
         previous_rms = 0
 
@@ -186,8 +189,8 @@ class ChannelVolume(BaseVolume):
                                 "".format(rms))
             previous_rms = rms
 
-        # remove last estimated value if un-significant
-        if len(volumes) > 0 and volumes[-1] == 0:
+        # remove last estimated value if un-significant: silence of a window which is not full
+        if nb_samples % nb_frames > 0 and volumes[-1] == 0:
             volumes.pop()
 
         return volumes

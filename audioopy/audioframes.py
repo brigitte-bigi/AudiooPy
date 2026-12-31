@@ -42,6 +42,7 @@ from .audioopyexc import NumberFramesError
 from .audioopyexc import SampleWidthError
 from .audioopyexc import ChannelIndexError
 from .audioopyexc import FrameRateError
+from .audioconvert import AudioConverter
 
 # ---------------------------------------------------------------------------
 
@@ -112,18 +113,23 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     def save(self, filename: str, framerate: int):
-        """Save the audio frames to a file.
+        """Save the audio frames to a WAV file.
 
         :param filename: (str) output filename
         :param framerate: (int) frames per second
 
         """
+        frames = self._frames
+        if self.get_sampwidth() == 1:
+            # The 8-bit samples are unsigned in a WAV file
+            frames = AudioConverter.change_sign(frames)
+
         f = wave.Wave_write(filename)
         f.setnchannels(self.get_nchannels())
         f.setsampwidth(self.get_sampwidth())
         f.setframerate(framerate)
         try:
-            f.writeframes(self._frames)
+            f.writeframes(frames)
         finally:
             f.close()
 
@@ -205,7 +211,7 @@ class AudioFrames(object):
         """
         start = i * self._sampwidth
         end = start + self._sampwidth
-        if end > len(self._frames):
+        if i < 0 or end > len(self._frames):
             raise IndexError("Sample index out of range")
         return self.__frame_to_sample(self._frames[start:end])
 
@@ -291,7 +297,11 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     def clip(self, factor=0.5):
-        """Return the number of samples whose absolute value exceeds factor * max_val.
+        """Return the number of samples which reach the clipping threshold.
+
+        The thresholds are the integer parts of factor * max_val and of
+        factor * min_val. A sample which is equal to a threshold is counted:
+        with a factor of 1, the result is the number of saturated samples.
 
         :param factor: (float) Fraction of the maximum sample value used as the clipping threshold.
         :return: (int) Number of clipped samples.
@@ -307,8 +317,8 @@ class AudioFrames(object):
     def clipping_rate(self, factor=0.5):
         """Return the clipping rate of the frames.
 
-        Percentage of samples with a value higher than the one corresponding
-        to the factor. Factor has to be between 0 and 1.
+        Percentage of samples with a value higher than or equal to the one
+        corresponding to the factor. Factor has to be between 0 and 1.
 
         :param factor: (float) All frames outside the interval are clipped.
         :return: (float) clipping rate value. To be multiplied by 100 to get the percentage!
@@ -408,7 +418,8 @@ class AudioFrames(object):
         """Return frames for which all samples are multiplied by factor.
 
         All samples in the original frames are multiplied by the floating-point
-        value factor. Samples are truncated in case of overflow.
+        value factor. Samples are truncated in case of overflow. The results are
+        rounded down to the nearest integer.
 
         :param factor: (float) the factor which will be applied to each sample.
         :return: (bytes) converted frames
@@ -420,7 +431,7 @@ class AudioFrames(object):
         val_min = self.get_minval(self._sampwidth)
         val_max = self.get_maxval(self._sampwidth)
         samples = self._unpack_samples()
-        out = [max(val_min, min(val_max, int(s * factor))) for s in samples]
+        out = [max(val_min, min(val_max, math.floor(s * factor))) for s in samples]
         return self._pack_samples(out)
 
     # -----------------------------------------------------------------------
@@ -705,8 +716,9 @@ class AudioFrames(object):
 
         """
         # ... from a sequence of in_n input samples, out_n will be generated.
-        in_nsamples = len(self._frames) // self._sampwidth
-        out_nsamples = math.ceil(float(len(self._frames)) / float(self._sampwidth) * float(out_rate) / float(in_rate))
+        # The number of samples is the one of each channel.
+        in_nsamples = len(self) // self._nchannels
+        out_nsamples = math.ceil(in_nsamples * out_rate / in_rate)
 
         # Handle the case of empty input
         if in_nsamples == 0:
@@ -716,7 +728,7 @@ class AudioFrames(object):
             frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
         else:
             try:
-                frames_out = self._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples)
+                frames_out = self._re_sample_channels(in_rate, out_rate, in_nsamples, out_nsamples)
             except NotImplementedError:
                 frames_out = self._ratecv(in_rate, out_rate, in_nsamples, out_nsamples)
 
@@ -724,14 +736,37 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
+    def _re_sample_channels(self, in_rate, out_rate, in_nsamples, out_nsamples):
+        """Do re-sampling of each channel to 16kHz from a multiple.
+
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to (expected 16kHz)
+        :param in_nsamples: (int) The number of samples of a channel
+        :param out_nsamples: (int) The number of re-sampled samples of a channel
+        :return: (list of bytes) Resampled audio frames, one bytes object per output sample
+
+        """
+        samples = self._unpack_samples()
+        channels = list()
+        for chan in range(self._nchannels):
+            frames = self._pack_samples(samples[chan::self._nchannels])
+            audio = AudioFrames(frames, self._sampwidth, 1)
+            channels.append(audio._re_sample_for_down16kHz(in_rate, out_rate, in_nsamples, out_nsamples))
+
+        return [frame for frames in zip(*channels) for frame in frames]
+
+    # -----------------------------------------------------------------------
+
     def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weightA=1, weightB=0):
         """Interpolate input samples to produce output samples.
 
         Pure-Python implementation of the audioop.ratecv algorithm.
-        Samples are linearly interpolated from in_nsamples to out_nsamples.
+        Samples are linearly interpolated from in_rate to out_rate.
         A simple digital filter is applied using weightA and weightB.
 
-        Known limitation: the first output frame is not properly interpolated.
+        The first output frame is the first input one. The number of output
+        frames depends on the rates only: in_nsamples and out_nsamples are
+        only checked.
 
         :param in_rate: (int) Input sample rate in Hz
         :param out_rate: (int) Output sample rate in Hz
@@ -752,15 +787,17 @@ class AudioFrames(object):
         # Divide in_rate and out_rate by their greatest common divisor. But do not overflow.
         gcd_rates = gcd(in_rate, out_rate)
         in_n = in_rate // gcd_rates
-        in_nsamples = min(in_n, in_nsamples)
         out_n = out_rate // gcd_rates
-        out_nsamples = min(out_n, out_nsamples)
 
         # Calculate the number of bytes per frame and the fragment length
         bytes_per_frame = self._sampwidth * self._nchannels
         if len(self._frames) % bytes_per_frame != 0:
             raise ValueError("Fragment is not a whole number of frames")
-        num_frames = len(self._frames) // bytes_per_frame
+
+        # Samples are normalized to 32 bits, in order to interpolate with the
+        # same precision for any sample width.
+        shift = (4 - self._sampwidth) * 8
+        samples = [sample << shift for sample in self._unpack_samples()]
 
         # Initialize the state (if provided)
         if state is None:
@@ -772,47 +809,26 @@ class AudioFrames(object):
             if len(state) != self._nchannels:
                 raise ValueError("State tuple size must match number of channels")
             prev_i, cur_i = zip(*state)
-            prev_i = list(prev_i)
-            cur_i = list(cur_i)
+            prev_i = [sample << shift for sample in prev_i]
+            cur_i = [sample << shift for sample in cur_i]
 
-        # Calculate the output length based on the frame rates
-        output_length = math.ceil(num_frames * out_nsamples / in_nsamples)
-        zero_byte = b"\x00" * self._sampwidth
-        output_frames = [zero_byte] * output_length
-
-        # Process the frames
-        input_idx = 0
-        output_idx = 0
-        d_accumulator = -in_nsamples
-
-        while input_idx < num_frames:
-            # Update state and interpolate samples
-            while d_accumulator < 0:
-                for chan in range(self._nchannels):
-                    prev_i[chan] = cur_i[chan]
-                    first_frame = input_idx * bytes_per_frame
-                    last_frame = input_idx * bytes_per_frame + (chan+1) * self._sampwidth
-                    frame = self._frames[first_frame:last_frame]
-                    try:
-                        if len(frame) > 0:
-                            cur_i[chan] = self.__frame_to_sample(frame)
-                            # Simple filtering: implements a simple digital filter
-                            cur_i[chan] = (weightA * cur_i[chan] + weightB * prev_i[chan]) // (weightA + weightB)
-                    except Exception:
-                        pass
-                input_idx += 1
-                d_accumulator += out_nsamples
+        # Process the frames. An output frame is created each time the
+        # accumulator is not negative.
+        output_frames = list()
+        d_accumulator = -out_n
+        for i in range(0, len(samples), self._nchannels):
+            # Update state
+            for chan in range(self._nchannels):
+                prev_i[chan] = cur_i[chan]
+                # Simple filtering: implements a simple digital filter
+                cur_i[chan] = int((weightA * samples[i + chan] + weightB * prev_i[chan]) / (weightA + weightB))
+            d_accumulator += out_n
 
             while d_accumulator >= 0:
                 for chan in range(self._nchannels):
                     # Linear interpolation of samples
-                    val = round((prev_i[chan] * d_accumulator + cur_i[chan] * (out_nsamples - d_accumulator)) / out_nsamples)
-                    # output_frames.append(self.__sample_to_frame(val))
-                    try:
-                        output_frames[output_idx] = self.__sample_to_frame(val)
-                    except IndexError:
-                        pass
-                    output_idx += 1
+                    val = int((prev_i[chan] * d_accumulator + cur_i[chan] * (out_n - d_accumulator)) / out_n)
+                    output_frames.append(self.__sample_to_frame(val >> shift))
                 d_accumulator -= in_n
 
         return output_frames
@@ -971,7 +987,8 @@ class AudioFrames(object):
         if n < 2:
             return 0
         prevval = samples[0]
-        prevdiff = 17  # anything != 0
+        # There's no previous difference: the first sample is not an extremum.
+        prevdiff = 0
         prevextreme = 0
         prevextreme_valid = False
         total = 0.0
@@ -1006,7 +1023,8 @@ class AudioFrames(object):
         if n < 2:
             return 0
         prevval = samples[0]
-        prevdiff = 17
+        # There's no previous difference: the first sample is not an extremum.
+        prevdiff = 0
         prevextreme = 0
         prevextreme_valid = False
         max_pp = 0
@@ -1030,8 +1048,10 @@ class AudioFrames(object):
     def findfit(self, reference):
         """Find the best position where reference fits within self.
 
-        Uses a sliding-window least-squares criterion. Only valid for
-        sampwidth=2 (16-bit) mono fragments where len(self) >= len(reference).
+        Uses a sliding-window least-squares criterion: the error is divided by
+        the energy of the window, in order to not prefer the low volumes. Only
+        valid for sampwidth=2 (16-bit) mono fragments where
+        len(self) >= len(reference). The silences are ignored.
 
         :param reference: (AudioFrames) the reference fragment to search for
         :return: (int, float) (offset, factor) — sample index of the best
@@ -1056,9 +1076,12 @@ class AudioFrames(object):
         for i in range(n_frag - n_ref + 1):
             window = s_frag[i:i + n_ref]
             sum_aij_2 = sum(a * a for a in window)
+            if sum_aij_2 == 0:
+                # The error of a silence is undefined
+                continue
             sum_aij_ri = sum(a * r for a, r in zip(window, s_ref))
             factor = sum_aij_ri / sum_ri_2
-            error = sum_aij_2 - sum_aij_ri * sum_aij_ri / sum_ri_2
+            error = (sum_aij_2 * sum_ri_2 - sum_aij_ri * sum_aij_ri) / sum_aij_2
             if error < best_error:
                 best_error = error
                 best_offset = i
@@ -1101,7 +1124,8 @@ class AudioFrames(object):
     def tomono(self, lfactor, rfactor):
         """Convert stereo frames to a mono fragment.
 
-        Each output sample = left * lfactor + right * rfactor, clipped.
+        Each output sample = left * lfactor + right * rfactor, clipped and
+        rounded down to the nearest integer.
         self must have nchannels=2.
 
         :param lfactor: (float) factor applied to the left channel
@@ -1119,7 +1143,7 @@ class AudioFrames(object):
         samples = self._unpack_samples()
         n = len(samples) // 2
         fmt_char = _FMT_CHAR[self._sampwidth]
-        out = [int(max(val_min, min(val_max, samples[i * 2] * lfactor + samples[i * 2 + 1] * rfactor)))
+        out = [math.floor(max(val_min, min(val_max, samples[i * 2] * lfactor + samples[i * 2 + 1] * rfactor)))
                for i in range(n)]
         return struct.pack('<%d%s' % (n, fmt_char), *out)
 
@@ -1128,7 +1152,8 @@ class AudioFrames(object):
     def tostereo(self, lfactor, rfactor):
         """Convert mono frames to a stereo fragment.
 
-        Left = sample * lfactor, Right = sample * rfactor, both clipped.
+        Left = sample * lfactor, Right = sample * rfactor, both clipped and
+        rounded down to the nearest integer.
         self must have nchannels=1.
 
         :param lfactor: (float) factor applied to produce the left channel
@@ -1148,8 +1173,8 @@ class AudioFrames(object):
         n = len(samples)
         out = [0] * (n * 2)
         for i, s in enumerate(samples):
-            out[i * 2] = int(max(val_min, min(val_max, s * lfactor)))
-            out[i * 2 + 1] = int(max(val_min, min(val_max, s * rfactor)))
+            out[i * 2] = math.floor(max(val_min, min(val_max, s * lfactor)))
+            out[i * 2 + 1] = math.floor(max(val_min, min(val_max, s * rfactor)))
         return struct.pack('<%d%s' % (n * 2, fmt_char), *out)
 
     # -----------------------------------------------------------------------
@@ -1189,6 +1214,8 @@ class AudioFrames(object):
         n = len(samples)
         result = bytearray(n)
         for i, pcm in enumerate(samples):
+            # Only the 14 highest bits are encoded
+            pcm = (pcm >> 2) << 2
             if pcm < 0:
                 pcm = self._ULAW_BIAS - pcm
                 mask = 0x7F
@@ -1253,10 +1280,10 @@ class AudioFrames(object):
                 mask = 0xD5
             else:
                 mask = 0x55
-                pcm = -pcm - 8
-                if pcm < 0:
-                    pcm = 0
+                pcm = -pcm - 1
             seg = self._val_seg(pcm)
+            # Only the 13 highest bits are encoded
+            pcm >>= 3
             if seg >= 8:
                 aval = 0x7F
             elif seg < 2:
