@@ -34,6 +34,7 @@
 
 """
 
+from __future__ import annotations
 import struct
 import math
 
@@ -58,7 +59,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def unpack_data(frames, samples_width, nchannels=1):
+    def unpack_data(frames: bytes, samples_width: int, nchannels: int = 1) -> list:
         """Turn frames into samples.
 
         Unpack the data frames depending on their sample width. The samples
@@ -97,7 +98,7 @@ class AudioConverter(object):
     # ----------------------------------------------------------------------------
 
     @staticmethod
-    def samples2frames(samples, samples_width, nchannels=1):
+    def samples2frames(samples: list, samples_width: int, nchannels: int = 1) -> bytes:
         """Turn samples into frames.
 
         It is the opposite of unpack_data(): the samples are signed, whatever
@@ -141,7 +142,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def change_sign(frames):
+    def change_sign(frames: bytes) -> bytes:
         """Turn signed 8-bit frames into unsigned ones, or the opposite.
 
         The 8-bit samples of a WAV file are unsigned: the silence is 128. All
@@ -156,7 +157,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def frames24to32(frames):
+    def frames24to32(frames: bytes) -> bytes:
         """Turn 24-bit frames into 32-bit ones.
 
         Each sample is multiplied by 256, so the conversion is lossless. The
@@ -179,7 +180,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def hz2mel(value):
+    def hz2mel(value: int | float) -> float:
         """Return the equivalent value in a mel scale, from a frequency value.
 
         Mel is a unit of pitch proposed by Stevens, Volkmann and Newmann in
@@ -197,7 +198,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def mel2hz(value):
+    def mel2hz(value: int | float) -> float:
         """Return the equivalent value in frequency, from a mel value.
 
         :param value: (int) the value in mel to convert
@@ -209,7 +210,7 @@ class AudioConverter(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def amp2db(value: int):
+    def amp2db(value: int) -> float:
         """Return the equivalent value in a dB scale, from an amplitude value.
 
         Decibels express a power ratio, not an amount. They tell how many times

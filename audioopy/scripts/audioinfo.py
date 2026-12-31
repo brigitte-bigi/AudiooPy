@@ -34,9 +34,11 @@
 
 """
 
+from __future__ import annotations
 import sys
 import os
 from argparse import ArgumentParser
+from argparse import Namespace
 
 PROGRAM = os.path.abspath(__file__)
 AUDIOOPY = os.path.dirname(os.path.dirname(os.path.dirname(PROGRAM)))
@@ -50,7 +52,7 @@ from audioopy import AudioFrames
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
     """Get args from the command-line interface with ArgumentParser."""
     parser = ArgumentParser(usage="%s -w file [options]" % os.path.basename(PROGRAM),
                             description="... a script to get information about an audio file.")
@@ -87,7 +89,7 @@ def get_args_from_cmd():
 # ---------------------------------------------------------------------------
 
 
-def audioinfo():
+def audioinfo() -> None:
 
     args = get_args_from_cmd()
 

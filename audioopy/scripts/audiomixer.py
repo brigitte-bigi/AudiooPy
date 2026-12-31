@@ -34,7 +34,9 @@
 
 """
 
+from __future__ import annotations
 from argparse import ArgumentParser
+from argparse import Namespace
 import os
 import sys
 
@@ -51,7 +53,7 @@ from audioopy import AudioPCM
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
 
     parser = ArgumentParser(usage="%s -w input file -o output file [options]" % os.path.basename(PROGRAM),
                             description="... a script to mix all channels of one or several audio files.")
@@ -82,7 +84,7 @@ def get_args_from_cmd():
 # ----------------------------------------------------------------------------
 
 
-def audiomixer():
+def audiomixer() -> None:
     args = get_args_from_cmd()
     framerate = args.r
     sampwidth = 2

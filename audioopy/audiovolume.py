@@ -34,6 +34,9 @@
 
 """
 
+from __future__ import annotations
+
+from .audio import AudioPCM
 from .audioframes import AudioFrames
 from .basevolume import BaseVolume
 
@@ -48,7 +51,7 @@ class AudioVolume(BaseVolume):
 
     """
 
-    def __init__(self, audio, win_len=0.01):
+    def __init__(self, audio: AudioPCM, win_len: float = 0.01):
         """Create an AudioVolume instance.
 
         :param audio: (AudioPCM) The audio to work on.

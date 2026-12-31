@@ -33,6 +33,7 @@
 
 """
 
+from __future__ import annotations
 import logging
 import struct
 import math
@@ -51,7 +52,7 @@ from .audioconvert import AudioConverter
 _FMT_CHAR = {1: 'b', 2: 'h', 4: 'l'}
 
 
-def gcd(a, b):
+def gcd(a: int, b: int) -> int:
     """Return the greatest common divisor."""
     while b > 0:
         tmp = a % b
@@ -85,7 +86,7 @@ class AudioFrames(object):
     and recombined later.
 
     """
-    def __init__(self, frames=b"", sampwidth=2, nchannels=1):
+    def __init__(self, frames: bytes = b"", sampwidth: int = 2, nchannels: int = 1):
         """Create an instance.
 
         :param frames: (str) input frames
@@ -112,7 +113,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def save(self, filename: str, framerate: int):
+    def save(self, filename: str, framerate: int) -> None:
         """Save the audio frames to a WAV file.
 
         :param filename: (str) output filename
@@ -138,7 +139,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def get_minval(size, signed=True):
+    def get_minval(size: int, signed: bool = True) -> int:
         """Return the min value for a given sampwidth.
 
         :param size: (int) the sampwidth
@@ -161,7 +162,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def get_maxval(size, signed=True):
+    def get_maxval(size: int, signed: bool = True) -> int:
         """Return the max value for a given sampwidth.
 
         :param size: (int) the sampwidth
@@ -189,19 +190,19 @@ class AudioFrames(object):
     # Getters returning an information, i.e. a value.
     # -----------------------------------------------------------------------
 
-    def get_nchannels(self):
+    def get_nchannels(self) -> int:
         """Return the number of channels in the frames."""
         return self._nchannels
 
     # -----------------------------------------------------------------------
 
-    def get_sampwidth(self):
+    def get_sampwidth(self) -> int:
         """Return the size of the frames in (1, 2, 4)."""
         return self._sampwidth
 
     # -----------------------------------------------------------------------
 
-    def get_sample(self, i):
+    def get_sample(self, i: int) -> int:
         """Return the value of given sample index.
 
         :param i: (int) index of the sample to get value
@@ -217,7 +218,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def minmax(self):
+    def minmax(self) -> tuple:
         """Return the minimum and maximum values of all samples in the frames.
 
         :return: (int, int) Min and max amplitude values, or (0,0) if empty frames.
@@ -230,26 +231,26 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def min(self):
+    def min(self) -> int:
         """Return the minimum of the values of all samples in the frames."""
         return self.minmax()[0]
 
     # -----------------------------------------------------------------------
 
-    def max(self):
+    def max(self) -> int:
         """Return the maximum of the values of all samples in the frames."""
         return self.minmax()[1]
 
     # -----------------------------------------------------------------------
 
-    def absmax(self):
+    def absmax(self) -> int:
         """Return the maximum of the *absolute value* of all samples in the frames."""
         val_min, val_max = self.minmax()
         return max(abs(val_min), abs(val_max))
 
     # -----------------------------------------------------------------------
 
-    def avg(self):
+    def avg(self) -> float:
         """Return the average over all samples in the frames.
 
         :return: (float) Average value rounded to 2 digits.
@@ -262,7 +263,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def rms(self):
+    def rms(self) -> float:
         """Return the root-mean-square of the frames.
 
         :return: (float) sqrt(sum(S_i^2) / n) rounded to 2 digits
@@ -276,7 +277,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def cross(self):
+    def cross(self) -> int:
         """Return the number of zero crossings in frames.
 
         :return: (int) Number of zero crossing or -1 if empty frames
@@ -296,7 +297,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def clip(self, factor=0.5):
+    def clip(self, factor: float = 0.5) -> int:
         """Return the number of samples which reach the clipping threshold.
 
         The thresholds are the integer parts of factor * max_val and of
@@ -314,7 +315,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def clipping_rate(self, factor=0.5):
+    def clipping_rate(self, factor: float = 0.5) -> float:
         """Return the clipping rate of the frames.
 
         Percentage of samples with a value higher than or equal to the one
@@ -331,7 +332,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def autocorrelation(self, order):
+    def autocorrelation(self, order: int) -> list:
         """Return the autocorrelation of the samples for the first lags.
 
         The value of the lag k is the sum of the products of each sample with
@@ -359,13 +360,13 @@ class AudioFrames(object):
     # Getters returning frames, as bytes.
     # -----------------------------------------------------------------------
 
-    def get_frames(self):
+    def get_frames(self) -> bytes:
         """Return the stored frames."""
         return self._frames
 
     # -----------------------------------------------------------------------
 
-    def byteswap(self):
+    def byteswap(self) -> bytes:
         """Convert big-endian samples to little-endian and vice versa.
 
         :return: (bytes) byte-swapped frames
@@ -380,7 +381,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def findfactor(self, reference):
+    def findfactor(self, reference: AudioFrames) -> float:
         """Return factor F such that rms(add(self, mul(reference, -F))) is minimal.
 
         Estimates the factor by which reference should be multiplied to best
@@ -403,7 +404,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def reverse(self):
+    def reverse(self) -> bytes:
         """Return a fragment with all samples in reverse order.
 
         :return: (bytes) reversed frames
@@ -414,7 +415,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def mul(self, factor):
+    def mul(self, factor: float) -> bytes:
         """Return frames for which all samples are multiplied by factor.
 
         All samples in the original frames are multiplied by the floating-point
@@ -436,7 +437,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def bias(self, value):
+    def bias(self, value: int) -> bytes:
         """Return frames that is the original ones with a bias added to each sample.
 
         All samples in the original frames are summed with the given value.
@@ -457,7 +458,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def pre_emphasis(self, coefficient=0.97):
+    def pre_emphasis(self, coefficient: float = 0.97) -> bytes:
         """Return frames after a first-order high-pass filter.
 
         The previous sample, multiplied by the coefficient, is subtracted from
@@ -491,7 +492,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def hamming(self):
+    def hamming(self) -> bytes:
         """Return frames multiplied by a symmetric Hamming window.
 
         self must have nchannels=1.
@@ -516,7 +517,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def change_sampwidth(self, size):
+    def change_sampwidth(self, size: int) -> bytes:
         """Return frames with the given number of bytes.
 
         :param size: (int) new sample width of the frames.
@@ -536,7 +537,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def resample(self, in_rate, out_rate=16000):
+    def resample(self, in_rate: int, out_rate: int = 16000) -> bytes:
         """Return re-sampled frames with the given new framerate.
 
         :param in_rate: (int) The original sample rate of the audio frames
@@ -573,7 +574,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def resample_poly(self, in_rate, out_rate=16000):
+    def resample_poly(self, in_rate: int, out_rate: int = 16000) -> bytes:
         """Return re-sampled frames, with a low-pass polyphase filter.
 
         The frequencies higher than the half of the lowest rate can't be
@@ -634,7 +635,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _get_poly_filter(up, down):
+    def _get_poly_filter(up: int, down: int) -> list:
         """Return the coefficients of the polyphase filter of the given factors.
 
         :param up: (int) Up-sampling factor
@@ -650,7 +651,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _create_poly_filter(up, down):
+    def _create_poly_filter(up: int, down: int) -> list:
         """Create the low-pass polyphase filter of the given factors.
 
         It is the sinc function of the cutoff frequency, truncated by a Kaiser
@@ -685,7 +686,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _bessel(value):
+    def _bessel(value: float) -> float:
         """Return the modified Bessel function of the first kind, of order 0.
 
         It is the sum of a series: the terms are added until they are too small
@@ -707,7 +708,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _re_sample(self, in_rate, out_rate):
+    def _re_sample(self, in_rate: int, out_rate: int) -> bytes:
         """Do re-sampling, or not if in a not implemented condition.
 
         :param in_rate: (int) The original sample rate of the audio frames
@@ -736,7 +737,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _re_sample_channels(self, in_rate, out_rate, in_nsamples, out_nsamples):
+    def _re_sample_channels(self, in_rate: int, out_rate: int, in_nsamples: int, out_nsamples: int) -> list:
         """Do re-sampling of each channel to 16kHz from a multiple.
 
         :param in_rate: (int) The original sample rate of the audio frames
@@ -757,7 +758,8 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _ratecv(self, in_rate, out_rate, in_nsamples, out_nsamples, state=None, weightA=1, weightB=0):
+    def _ratecv(self, in_rate: int, out_rate: int, in_nsamples: int, out_nsamples: int, state: tuple | None = None,
+                weightA: int = 1, weightB: int = 0) -> list:
         """Interpolate input samples to produce output samples.
 
         Pure-Python implementation of the audioop.ratecv algorithm.
@@ -836,7 +838,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _re_sample_valid_16kHz_rates(in_rate, out_rate):
+    def _re_sample_valid_16kHz_rates(in_rate: int, out_rate: int) -> bool:
         """Check if given frame rates are supported for simple re-sampling.
 
         :return: (bool) False if interpolation needed
@@ -852,7 +854,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _re_sample_for_down16kHz(self, in_rate, out_rate, in_nsamples, out_nsamples):
+    def _re_sample_for_down16kHz(self, in_rate: int, out_rate: int, in_nsamples: int, out_nsamples: int) -> list:
         """Do re-sampling to 16kHz from a multiple.
 
         Get actual frames, turn into samples, and reduce into the new expected
@@ -920,7 +922,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _down_sample(samples, n):
+    def _down_sample(samples: list, n: int) -> list:
         """Reduce the given samples to n items.
 
         Requires len(samples) to be divisible by n.
@@ -954,7 +956,7 @@ class AudioFrames(object):
     # New in audioopy-1.2
     # -----------------------------------------------------------------------
 
-    def add(self, other):
+    def add(self, other: AudioFrames) -> bytes:
         """Return the sum of two fragments sample by sample, with clipping.
 
         Both fragments must have the same sampwidth and the same number of
@@ -973,7 +975,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def avgpp(self):
+    def avgpp(self) -> int:
         """Return the average peak-to-peak value of all samples.
 
         Finds all local extrema and averages the absolute distances between
@@ -1009,7 +1011,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def maxpp(self):
+    def maxpp(self) -> int:
         """Return the maximum peak-to-peak value of all samples.
 
         Finds all local extrema and returns the maximum absolute distance
@@ -1045,7 +1047,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def findfit(self, reference):
+    def findfit(self, reference: AudioFrames) -> tuple:
         """Find the best position where reference fits within self.
 
         Uses a sliding-window least-squares criterion: the error is divided by
@@ -1090,7 +1092,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def findmax(self, length):
+    def findmax(self, length: int) -> int:
         """Find the slice of length samples with maximum energy.
 
         Uses a sliding window with O(n) incremental updates. Only valid for
@@ -1121,7 +1123,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def tomono(self, lfactor, rfactor):
+    def tomono(self, lfactor: float, rfactor: float) -> bytes:
         """Convert stereo frames to a mono fragment.
 
         Each output sample = left * lfactor + right * rfactor, clipped and
@@ -1149,7 +1151,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def tostereo(self, lfactor, rfactor):
+    def tostereo(self, lfactor: float, rfactor: float) -> bytes:
         """Convert mono frames to a stereo fragment.
 
         Left = sample * lfactor, Right = sample * rfactor, both clipped and
@@ -1185,7 +1187,7 @@ class AudioFrames(object):
     _ULAW_CLIP = 32635
 
     @staticmethod
-    def _val_seg(val):
+    def _val_seg(val: int) -> int:
         """Return the G.711 segment number for a-law and µ-law encoding."""
         r = 0
         val >>= 7  # skip the low 7 bits (quantisation bits)
@@ -1201,7 +1203,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def lin2ulaw(self):
+    def lin2ulaw(self) -> bytes:
         """Encode 16-bit linear PCM samples to µ-law (G.711), 1 byte per sample.
 
         :return: (bytes) µ-law encoded data
@@ -1231,7 +1233,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def ulaw2lin(self, out_sampwidth=2):
+    def ulaw2lin(self, out_sampwidth: int = 2) -> bytes:
         """Decode µ-law (G.711) bytes to linear PCM.
 
         self must contain raw µ-law data (1 encoded byte per sample).
@@ -1263,7 +1265,7 @@ class AudioFrames(object):
     # a-law codec (ITU-T G.711)
     # -----------------------------------------------------------------------
 
-    def lin2alaw(self):
+    def lin2alaw(self) -> bytes:
         """Encode 16-bit linear PCM samples to a-law (G.711), 1 byte per sample.
 
         :return: (bytes) a-law encoded data
@@ -1295,7 +1297,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def alaw2lin(self, out_sampwidth=2):
+    def alaw2lin(self, out_sampwidth: int = 2) -> bytes:
         """Decode a-law (G.711) bytes to linear PCM.
 
         self must contain raw a-law data (1 encoded byte per sample).
@@ -1346,7 +1348,7 @@ class AudioFrames(object):
     _ADPCM_INDEX_TABLE = (-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8)
 
     @staticmethod
-    def _adpcm_quantize(diff, step):
+    def _adpcm_quantize(diff: int, step: int) -> tuple:
         """Encode a magnitude difference to a 3-bit delta and predicted step.
 
         :return: (int, int) (delta, vpdiff) where delta is 3-bit (0-7).
@@ -1370,7 +1372,7 @@ class AudioFrames(object):
         return delta, vpdiff
 
     @staticmethod
-    def _adpcm_reconstruct(delta, step):
+    def _adpcm_reconstruct(delta: int, step: int) -> int:
         """Reconstruct a predicted step from a 3-bit delta magnitude."""
         vpdiff = step >> 3
         if delta & 4:
@@ -1383,7 +1385,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def lin2adpcm(self, state=None):
+    def lin2adpcm(self, state: tuple | None = None) -> tuple:
         """Encode 16-bit linear PCM to 4-bit IMA/DVI ADPCM.
 
         Two nibbles are packed per output byte (low nibble first). Only valid
@@ -1422,7 +1424,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def adpcm2lin(self, out_sampwidth=2, state=None):
+    def adpcm2lin(self, out_sampwidth: int = 2, state: tuple | None = None) -> tuple:
         """Decode 4-bit IMA/DVI ADPCM bytes to linear PCM.
 
         Each input byte contains two 4-bit nibbles (low nibble first).
@@ -1457,7 +1459,7 @@ class AudioFrames(object):
     # Private.
     # -----------------------------------------------------------------------
 
-    def _unpack_samples(self):
+    def _unpack_samples(self) -> tuple:
         """Bulk-unpack all samples from _frames in a single C-level call.
 
         :return: (tuple of int) all sample values
@@ -1468,7 +1470,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _pack_samples(self, samples):
+    def _pack_samples(self, samples: list | tuple) -> bytes:
         """Bulk-pack sample values into bytes in a single C-level call.
 
         :param samples: (sequence of int) sample values matching self._sampwidth
@@ -1480,7 +1482,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def _pack_values(self, values):
+    def _pack_values(self, values: list) -> bytes:
         """Turn the given values into samples and pack them into bytes.
 
         The decimals are removed, and the values are truncated in case of
@@ -1498,7 +1500,7 @@ class AudioFrames(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _dot(values, others):
+    def _dot(values: list | tuple, others: list | tuple) -> int | float:
         """Return the sum of the products of the values of two sequences.
 
         The additional values of the longest sequence are ignored.
@@ -1512,7 +1514,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def __frame_to_sample(self, frame):
+    def __frame_to_sample(self, frame: bytes) -> int:
         """Unpack a frame into its sample value.
 
         Make no distinction between mono and stereo frames.
@@ -1532,7 +1534,7 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def __sample_to_frame(self, sample):
+    def __sample_to_frame(self, sample: int) -> bytes:
         """Pack a sample value into a frame.
 
         Make no distinction between mono and stereo frames.
@@ -1553,5 +1555,5 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._frames) // self._sampwidth

@@ -34,7 +34,9 @@
 
 """
 
+from __future__ import annotations
 from argparse import ArgumentParser
+from argparse import Namespace
 import os
 import sys
 
@@ -48,7 +50,7 @@ from audioopy.audio import AudioPCM
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
     """Get args from the command-line interface with ArgumentParser."""
 
     parser = ArgumentParser(usage="%s -w input file -o output file [OPTIONS]" % os.path.basename(PROGRAM),
@@ -86,7 +88,7 @@ def get_args_from_cmd():
 # ----------------------------------------------------------------------------
 
 
-def audiofragment():
+def audiofragment() -> None:
 
     args = get_args_from_cmd()
 

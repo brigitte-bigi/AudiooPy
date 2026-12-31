@@ -34,6 +34,8 @@
 
 """
 
+from __future__ import annotations
+
 from .audioframes import AudioFrames
 from .audioopyexc import IntervalError
 from .audioopyexc import SampleWidthError
@@ -46,7 +48,7 @@ class Channel(object):
     """Manage data and information of a channel.
 
     """
-    def __init__(self, framerate=16000, sampwidth=2, frames=b""):
+    def __init__(self, framerate: int = 16000, sampwidth: int = 2, frames: bytes = b""):
         """Create a sppasChannel instance.
 
         :param framerate: (int) The frame rate of this channel, in Hertz.
@@ -67,7 +69,7 @@ class Channel(object):
     # Setters
     # ----------------------------------------------------------------------
 
-    def set_frames(self, frames):
+    def set_frames(self, frames: bytes) -> None:
         """Set new frames to the channel.
 
         It is assumed that the sampwidth and framerate are the same as the
@@ -81,7 +83,7 @@ class Channel(object):
 
     # ----------------------------------------------------------------------
 
-    def set_sampwidth(self, sampwidth):
+    def set_sampwidth(self, sampwidth: int) -> None:
         """Set a new samples width to the channel.
 
         :param sampwidth: (int) 1 for 8 bits, 2 for 16 bits, 4 for 32 bits.
@@ -95,7 +97,7 @@ class Channel(object):
 
     # ----------------------------------------------------------------------
 
-    def set_framerate(self, framerate):
+    def set_framerate(self, framerate: int) -> None:
         """Set a new framerate to the channel.
 
         :param framerate: (int) The frame rate of this channel, in Hertz.
@@ -112,7 +114,7 @@ class Channel(object):
     # Getters
     # ----------------------------------------------------------------------
 
-    def get_frames(self, chunk_size=None):
+    def get_frames(self, chunk_size: int | None = None) -> bytes:
         """Return some frames from the current position.
 
         :param chunk_size: (int) the number of frames to return.
@@ -135,7 +137,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def get_nframes(self):
+    def get_nframes(self) -> int:
         """Return the number of frames.
 
         A frame has a length of (sampwidth) bytes.
@@ -147,7 +149,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def get_framerate(self):
+    def get_framerate(self) -> int:
         """Return the frame rate, in Hz.
 
         :return: (int) the frame rate of the channel
@@ -157,7 +159,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def get_sampwidth(self):
+    def get_sampwidth(self) -> int:
         """Return the sample width.
 
         :return: (int) the sample width of the channel
@@ -167,7 +169,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def get_cross(self):
+    def get_cross(self) -> int:
         """Return the number of zero crossings.
 
         :return: (int) number of zero crossing
@@ -178,7 +180,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def rms(self):
+    def rms(self) -> float:
         """Return the root-mean-square of the channel.
 
         :return: (float) the root-mean-square of the channel
@@ -189,7 +191,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def clipping_rate(self, factor):
+    def clipping_rate(self, factor: float) -> float:
         """Return the clipping rate of the frames.
 
         :param factor: (float) An interval to be more precise on clipping rate.
@@ -203,7 +205,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def get_duration(self):
+    def get_duration(self) -> float:
         """Return the duration of the channel, in seconds.
 
         :return: (float) the duration of the channel
@@ -213,7 +215,7 @@ class Channel(object):
 
     # -----------------------------------------------------------------------
 
-    def extract_fragment(self, begin=None, end=None):
+    def extract_fragment(self, begin: int | None = None, end: int | None = None) -> Channel:
         """Extract a fragment between the beginning and the end.
 
         :param begin: (int: number of frames) the beginning of the fragment to extract
@@ -257,19 +259,19 @@ class Channel(object):
     # Manage position
     # -----------------------------------------------------------------------
 
-    def tell(self):
+    def tell(self) -> int:
         """Return the current position."""
         return self._position
 
     # ------------------------------------------------------------------------
 
-    def rewind(self):
+    def rewind(self) -> None:
         """Set the position to 0."""
         self._position = 0
 
     # ------------------------------------------------------------------------
 
-    def seek(self, position):
+    def seek(self, position: int) -> None:
         """Fix the current position.
 
         :param position: (int)
@@ -279,6 +281,6 @@ class Channel(object):
 
     # ------------------------------------------------------------------------
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "Channel: framerate %d, sampleswidth %d, position %d, nframes %d" % \
                (self._framerate, self._sampwidth, self._position, self.get_nframes())

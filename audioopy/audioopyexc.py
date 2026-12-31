@@ -34,6 +34,8 @@
 
 """
 
+from __future__ import annotations
+
 from .po import tt
 
 # -----------------------------------------------------------------------
@@ -49,7 +51,7 @@ class AudioError(Exception):
     def __init__(self):
         self.parameter = tt.error(2000)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -62,10 +64,10 @@ class AudioTypeError(TypeError):
 
     """
 
-    def __init__(self, extension):
+    def __init__(self, extension: str):
         self.parameter = (tt.error(2005)).format(extension=extension)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 
@@ -79,10 +81,10 @@ class AudioIOError(IOError):
 
     """
 
-    def __init__(self, message="", filename=""):
+    def __init__(self, message: str = "", filename: str | None = ""):
         self.parameter = (tt.error(2010)).format(filename=filename, message=message)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -95,10 +97,10 @@ class AudioDataError(Exception):
 
     """
 
-    def __init__(self, filename=""):
+    def __init__(self, filename: str = ""):
         self.parameter = (tt.error(2015)).format(filename=filename)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -111,11 +113,11 @@ class ChannelIndexError(ValueError):
 
     """
 
-    def __init__(self, index):
+    def __init__(self, index: int):
         index = int(index)
         self.parameter = (tt.error(2020)).format(number=index)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -128,12 +130,12 @@ class IntervalError(ValueError):
 
     """
 
-    def __init__(self, value1, value2):
+    def __init__(self, value1: int, value2: int):
         value1 = int(value1)
         value2 = int(value2)
         self.parameter = (tt.error(2025)).format(value1=value1, value2=value2)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -149,7 +151,7 @@ class ChannelError(Exception):
     def __init__(self):
         self.parameter = tt.error(2050)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -164,7 +166,7 @@ class MixChannelError(ValueError):
 
     """
 
-    def __init__(self, value=0):
+    def __init__(self, value: int = 0):
         value = int(value)
         if value == 1:
             self.parameter = tt.error(2060)
@@ -175,7 +177,7 @@ class MixChannelError(ValueError):
         else:
             self.parameter = tt.error(2050)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -188,11 +190,11 @@ class SampleWidthError(ValueError):
 
      """
 
-    def __init__(self, value):
+    def __init__(self, value: int):
         value = int(value)
         self.parameter = (tt.error(2070)).format(value=value)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 
 # -----------------------------------------------------------------------
@@ -205,11 +207,11 @@ class FrameRateError(ValueError):
 
     """
 
-    def __init__(self, value):
+    def __init__(self, value: int):
         value = int(value)
         self.parameter = (tt.error(2080)).format(value=value)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)
 # -----------------------------------------------------------------------
 
@@ -221,10 +223,10 @@ class NumberFramesError(Exception):
 
      """
 
-    def __init__(self, nframes, sampwidth, nchannels):
+    def __init__(self, nframes: int, sampwidth: int, nchannels: int):
         self.parameter = (tt.error(2090)).format(nframes=nframes,
                                                  sampwidth=sampwidth,
                                                  nchannels=nchannels)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return repr(self.parameter)

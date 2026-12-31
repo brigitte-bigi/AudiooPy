@@ -34,7 +34,9 @@
 
 """
 
+from __future__ import annotations
 from argparse import ArgumentParser
+from argparse import Namespace
 import os
 import sys
 
@@ -48,7 +50,7 @@ from audioopy.ipus import SearchForIPUs
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
     parser = ArgumentParser(usage="%s -w <input file> -o <output file> [options]" % os.path.basename(PROGRAM),
                             description="A script to search for Inter-Pausal Units (IPUs) from an audio file. "
                                         "IPUs are sound segments in speech. "
@@ -126,7 +128,7 @@ def get_args_from_cmd():
 # ----------------------------------------------------------------------------
 
 
-def audioipus():
+def audioipus() -> None:
     # Extract the audio channel
     args = get_args_from_cmd()
     audio = aio_open(args.w)

@@ -84,7 +84,7 @@ class textTranslate(object):
 
     # ------------------------------------------------------------------------
 
-    def translation(self, domain: str = "audioopy"):
+    def translation(self, domain: str = "audioopy") -> gettext.GNUTranslations:
         """Create the GNUTranslations for a given domain.
 
         A domain corresponds to a .po file of the language in the 'po' folder
@@ -108,7 +108,7 @@ class textTranslate(object):
 
     # ------------------------------------------------------------------------
 
-    def _install_translation(self, domain, languages):
+    def _install_translation(self, domain: str, languages: list) -> gettext.GNUTranslations | None:
         """Instantiate the GNUTranslations for a given domain."""
         try:
             t = gettext.translation(domain, self.__po, languages)

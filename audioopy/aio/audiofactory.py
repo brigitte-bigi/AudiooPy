@@ -35,11 +35,14 @@
 
 """
 
+from __future__ import annotations
+
 from .waveio import WaveIO
 from .aiffio import AiffIO
 from .auio import AuIO
 from .sphereio import SphereIO
 
+from ..audio import AudioPCM
 from ..audioopyexc import AudioTypeError
 
 # ----------------------------------------------------------------------------
@@ -63,7 +66,7 @@ class AudioFactory(object):
         }
 
     @staticmethod
-    def new_audio_pcm(audio_type):
+    def new_audio_pcm(audio_type: str) -> AudioPCM:
         """Return a new AudioPCM according to the format.
 
         :param audio_type: (str) a file extension.

@@ -98,7 +98,7 @@ class ChannelFormatter(object):
     # Setters
     # -----------------------------------------------------------------------
 
-    def set_framerate(self, framerate: int):
+    def set_framerate(self, framerate: int) -> None:
         """Fix the expected frame rate for the channel.
 
         Notice that while convert is not applied, it can be different of the
@@ -111,7 +111,7 @@ class ChannelFormatter(object):
 
     # -----------------------------------------------------------------------
 
-    def set_sampwidth(self, sampwidth: int):
+    def set_sampwidth(self, sampwidth: int) -> None:
         """Fix the expected sample width for the channel.
 
         Notice that while convert is not applied, it can be different of the
@@ -124,7 +124,7 @@ class ChannelFormatter(object):
 
     # -----------------------------------------------------------------------
 
-    def convert(self):
+    def convert(self) -> None:
         """Convert the channel.
 
         Convert to the expected (already) given sample width and frame rate.
@@ -141,7 +141,7 @@ class ChannelFormatter(object):
     # Workers
     # -----------------------------------------------------------------------
 
-    def bias(self, bias_value: int):
+    def bias(self, bias_value: int) -> None:
         """Convert the channel with a bias added to each frame.
 
         Samples are truncated in case of overflow.
@@ -158,7 +158,7 @@ class ChannelFormatter(object):
 
     # -----------------------------------------------------------------------
 
-    def mul(self, factor: float):
+    def mul(self, factor: float) -> None:
         """Convert the channel.
 
         All frames in the original channel are multiplied by the floating-point
@@ -178,7 +178,7 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def remove_offset(self):
+    def remove_offset(self) -> None:
         """Convert the channel by removing the offset in the channel.
 
         """
@@ -189,7 +189,7 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def sync(self, channel: Channel):
+    def sync(self, channel: Channel) -> None:
         """Convert the channel with the parameters from the channel put in input.
 
         :param channel: (Channel) the channel used as a model
@@ -204,7 +204,7 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def remove_frames(self, begin: int, end: int):
+    def remove_frames(self, begin: int, end: int) -> None:
         """Convert the channel by removing frames.
 
         :param begin: (int) the position of the beginning of the frames to remove (included)
@@ -237,7 +237,7 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def add_frames(self, frames: bytes, position: int):
+    def add_frames(self, frames: bytes, position: int) -> None:
         """Convert the channel by adding frames.
 
         :param frames: (bytes) Audio frames
@@ -270,7 +270,7 @@ class ChannelFormatter(object):
 
     # ----------------------------------------------------------------------
 
-    def append_frames(self, frames: bytes):
+    def append_frames(self, frames: bytes) -> None:
         """Convert the channel by appending frames.
 
         :param frames: (bytes) the frames to append
@@ -293,7 +293,7 @@ class ChannelFormatter(object):
     # Private
     # ----------------------------------------------------------------------
 
-    def __convert_frames(self, frames: bytes):
+    def __convert_frames(self, frames: bytes) -> bytes:
         """Convert frames to the expected sample width and frame rate.
 
         :param frames: (bytes) the frames to convert

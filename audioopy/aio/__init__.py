@@ -35,9 +35,11 @@
 
 """
 
+from __future__ import annotations
 from os.path import splitext
 import wave
 
+from ..audio import AudioPCM
 from ..audioopyexc import AudioIOError
 from .audiofactory import AudioFactory
 from .waveio import WaveIO
@@ -63,7 +65,7 @@ extensionsul = ext_wav + ext_aiff + ext_au + ext_sphere
 # ----------------------------------------------------------------------------
 
 
-def get_extension(filename):
+def get_extension(filename: str) -> str:
     return splitext(filename)[1][1:]
 
 # ----------------------------------------------------------------------------
@@ -71,7 +73,7 @@ def get_extension(filename):
 # ----------------------------------------------------------------------------
 
 
-def open(filename):
+def open(filename: str) -> AudioPCM:
     """Open an audio file.
 
     WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
@@ -99,7 +101,7 @@ def open(filename):
 # ----------------------------------------------------------------------------
 
 
-def save(filename, audio):
+def save(filename: str, audio: AudioPCM) -> None:
     """Write an audio file.
 
     WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or u-law
@@ -119,7 +121,7 @@ def save(filename, audio):
 # ----------------------------------------------------------------------------
 
 
-def save_fragment(filename, audio, frames):
+def save_fragment(filename: str, audio: AudioPCM, frames: bytes) -> None:
     """Write a fragment of frames of an audio file.
 
     :param filename: (str) the file name (including path)

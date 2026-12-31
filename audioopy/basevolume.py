@@ -35,6 +35,7 @@ The volume is the estimation of RMS values, sampled with a window of 10ms.
 
 """
 
+from __future__ import annotations
 import math
 
 # ---------------------------------------------------------------------------
@@ -80,7 +81,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def get_winlen(self):
+    def get_winlen(self) -> float:
         """Return the windows length used to estimate the volume values.
         
         :return: (float) Duration in seconds.
@@ -90,7 +91,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def set_winlen(self, win_len: float):
+    def set_winlen(self, win_len: float) -> float:
         """Fix the windows length used to estimate the volume values.
 
         The current length is not changed if the given one is out of range.
@@ -106,7 +107,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def volume(self):
+    def volume(self) -> float:
         """Return the global volume value (rms).
         
         :return: (float)
@@ -116,7 +117,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def volume_at(self, index: int):
+    def volume_at(self, index: int) -> float:
         """Return the value of the volume at a given index.
         
         :return: (float)
@@ -127,7 +128,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def volumes(self):
+    def volumes(self) -> list:
         """Return the list of volume values (rms).
         
         :return: (list of float)
@@ -137,7 +138,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def len(self):
+    def len(self) -> int:
         """Return the number of RMS values that were estimated.
         
         :return: (int)
@@ -147,7 +148,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def min(self):
+    def min(self) -> float:
         """Return the minimum of RMS values.
         
         :return: (float) Return the min rms or 0. if no values.
@@ -159,7 +160,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def max(self):
+    def max(self) -> float:
         """Return the maximum of RMS values.
         
         :return: (float) Return the max rms or 0. if no values.
@@ -171,7 +172,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def mean(self):
+    def mean(self) -> float:
         """Return the mean of RMS values.
         
         :return: (float) Return the mean rms or 0. if no values.
@@ -183,7 +184,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def median(self):
+    def median(self) -> float:
         """Return the median of RMS values.
         
         :return: (float) Return the median rms or 0. if no values.
@@ -201,7 +202,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def variance(self):
+    def variance(self) -> float:
         """Return the real variance of RMS values.
 
         variance is 1/N * sum[(i-rms_mean)^2]
@@ -217,7 +218,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def stdev(self):
+    def stdev(self) -> float:
         """Return the standard deviation of RMS values.
 
         stdev is sqrt(variance)
@@ -231,7 +232,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def coefvariation(self):
+    def coefvariation(self) -> float:
         """Return the coefficient of variation of RMS values.
          
         :return: (float) coefficient of variation given as a percentage.
@@ -245,7 +246,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def zscores(self):
+    def zscores(self) -> list:
         """Return the z-scores of RMS values.
 
         The z-score determines the relative location of a data value.
@@ -268,7 +269,7 @@ class BaseVolume(object):
 
     # -----------------------------------------------------------------------
 
-    def stderr(self):
+    def stderr(self) -> float:
         """Calculate the standard error of the RMS values.
 
         :return: (float)
@@ -282,12 +283,12 @@ class BaseVolume(object):
     # Overloads
     # -----------------------------------------------------------------------
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._volumes)
 
     def __iter__(self):
         for x in self._volumes:
             yield x
 
-    def __getitem__(self, i):
+    def __getitem__(self, i: int) -> float:
         return self._volumes[i]

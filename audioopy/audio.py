@@ -34,6 +34,8 @@
 
 """
 
+from __future__ import annotations
+
 from .audioopyexc import AudioError
 from .audioopyexc import AudioDataError
 from .audioopyexc import ChannelIndexError
@@ -101,7 +103,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def set(self, other):
+    def set(self, other: AudioPCM) -> None:
         """Set from another AudioPCM() instance.
 
         It can be set either with an audio file pointer, or a list of
@@ -115,7 +117,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_channels(self):
+    def get_channels(self) -> list:
         """Return the list of uploaded channels.
 
         :return: (list) channels
@@ -125,7 +127,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_audiofp(self):
+    def get_audiofp(self) -> object | None:
         """Return the audio file pointer.
 
         :return: audio file pointer
@@ -137,7 +139,7 @@ class AudioPCM(object):
     # Uploaded channels
     # ----------------------------------------------------------------------
 
-    def remove_channel(self, channel):
+    def remove_channel(self, channel: Channel) -> None:
         """Remove a channel from the list of uploaded channels.
 
         :param channel: (Channel) the channel to remove
@@ -147,7 +149,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def pop_channel(self, idx):
+    def pop_channel(self, idx: int) -> None:
         """Pop a channel at the position given from the list of uploaded channels.
 
         :param idx: (int) the index of the channel to remove
@@ -158,7 +160,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def insert_channel(self, idx, channel):
+    def insert_channel(self, idx: int, channel: Channel) -> None:
         """Insert a channel at the position given in the list of uploaded channels.
 
         :param idx: (int) the index where the channel has to be inserted
@@ -170,7 +172,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_channel(self, idx):
+    def get_channel(self, idx: int) -> Channel:
         """Get an uploaded channel.
 
         :param idx: (int) the index of the channel to return
@@ -182,7 +184,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def append_channel(self, channel):
+    def append_channel(self, channel: Channel) -> int:
         """Append a channel to the list of uploaded channels.
 
         :param channel: (Channel) the channel to append
@@ -194,7 +196,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def extract_channel(self, index=0):
+    def extract_channel(self, index: int = 0) -> int:
         """Extract a channel from the Audio File Pointer.
 
         Append the channel into the list of channels.
@@ -238,7 +240,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def extract_channels(self):
+    def extract_channels(self) -> None:
         """Extract all channels from the Audio File Pointer.
 
         Append the extracted channels to the list of channels.
@@ -266,7 +268,7 @@ class AudioPCM(object):
     # Read content, for audiofp
     # ----------------------------------------------------------------------
 
-    def read(self):
+    def read(self) -> bytes:
         """Read all frames of the audio file.
 
         :return: (str) frames
@@ -276,7 +278,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def read_frames(self, nframes):
+    def read_frames(self, nframes: int) -> bytes:
         """Read n frames from the audio file.
 
         If the end of the file is missing, only the frames with a sample for
@@ -298,7 +300,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def read_samples(self, nframes):
+    def read_samples(self, nframes: int) -> list:
         """Read the samples from the audio file.
 
         :param nframes: (int) the number of frames to read
@@ -317,7 +319,7 @@ class AudioPCM(object):
     # Getters, for audiofp
     # ----------------------------------------------------------------------
 
-    def get_sampwidth(self):
+    def get_sampwidth(self) -> int:
         """Return the sample width of the Audio File Pointer.
 
         :return: (int) sample width of the audio file
@@ -333,7 +335,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_framerate(self):
+    def get_framerate(self) -> int:
         """Return the frame rate of the Audio File Pointer.
 
         :return: (int) frame rate of the audio file
@@ -349,7 +351,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_nframes(self):
+    def get_nframes(self) -> int:
         """Return the number of frames of the Audio File Pointer.
 
         :return: (int) number of frames of the audio file
@@ -365,7 +367,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_nchannels(self):
+    def get_nchannels(self) -> int:
         """Return the number of channels of the Audio File Pointer.
 
         :return: (int) number of channels of the audio file
@@ -381,7 +383,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def get_duration(self):
+    def get_duration(self) -> float:
         """Return the duration of the Audio File Pointer.
 
         :return: (float) duration of the audio file (in seconds)
@@ -397,7 +399,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def rms(self):
+    def rms(self) -> float:
         """Return the root-mean-square of the whole file.
 
         :return: (float) rms of the audio file
@@ -414,7 +416,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def clipping_rate(self, factor):
+    def clipping_rate(self, factor: float) -> float:
         """Return the clipping rate of the frames.
 
         :param factor: (float) An interval to be more precise on clipping rate.
@@ -435,7 +437,7 @@ class AudioPCM(object):
     # Navigate into the audiofp
     # ----------------------------------------------------------------------
 
-    def seek(self, pos):
+    def seek(self, pos: int) -> None:
         """Fix the reader pointer position.
 
         :param pos: (int) the position to set.
@@ -451,7 +453,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def tell(self):
+    def tell(self) -> int:
         """Get the reader pointer position.
 
         :return: (int) the current position
@@ -464,7 +466,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def rewind(self):
+    def rewind(self) -> None:
         """Set reader position at the beginning of the file."""
         if self._audio_fp is None:
             raise AudioError
@@ -475,7 +477,7 @@ class AudioPCM(object):
     # Verify the compatibility between the channels
     # ----------------------------------------------------------------------
 
-    def verify_channels(self):
+    def verify_channels(self) -> bool:
         """Check that the uploaded channels have the same parameters.
 
         Check the frame rate, sample width and number of frames.
@@ -492,7 +494,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def _check_channels(self):
+    def _check_channels(self) -> None:
         """Raise an exception if the uploaded channels have not the same parameters.
 
         :raises: MixChannelError: different frame rates, sample widths or numbers of frames
@@ -506,7 +508,7 @@ class AudioPCM(object):
 
     # ----------------------------------------------------------------------
 
-    def _interleave_channels(self):
+    def _interleave_channels(self) -> bytes:
         """Return all the frames of the uploaded channels, whatever their positions.
 
         :return: (bytes) for each frame, one sample of each channel
@@ -527,7 +529,7 @@ class AudioPCM(object):
     # Input/Output
     # ------------------------------------------------------------------------
 
-    def open(self, filename):
+    def open(self, filename: str) -> None:
         """Open an audio file."""
         name = self.__class__.__name__
         raise NotImplementedError("{:s} does not support open()."
@@ -535,7 +537,7 @@ class AudioPCM(object):
 
     # ------------------------------------------------------------------------
 
-    def save(self, filename):
+    def save(self, filename: str) -> None:
         """Save an audio file."""
         name = self.__class__.__name__
         raise NotImplementedError("{:s} does not support save()."
@@ -543,7 +545,7 @@ class AudioPCM(object):
 
     # ------------------------------------------------------------------------
 
-    def save_fragments(self, filename):
+    def save_fragments(self, filename: str) -> None:
         """Save a fragment of an audio file."""
         name = self.__class__.__name__
         raise NotImplementedError("{:s} does not support save_fragments()."
@@ -551,7 +553,7 @@ class AudioPCM(object):
 
     # ------------------------------------------------------------------------
 
-    def close(self):
+    def close(self) -> None:
         """Close the audio file."""
         if self._audio_fp is None:
             raise AudioError
@@ -563,12 +565,12 @@ class AudioPCM(object):
     # Overloads
     # ----------------------------------------------------------------------
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._channels)
 
     def __iter__(self):
         for x in self._channels:
             yield x
 
-    def __getitem__(self, i):
+    def __getitem__(self, i: int) -> Channel:
         return self._channels[i]

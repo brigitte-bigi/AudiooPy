@@ -35,6 +35,8 @@
 
 """
 
+from __future__ import annotations
+
 from .aio import open as audio_open
 from .aio import save as audio_save
 
@@ -46,7 +48,7 @@ from .channelformatter import ChannelFormatter
 # ------------------------------------------------------------------------
 
 
-def frames2times(frames, framerate):
+def frames2times(frames: list, framerate: int) -> list:
     """Convert a list of frames into a list of time values.
 
     :param frames: (list) tuples (from_pos,to_pos)
@@ -67,7 +69,7 @@ def frames2times(frames, framerate):
 # ------------------------------------------------------------------
 
 
-def times2frames(times, framerate):
+def times2frames(times: list, framerate: int) -> list:
     """Convert a list of time' into a list of frame' values.
 
     :param times: (list)
@@ -89,7 +91,7 @@ def times2frames(times, framerate):
 # ------------------------------------------------------------------
 
 
-def extract_audio_channel(input_audio, idx):
+def extract_audio_channel(input_audio: str, idx: int) -> Channel:
     """Return the channel of a specific index from an audio file name.
 
     :param input_audio: (str) Audio file name.
@@ -107,7 +109,7 @@ def extract_audio_channel(input_audio, idx):
 # ------------------------------------------------------------------------
 
 
-def extract_channel_fragment(channel, fromtime, totime, silence=0.):
+def extract_channel_fragment(channel: Channel, fromtime: float, totime: float, silence: float = 0.) -> Channel:
     """Extract a fragment of a channel in the interval [fromtime,totime].
     Eventually, surround it by silences.
     The frame rate and the sample width are the ones of the given channel.
@@ -139,7 +141,7 @@ def extract_channel_fragment(channel, fromtime, totime, silence=0.):
 # ------------------------------------------------------------------------
 
 
-def format_channel(channel, framerate, sampwidth):
+def format_channel(channel: Channel, framerate: int, sampwidth: int) -> Channel:
     """Return a channel with the requested framerate and sampwidth.
 
     :param channel: (Channel)
@@ -161,7 +163,7 @@ def format_channel(channel, framerate, sampwidth):
 # ------------------------------------------------------------------------
 
 
-def write_channel(audioname, channel):
+def write_channel(audioname: str, channel: Channel) -> None:
     """Write a channel as an audio file.
 
     :param audioname: (str) Audio file name to write

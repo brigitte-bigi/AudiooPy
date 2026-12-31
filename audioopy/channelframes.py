@@ -34,6 +34,8 @@
 
 """
 
+from __future__ import annotations
+
 from .audioframes import AudioFrames
 
 # ---------------------------------------------------------------------------
@@ -43,7 +45,7 @@ class ChannelFrames(object):
     """Data structure to deal with the frames of a channel.
 
     """
-    def __init__(self, frames=b""):
+    def __init__(self, frames: bytes = b""):
         """Create a ChannelFrames instance.
 
         :param frames: (str) Frames that must be MONO ONLY.
@@ -53,7 +55,7 @@ class ChannelFrames(object):
 
     # -----------------------------------------------------------------------
 
-    def get_frames(self):
+    def get_frames(self) -> bytes:
         """Return the frames
 
         :return: (str) the frames
@@ -63,7 +65,7 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def set_frames(self, frames):
+    def set_frames(self, frames: bytes) -> None:
         """Set the frames.
 
         :param frames: (str) the frames to set
@@ -73,7 +75,7 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def append_silence(self, nframes, sampwidth=2):
+    def append_silence(self, nframes: int, sampwidth: int = 2) -> bool:
         """Create n frames of silence and append it to the frames.
 
         :param nframes: (int) the number of frames of silence to append
@@ -91,7 +93,7 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def prepend_silence(self, nframes, sampwidth=2):
+    def prepend_silence(self, nframes: int, sampwidth: int = 2) -> bool:
         """Create n frames of silence and prepend it to the frames.
 
         :param nframes: (int) the number of frames of silence to prepend
@@ -109,7 +111,7 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def resample(self, sampwidth, rate, newrate):
+    def resample(self, sampwidth: int, rate: int, newrate: int) -> None:
         """Resample the frames with a new frame rate.
 
         :param sampwidth: (int) sample width of the frames.
@@ -123,7 +125,7 @@ class ChannelFrames(object):
 
     # ----------------------------------------------------------------------------
 
-    def change_sampwidth(self, sampwidth, newsampwidth):
+    def change_sampwidth(self, sampwidth: int, newsampwidth: int) -> None:
         """Change the number of bytes used to encode the frames.
 
         :param sampwidth: (int) current sample width of the frames.
@@ -139,11 +141,11 @@ class ChannelFrames(object):
     # ----------------------------------------------------------------------------
 
     @staticmethod
-    def get_minval(size, signed=True):
+    def get_minval(size: int, signed: bool = True) -> int:
         return AudioFrames().get_minval(size, signed)
 
     # ----------------------------------------------------------------------------
 
     @staticmethod
-    def get_maxval(size, signed=True):
+    def get_maxval(size: int, signed: bool = True) -> int:
         return AudioFrames().get_maxval(size, signed)

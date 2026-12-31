@@ -34,7 +34,9 @@
 
 """
 
+from __future__ import annotations
 from argparse import ArgumentParser
+from argparse import Namespace
 import os
 import sys
 
@@ -44,6 +46,7 @@ sys.path.insert(0, AUDIOOPY)
 
 from audioopy.aio import open as aio_open
 from audioopy.audioframes import AudioFrames
+from audioopy.channel import Channel
 from audioopy.channelvolume import ChannelVolume
 
 # ----------------------------------------------------------------------------
@@ -58,7 +61,7 @@ DEFAULT_MIN_ZSCORE = 3.0      # peak must be at least Z standard deviations abov
 # ----------------------------------------------------------------------------
 
 
-def find_peak_idx(volumes, start_idx, end_idx, threshold):
+def find_peak_idx(volumes: list, start_idx: int, end_idx: int, threshold: float) -> int:
     """Return the index of the maximum RMS above threshold in volumes[start_idx:end_idx].
 
     :return: (int) Index of the peak, or -1 if no value exceeds the threshold.
@@ -73,7 +76,7 @@ def find_peak_idx(volumes, start_idx, end_idx, threshold):
     return best_idx
 
 
-def refine_peak_time(channel, approx_time, fine_win_len, margin):
+def refine_peak_time(channel: Channel, approx_time: float, fine_win_len: float, margin: float) -> float:
     """Refine a coarse peak time using fine-grained RMS windows.
 
     Scans [approx_time - margin, approx_time + margin] with windows of
@@ -114,7 +117,7 @@ def refine_peak_time(channel, approx_time, fine_win_len, margin):
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
     parser = ArgumentParser(
         usage="%s -w <input file> [options]" % os.path.basename(PROGRAM),
         description="Find the two claps in an audio file and print their timestamps "
@@ -168,7 +171,7 @@ def get_args_from_cmd():
 # ----------------------------------------------------------------------------
 
 
-def audioclaps():
+def audioclaps() -> None:
     args = get_args_from_cmd()
 
     audio = aio_open(args.w)

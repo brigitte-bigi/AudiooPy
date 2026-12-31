@@ -34,6 +34,7 @@
 
 """
 
+from __future__ import annotations
 import math
 import struct
 
@@ -57,7 +58,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def get_channel(self, idx):
+    def get_channel(self, idx: int) -> Channel:
         """Return the channel of a given index.
 
         :param idx: (int) the index of the channel to return
@@ -68,7 +69,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def append_channel(self, channel, factor=1):
+    def append_channel(self, channel: Channel, factor: float = 1) -> None:
         """Append a channel and the corresponding factor for a mix.
 
         :param channel: (Channel object) the channel to append
@@ -80,7 +81,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def check_channels(self):
+    def check_channels(self) -> None:
         """Checking the conformity of the channels."""
 
         if len(self._channels) == 0:
@@ -104,7 +105,7 @@ class ChannelMixer(object):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _sample_calculator(channels, pos, sampwidth, factors, attenuator):
+    def _sample_calculator(channels: list, pos: int, sampwidth: int, factors: list, attenuator: float) -> int:
         """Return the sample value, applying a factor and an attenuator.
 
         The value is rounded down to the nearest integer, like audioop does.
@@ -142,7 +143,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def mix(self, attenuator=1):
+    def mix(self, attenuator: float = 1) -> Channel:
         """Mix the channels of the list in one.
 
         :param attenuator: (float) the factor to apply to each sample calculated
@@ -177,7 +178,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def get_minmax(self):
+    def get_minmax(self) -> tuple:
         """Return a tuple with the minimum and the maximum samples values.
 
         :return: the tuple (minvalue, maxvalue), or (0, 0) if there are no samples
@@ -202,7 +203,7 @@ class ChannelMixer(object):
 
     # -----------------------------------------------------------------------
 
-    def norm_length(self):
+    def norm_length(self) -> None:
         """Normalize the number of frames of all the channels,
         by appending silence at the end.
 

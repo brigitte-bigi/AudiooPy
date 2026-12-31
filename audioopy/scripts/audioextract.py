@@ -34,7 +34,9 @@
 
 """
 
+from __future__ import annotations
 from argparse import ArgumentParser
+from argparse import Namespace
 import os
 import sys
 
@@ -49,7 +51,7 @@ from audioopy.aio import save as aio_save
 # ----------------------------------------------------------------------------
 
 
-def get_args_from_cmd():
+def get_args_from_cmd() -> Namespace:
     parser = ArgumentParser(usage="%s -w input file -o output file -c channel" % os.path.basename(PROGRAM),
                             description="... a script to extract a channel from an audio file.")
 
@@ -78,7 +80,7 @@ def get_args_from_cmd():
 # ----------------------------------------------------------------------------
 
 
-def audioextract():
+def audioextract() -> None:
     args = get_args_from_cmd()
     audio = aio_open(args.w)
     idx = audio.extract_channel(args.c - 1)

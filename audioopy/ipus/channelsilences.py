@@ -208,7 +208,8 @@ class ChannelSilences(object):
     # Utility methods
     # -----------------------------------------------------------------------
 
-    def refine(self, pos: int, threshold: int, win_length: float = 0.005, direction: int = 1, max_dur: float = 0.):
+    def refine(self, pos: int, threshold: int, win_length: float = 0.005, direction: int = 1,
+               max_dur: float = 0.) -> int:
         """Improve the precision of the given position of a silence.
 
         The window of sound which is the closest to the silence is searched
@@ -250,7 +251,7 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
 
-    def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur_end: float):
+    def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur_end: float) -> list:
         """Return the tracks, deduced from the silences and track constrains.
 
         Without silences, there is only one track: the whole channel. But there
@@ -712,12 +713,12 @@ class ChannelSilences(object):
     # overloads
     # -----------------------------------------------------------------------
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.__silences)
 
     def __iter__(self):
         for x in self.__silences:
             yield x
 
-    def __getitem__(self, i):
+    def __getitem__(self, i: int) -> tuple:
         return self.__silences[i]

@@ -34,6 +34,7 @@
 
 """
 
+from __future__ import annotations
 import logging
 
 from ..channel import Channel

@@ -215,5 +215,5 @@ class ChannelVolume(BaseVolume):
 
     # -----------------------------------------------------------------------
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return str(self._volumes)
