@@ -469,6 +469,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
       - `lin2adpcm()` and `adpcm2lin()`: `TypeError` or `ValueError` is raised if the state is invalid;
       - `error` is raised if a parameter is invalid.
     * Fixed the script `audioresample.py` for the stereo and the 32-bit files.
+    * Fixed `audioopy.ipus`:
+      - the boundaries were shifted if the window had not an integer number of samples, like 10 ms at 22050 Hz;
+      - `extract_tracks()`: the start of the last track is shifted like the other ones;
+      - there is no IPU in an empty channel, nor in a channel with only null samples;
+      - `filter_silences_from_tracks()`: some silences were lost, and an `IndexError` was raised if all the tracks were short;
+      - the vagueness is never higher than the length of the window;
+      - the default minimum duration of a silence is 250 ms everywhere. It was 200 ms in the script `audioipus.py` and in `filter_silences()`.
     * WAV and AIFF: the 24-bit files can be read. **WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.**
     * WAV and AU: the µ-law and A-law files can be read. **WARNING: they are converted to 16 bits, and SAVED AS 16-BIT PCM FILES.**
     * New class `SphereIO`: the uncompressed NIST SPHERE files can be read. **WARNING: they can't be saved as SPHERE files.**

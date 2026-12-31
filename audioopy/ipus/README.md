@@ -13,7 +13,7 @@ The search for IPUs is performed on a channel of a WAV audio file.
 1. fix a window length to estimate rms (default is 20 ms);
 2. estimate rms values on the windows and their statistical distribution;
 3. fix automatically a threshold value to mark windows as sounding or silent - this value can be fixed manually if necessary;
-4. fix a minimum duration for silences and remove too short silent intervals, default is 200 ms;
+4. fix a minimum duration for silences and remove too short silent intervals, default is 250 ms;
 5. fix a minimum duration for IPUs and remove too short sounding intervals, default is 300 ms;
 6. tag the resulting intervals with # or ipu_i.
 
@@ -28,7 +28,7 @@ This automatically fixed value may not be appropriate on some recordings, partic
 The RMS of each fragment window is compared to the threshold Θ and the windows below and above the threshold are identified respectively as silence and sounding. The neighboring silent and neighboring sounding windows are grouped into intervals.
 Because **the focus of the search is on the sounding segments**, the resulting silent intervals with a too small duration are removed first.
 
-The minimum duration of a sounding segment is fixed to 200 ms by default. Usual values:
+The minimum duration of a silence is fixed to 250 ms by default. Usual values:
 
 - 200 ms French language; 
 - 250 ms for English language.
@@ -70,17 +70,19 @@ The ChannelSilences class is designed to detect and manage silences within an au
 >>> import audioopy.aio
 >>> from audioopy.ipus.channelsilences import ChannelSilences
 >>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
->>> channel = audio.extract_channel(0)
+>>> idx = audio.extract_channel(0)
+>>> channel = audio[idx]
 >>> # Create the instance: estimate the rms values in windows of 20 ms length
 >>> channel_silences = ChannelSilences(channel, win_len=0.02, vagueness=0.005)
 >>> # Search for all the silences, comparing each rms to an automatically estimated threshold
 >>> threshold = channel_silences.search_silences()
 >>> print(list(channel_silences))
-[(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672.0)]
+[(0, 26880), (27840, 29440), (36480, 37440), (50240, 51200), (52800, 56640), (63680, 65600), (71040, 102080), (111680, 113280), (120640, 121600), (124480, 127040), (128320, 132160), (137280, 138560), (151680, 182720), (193280, 194560), (196480, 197440), (199360, 200320), (204800, 206400), (209280, 214080), (216640, 217600), (218240, 221120), (224640, 225600), (227520, 230080), (231360, 284672)]
 >>> # Keep only silences during more than a given duration
 >>> channel_silences.filter_silences(threshold // 2, 0.250)
+4
 >>> print(list(channel_silences))
-[(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672.0)]
+[(0, 27040), (72000, 102400), (152000, 183040), (231520, 284672)]
 >>> # Get the (from_pos, to_pos) of the tracks during more than a given duration
 >>> tracks = channel_silences.extract_tracks(0.300, 0., 0.)
 >>> print(tracks)
@@ -106,7 +108,8 @@ It extends the ChannelSilences class and uses various parameters to identify and
 >>> import audioopy.aio
 >>> from audioopy.ipus.searchfor import SearchForIPUs
 >>> audio = audioopy.aio.open("tests/samples/oriana1.wav")
->>> channel = audio.extract_channel(0)
+>>> idx = audio.extract_channel(0)
+>>> channel = audio[idx]
 >>> # Create a SearchForIPUs instance
 >>> search_ipus = SearchForIPUs(channel, win_len=0.02)
 >>> # Set parameters
@@ -117,8 +120,13 @@ It extends the ChannelSilences class and uses various parameters to identify and
 >>> tracks = search_ipus.get_tracks(time_domain=True)
 >>> print(tracks)
 [(1.67, 4.52), (6.38, 9.52), (11.42, 14.49)]
->>> # Get frames of the second track
->>> frames = search_ipus.get_track_data([tracks[1]])
+>>> # Get frames of the second track, from its positions instead of its time values
+>>> tracks = search_ipus.get_tracks()
+>>> print(tracks[1])
+(102080, 152320)
+>>> frames = list(search_ipus.get_track_data([tracks[1]]))
+>>> print(len(frames[0]))
+100480
 ```
 
 ## References

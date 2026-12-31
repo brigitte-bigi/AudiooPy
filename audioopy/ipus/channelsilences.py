@@ -70,6 +70,7 @@ class ChannelSilences(object):
         # The audio data
         self._channel = None
         self._win_len = 0.01
+        self._vagueness = 0.
         self.set_win_length(win_len)
 
         # Vagueness is used to estimate more precisely the track boundaries
@@ -97,6 +98,7 @@ class ChannelSilences(object):
         """Set a new length of window and perform estimation of volume values.
 
         It cancels any previous estimation of volume and silence search.
+        The vagueness is reduced if it is higher than the new length.
 
         :param w: (float) between 0.001 and 0.05.
         :raises: ValueError: if w is not a float
@@ -110,6 +112,7 @@ class ChannelSilences(object):
                 self._win_len = ChannelSilences.MAX_WIN_LEN
         else:
             self._win_len = ChannelSilences.MIN_WIN_LEN
+        self._vagueness = min(self._vagueness, self._win_len)
 
         if self._channel is not None:
             self.set_channel(self._channel)
@@ -179,7 +182,7 @@ class ChannelSilences(object):
 
         for v in silences:
             if isinstance(v, (list, tuple)) is False:
-                raise TypeError('Expected a list or tuple, got {:s} instead'.format(v))
+                raise TypeError('Expected a list or tuple, got {} instead'.format(v))
             try:
                 if len(v) != 2:
                     raise ValueError
@@ -237,6 +240,9 @@ class ChannelSilences(object):
     def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur_end: float):
         """Return the tracks, deduced from the silences and track constrains.
 
+        Without silences, there is only one track: the whole channel. But there
+        is no track if the channel is empty or if all its samples are 0.
+
         :param min_track_dur: (float) The minimum duration for a track
         :param shift_dur_start: (float) The time to remove to the start bound
         :param shift_dur_end: (float) The time to add to the end boundary
@@ -252,7 +258,8 @@ class ChannelSilences(object):
 
         # No silence: Only one track!
         if len(self.__silences) == 0:
-            tracks.append((0, self._channel.get_nframes()))
+            if self.__volume_stats.max() > 0:
+                tracks.append((0, self._channel.get_nframes()))
             return tracks
 
         # Convert values from time to frames
@@ -277,7 +284,8 @@ class ChannelSilences(object):
         # (if the silence does not end at the end of the channel)
         to_pos = self._channel.get_nframes()
         if (to_pos - from_pos) >= delta:
-            tracks.append((int(from_pos), int(to_pos)))
+            shift_from_pos = max(from_pos - shift_start, 0)
+            tracks.append((int(shift_from_pos), int(to_pos)))
 
         return tracks
 
@@ -290,7 +298,7 @@ class ChannelSilences(object):
 
         This is an observation of the distribution of rms values.
 
-        :return: (int) volume value
+        :return: (int) volume value, at least 1
 
         """
         # Get the statistics of the rms values
@@ -345,7 +353,8 @@ class ChannelSilences(object):
             threshold = int(vmin) + int((vmean - vcvar))
             logging.info('Audio of expected quality. Threshold uses the normal estimator: {:d}'.format(threshold))
 
-        return threshold
+        # No volume is lower than 0, so the silences can't be found with 0
+        return max(threshold, 1)
 
     # -----------------------------------------------------------------------
 
@@ -373,7 +382,8 @@ class ChannelSilences(object):
         self.__silences = list()
         inside = False  # inside a silence or not
         idx_begin = 0
-        nframes = self.__volume_stats.get_winlen() * self._channel.get_framerate()
+        # Number of frames of the windows in which the volumes were estimated
+        nframes = int(self.__volume_stats.get_winlen() * self._channel.get_framerate())
 
         i = 0
         for v in self.__volume_stats:
@@ -389,8 +399,8 @@ class ChannelSilences(object):
                 if inside is True:
                     # It's the first window of a sounding segment
                     # so the previous window was the end of a silence
-                    from_pos = int(idx_begin * nframes)
-                    to_pos = int((i - 1) * nframes)
+                    from_pos = idx_begin * nframes
+                    to_pos = (i - 1) * nframes
                     self.__silences.append((from_pos, to_pos))
                     inside = False
                 # else: it's the continuation of a sounding segment
@@ -398,7 +408,7 @@ class ChannelSilences(object):
 
         # Last interval
         if inside is True:
-            start_pos = int(idx_begin * self.__volume_stats.get_winlen() * self._channel.get_framerate())
+            start_pos = idx_begin * nframes
             end_pos = self._channel.get_nframes()
             self.__silences.append((start_pos, end_pos))
 
@@ -409,7 +419,7 @@ class ChannelSilences(object):
 
     # -----------------------------------------------------------------------
 
-    def filter_silences(self, threshold: int, min_sil_dur: float = 0.200) -> int:
+    def filter_silences(self, threshold: int, min_sil_dur: float = 0.250) -> int:
         """Filter the current silences.
 
         :param threshold: (int) Expected minimum volume (rms value)
@@ -441,6 +451,9 @@ class ChannelSilences(object):
     def filter_silences_from_tracks(self, min_track_dur: float = 0.60) -> None:
         """Filter the given silences to remove very small tracks.
 
+        A removed track is included in the silence around it. There is only
+        one silence, during the whole channel, if all the tracks are removed.
+
         :param min_track_dur: (float) Minimum duration of a track
 
         """
@@ -452,31 +465,27 @@ class ChannelSilences(object):
         keep_tracks = list()
         for (from_track, to_track) in tracks:
             delta = float((to_track - from_track)) / float(self._channel.get_framerate())
-            if delta > min_track_dur:
+            if delta >= min_track_dur:
                 keep_tracks.append((from_track, to_track))
 
         # Re-create silences from the selected tracks
         filtered_sil = list()
-        # first silence
-        if self.__silences[0][0] < keep_tracks[0][0]:
-            filtered_sil.append((self.__silences[0][0], self.__silences[0][1]))
-        # silences between tracks
-        prev_track_end = -1
+        prev_track_end = 0
+        # first silence and silences between tracks
         for (from_track, to_track) in keep_tracks:
-            if prev_track_end > -1:
+            if from_track > prev_track_end:
                 filtered_sil.append((int(prev_track_end), int(from_track)))
             prev_track_end = to_track
         # last silence
         to_pos = self._channel.get_nframes()
-        to_track = tracks[-1][1]
-        if (to_pos - to_track) > 0:
-            filtered_sil.append((int(to_track), int(to_pos)))
+        if to_pos > prev_track_end:
+            filtered_sil.append((int(prev_track_end), int(to_pos)))
 
         self.__silences = filtered_sil
 
     # -----------------------------------------------------------------------
 
-    def __filter_silences(self, min_sil_dur: float = 0.200) -> None:
+    def __filter_silences(self, min_sil_dur: float = 0.250) -> None:
         """Filter the given silences.
 
         :param min_sil_dur: (float) Minimum silence duration in seconds

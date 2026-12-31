@@ -98,10 +98,10 @@ def get_args_from_cmd():
 
     parser.add_argument("-s",  # --min_sil
                         metavar="value",
-                        default=0.2,
+                        default=0.25,
                         type=float,
                         required=False,
-                        help='Minimum duration of a silence (default: 0.200)')
+                        help='Minimum duration of a silence (default: 0.250)')
 
     parser.add_argument("-b",  # --shift_start
                         metavar="value",

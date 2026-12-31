@@ -81,6 +81,92 @@ class TestSilencesBoundaries(unittest.TestCase):
             end = silences.refine(self.SOUND_END, 200, win_length, direction=-1)
             self.assertLessEqual(abs(self.SOUND_END - end), 16)
 
+    # -----------------------------------------------------------------------
+
+    def test_window_without_an_integer_number_of_samples(self):
+        # A window of 10 ms is 110.25 samples at 11025 Hz, and 220.5 at 22050 Hz
+        for framerate in (11025, 22050):
+            samples = list()
+            for _ in range(20):
+                samples.extend([0] * (framerate // 2))
+                samples.extend([8000, -8000] * (framerate // 4))
+            begin = len(samples) - 2 * (framerate // 4)
+            samples.extend([0] * framerate)
+            channel = Channel(framerate, 2, struct.pack("<%dh" % len(samples), *samples))
+            silences = ChannelSilences(channel, 0.01, 0.0025)
+            silences.search_silences(threshold=1000)
+            silences.filter_silences(500, 0.25)
+            self.assertEqual(21, len(silences))
+            # The boundaries of the last sound are the ones of the signal, with a precision of 5 ms
+            self.assertLessEqual(abs(begin - silences[19][1]), 0.005 * framerate)
+            self.assertLessEqual(abs(len(samples) - framerate - silences[20][0]), 0.005 * framerate)
+
+    # -----------------------------------------------------------------------
+
+    def test_vagueness_is_lower_than_the_window(self):
+        silences = ChannelSilences(self._channel, 0.02, 0.02)
+        silences.set_win_length(0.005)
+        self.assertLessEqual(silences.get_vagueness(), silences.get_win_length())
+
+    # -----------------------------------------------------------------------
+
+    def test_set_silences_invalid_type(self):
+        silences = ChannelSilences(self._channel)
+        for invalid in (5, 2.5, None):
+            with self.assertRaises(TypeError):
+                silences.set_silences([invalid])
+
+# ---------------------------------------------------------------------------
+
+
+class TestSilencesFromTracks(unittest.TestCase):
+    """Compare the silences to the ones expected if the short tracks are silences."""
+
+    NFRAMES = 80000
+
+    def setUp(self):
+        self._silences = ChannelSilences(Channel(8000, 2, bytes(2 * self.NFRAMES)))
+
+    # -----------------------------------------------------------------------
+
+    def filter(self, silences):
+        """Return the silences without the tracks during less than 0.6 seconds, i.e. 4800 frames."""
+        self._silences.set_silences(silences)
+        self._silences.filter_silences_from_tracks(0.6)
+        return list(self._silences)
+
+    # -----------------------------------------------------------------------
+
+    def test_short_track_between_silences(self):
+        result = self.filter([(0, 8000), (24000, 32000), (32800, 40000), (64000, 80000)])
+        self.assertEqual([(0, 8000), (24000, 40000), (64000, 80000)], result)
+
+    # -----------------------------------------------------------------------
+
+    def test_short_first_track(self):
+        result = self.filter([(0, 8000), (8800, 16000), (32000, 40000), (64000, 80000)])
+        self.assertEqual([(0, 16000), (32000, 40000), (64000, 80000)], result)
+
+    # -----------------------------------------------------------------------
+
+    def test_short_last_track(self):
+        result = self.filter([(0, 8000), (24000, 32000), (56000, 64000), (64800, 80000)])
+        self.assertEqual([(0, 8000), (24000, 32000), (56000, 80000)], result)
+
+    # -----------------------------------------------------------------------
+
+    def test_last_track_with_the_minimum_duration(self):
+        # The silence before this track has to be kept, whether the track is kept or not
+        result = self.filter([(0, 8000), (24000, 32000), (48000, 56000), (60800, 80000)])
+        self.assertIn(result, ([(0, 8000), (24000, 32000), (48000, 56000), (60800, 80000)],
+                               [(0, 8000), (24000, 32000), (48000, 80000)]))
+
+    # -----------------------------------------------------------------------
+
+    def test_only_short_tracks(self):
+        result = self.filter([(0, 8000), (8800, 16000), (16800, 80000)])
+        self.assertEqual([(0, 80000)], result)
+
 # ---------------------------------------------------------------------------
 
 
