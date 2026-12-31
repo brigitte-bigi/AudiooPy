@@ -33,6 +33,7 @@
 
 """
 
+import json
 import struct
 import unittest
 import os.path
@@ -42,6 +43,7 @@ import math
 from audioopy.audioopyexc import NumberFramesError
 from audioopy.audioopyexc import SampleWidthError
 from audioopy.audioopyexc import ChannelIndexError
+from audioopy.audioopyexc import FrameRateError
 from audioopy.audioframes import AudioFrames
 from audioopy.aio import open as audio_open
 
@@ -1249,6 +1251,215 @@ class TestAudioFramesMissingCoverage(unittest.TestCase):
         self.assertIsInstance(result, bytes)
         self.assertGreater(len(result), 0)
 
+
+# ---------------------------------------------------------------------------
+
+
+class TestAudioFramesSpectral(unittest.TestCase):
+    """Test the methods which are required by a spectral analysis.
+
+    The reference values were estimated with numpy 2.3.5 and scipy 1.17.0:
+    scipy.signal.resample_poly, scipy.signal.windows.hamming, numpy.correlate.
+
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(PROGRAM, "samples", "signalreference.json"), "r", encoding="utf-8") as fp:
+            cls.reference = json.load(fp)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def create_samples(nb_samples=150):
+        """Return the samples the reference values were estimated with."""
+        return [int(8000. * math.sin(0.3 * i) + 3000. * math.cos(0.02 * i * i)) for i in range(nb_samples)]
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def create_frames(samples, sampwidth=2):
+        """Return the frames of the given 16 bits samples."""
+        frames = struct.pack("<%dh" % len(samples), *samples)
+
+        return AudioFrames(AudioFrames(frames, 2).change_sampwidth(sampwidth), sampwidth)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def get_samples(frames, sampwidth=2):
+        """Return the 16 bits samples of the given frames, with their decimals."""
+        if sampwidth == 2:
+            return struct.unpack("<%dh" % (len(frames) // 2), frames)
+
+        return [sample / 65536. for sample in struct.unpack("<%di" % (len(frames) // 4), frames)]
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def get_amplitude(frames, frequency, rate):
+        """Return the amplitude of the given frequency in 16 bits frames."""
+        samples = TestAudioFramesSpectral.get_samples(frames)
+        cosine = 0.
+        sine = 0.
+        for i, sample in enumerate(samples):
+            cosine += sample * math.cos(2. * math.pi * frequency * i / rate)
+            sine += sample * math.sin(2. * math.pi * frequency * i / rate)
+
+        return 2. * math.sqrt((cosine * cosine) + (sine * sine)) / len(samples)
+
+    # -----------------------------------------------------------------------
+
+    def assert_values(self, expected, frames, sampwidth):
+        """Compare the samples to the expected values.
+
+        The decimals of the values are removed in the frames: the samples can
+        differ from 1 in 16 bits, but there's no visible difference in 32 bits.
+
+        """
+        self.assertIsInstance(frames, bytes)
+        samples = self.get_samples(frames, sampwidth)
+        self.assertEqual(len(expected), len(samples))
+        delta = {2: 1., 4: 0.0001}[sampwidth]
+        for expected_value, sample in zip(expected, samples):
+            self.assertAlmostEqual(expected_value, sample, delta=delta)
+
+    # -----------------------------------------------------------------------
+    # resample_poly
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_reference(self):
+        self.assertGreater(len(self.reference["resample"]), 0)
+        for sampwidth in (2, 4):
+            audio = self.create_frames(self.create_samples(), sampwidth)
+            for rates in self.reference["resample"]:
+                with self.subTest(rates=rates, sampwidth=sampwidth):
+                    in_rate, out_rate = rates.split()
+                    frames = audio.resample_poly(int(in_rate), int(out_rate))
+                    self.assert_values(self.reference["resample"][rates], frames, sampwidth)
+
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_short_frames(self):
+        # There are less samples than coefficients of the filter
+        for rates in self.reference["resample_short"]:
+            with self.subTest(rates=rates):
+                in_rate, out_rate, nb_samples = rates.split()
+                audio = self.create_frames(self.create_samples(int(nb_samples)), 4)
+                frames = audio.resample_poly(int(in_rate), int(out_rate))
+                self.assert_values(self.reference["resample_short"][rates], frames, 4)
+
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_same_rate(self):
+        audio = self.create_frames([1, 2, 3])
+        self.assertEqual(audio.get_frames(), audio.resample_poly(16000))
+        self.assertEqual(b"", AudioFrames(b"").resample_poly(16000, 8000))
+
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_is_filtering(self):
+        # A frequency under the half of the new rate is not changed. A higher
+        # one is removed, and it's not added at another frequency.
+        for in_rate, out_rate, frequency, new_frequency, expected in (
+                (16000, 8000, 3000, 3000, 10000), (44100, 16000, 3000, 3000, 10000), (8000, 16000, 3000, 3000, 10000),
+                (16000, 8000, 6000, 2000, 0), (16000, 12000, 7000, 5000, 0), (44100, 16000, 10000, 6000, 0)):
+            samples = [int(10000. * math.sin(2. * math.pi * frequency * i / in_rate)) for i in range(in_rate // 5)]
+            frames = self.create_frames(samples).resample_poly(in_rate, out_rate)
+            self.assertAlmostEqual(expected, self.get_amplitude(frames, new_frequency, out_rate), delta=100)
+
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_overflow(self):
+        # The filtered values are higher than the ones of a full-scale signal
+        samples = [32767 if (i // 10) % 2 == 0 else -32768 for i in range(200)]
+        frames = self.create_frames(samples).resample_poly(16000, 12000)
+        self.assertEqual((-32768, 32767), AudioFrames(frames).minmax())
+
+    # -----------------------------------------------------------------------
+
+    def test_resample_poly_invalid(self):
+        audio = self.create_frames([1, 2, 3])
+        with self.assertRaises(FrameRateError):
+            audio.resample_poly(0, 8000)
+        with self.assertRaises(FrameRateError):
+            audio.resample_poly(16000, 4000)
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(b"\x01\x00\x02\x00", 2, 2).resample_poly(16000, 8000)
+
+    # -----------------------------------------------------------------------
+    # pre_emphasis
+    # -----------------------------------------------------------------------
+
+    def test_pre_emphasis(self):
+        self.assertEqual((4, 6, -1), self.get_samples(self.create_frames([4, 8, 3]).pre_emphasis(0.5)))
+        self.assertEqual((4, 8, 3), self.get_samples(self.create_frames([4, 8, 3]).pre_emphasis(0)))
+        self.assertEqual((4,), self.get_samples(self.create_frames([4]).pre_emphasis()))
+        self.assertEqual(b"", AudioFrames(b"").pre_emphasis())
+        for sampwidth in (2, 4):
+            frames = self.create_frames(self.create_samples(), sampwidth).pre_emphasis(0.97)
+            self.assert_values(self.reference["pre_emphasis"], frames, sampwidth)
+
+    # -----------------------------------------------------------------------
+
+    def test_pre_emphasis_overflow(self):
+        frames = self.create_frames([-32768, 32767, -32768]).pre_emphasis(0.97)
+        self.assertEqual((-32768, 32767, -32768), self.get_samples(frames))
+
+    # -----------------------------------------------------------------------
+
+    def test_pre_emphasis_invalid(self):
+        audio = self.create_frames([1, 2, 3])
+        with self.assertRaises(TypeError):
+            audio.pre_emphasis("0.97")
+        for coefficient in (-0.1, 1.1):
+            with self.assertRaises(ValueError):
+                audio.pre_emphasis(coefficient)
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(b"\x01\x00\x02\x00", 2, 2).pre_emphasis()
+
+    # -----------------------------------------------------------------------
+    # hamming
+    # -----------------------------------------------------------------------
+
+    def test_hamming(self):
+        for sampwidth in (2, 4):
+            frames = self.create_frames(self.create_samples(), sampwidth).hamming()
+            self.assert_values(self.reference["hamming"], frames, sampwidth)
+
+        # The window is symmetric, and its center is 1
+        frames = self.create_frames([100] * 5, 4).hamming()
+        self.assert_values([8., 54., 100., 54., 8.], frames, 4)
+        self.assertEqual((100,), self.get_samples(self.create_frames([100]).hamming()))
+        self.assertEqual(b"", AudioFrames(b"").hamming())
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(b"\x01\x00\x02\x00", 2, 2).hamming()
+
+    # -----------------------------------------------------------------------
+    # autocorrelation
+    # -----------------------------------------------------------------------
+
+    def test_autocorrelation(self):
+        audio = self.create_frames([1, 2, 3])
+        self.assertEqual([14], audio.autocorrelation(0))
+        self.assertEqual([14, 8, 3], audio.autocorrelation(2))
+        self.assertEqual([0, 0], self.create_frames([0, 0]).autocorrelation(1))
+        self.assertEqual(
+            self.reference["autocorrelation"], self.create_frames(self.create_samples()).autocorrelation(14))
+
+    # -----------------------------------------------------------------------
+
+    def test_autocorrelation_invalid(self):
+        audio = self.create_frames([1, 2, 3])
+        with self.assertRaises(TypeError):
+            audio.autocorrelation(1.)
+        for order in (-1, 3):
+            with self.assertRaises(ValueError):
+                audio.autocorrelation(order)
+        with self.assertRaises(ValueError):
+            AudioFrames(b"").autocorrelation(0)
+        with self.assertRaises(ChannelIndexError):
+            AudioFrames(b"\x01\x00\x02\x00", 2, 2).autocorrelation(0)
 
 # ---------------------------------------------------------------------------
 

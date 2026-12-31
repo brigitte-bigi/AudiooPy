@@ -320,6 +320,32 @@ class AudioFrames(object):
         return float(self.clip(factor)) / n
 
     # -----------------------------------------------------------------------
+
+    def autocorrelation(self, order):
+        """Return the autocorrelation of the samples for the first lags.
+
+        The value of the lag k is the sum of the products of each sample with
+        the k-th next one. The value of the lag 0 is the energy of the frames.
+        self must have nchannels=1.
+
+        :param order: (int) Highest lag, less than the number of samples
+        :return: (list of int) The order+1 values, from the lag 0
+        :raises: ChannelIndexError: if nchannels != 1
+        :raises: TypeError: if order is not an integer
+        :raises: ValueError: if order is negative or too high
+
+        """
+        if self._nchannels != 1:
+            raise ChannelIndexError(self._nchannels)
+        if isinstance(order, int) is False:
+            raise TypeError("Expected an order of type int. Got {} instead.".format(type(order)))
+        samples = self._unpack_samples()
+        if order < 0 or order >= len(samples):
+            raise ValueError("order {} out of range for {} samples".format(order, len(samples)))
+
+        return [AudioFrames._dot(samples, samples[lag:]) for lag in range(order + 1)]
+
+    # -----------------------------------------------------------------------
     # Getters returning frames, as bytes.
     # -----------------------------------------------------------------------
 
@@ -420,6 +446,65 @@ class AudioFrames(object):
 
     # -----------------------------------------------------------------------
 
+    def pre_emphasis(self, coefficient=0.97):
+        """Return frames after a first-order high-pass filter.
+
+        The previous sample, multiplied by the coefficient, is subtracted from
+        each sample. The first sample is unchanged. The high frequencies of a
+        voiced speech have less energy than the low ones: this filter is
+        compensating for it.
+        Samples are truncated in case of overflow. self must have nchannels=1.
+
+        :param coefficient: (float) Weight of the previous sample, ranging [0; 1]
+        :return: (bytes) converted frames
+        :raises: ChannelIndexError: if nchannels != 1
+        :raises: TypeError: if coefficient is not a number
+        :raises: ValueError: if coefficient is out of range
+
+        """
+        if self._nchannels != 1:
+            raise ChannelIndexError(self._nchannels)
+        if isinstance(coefficient, (int, float)) is False:
+            raise TypeError("Expected a coefficient of type float. Got {} instead.".format(type(coefficient)))
+        if coefficient < 0. or coefficient > 1.:
+            raise ValueError("Expected a coefficient ranging [0; 1]. Got {} instead.".format(coefficient))
+        if len(self._frames) == 0:
+            return b""
+
+        samples = self._unpack_samples()
+        out = [samples[0]]
+        for i in range(1, len(samples)):
+            out.append(samples[i] - (coefficient * samples[i - 1]))
+
+        return self._pack_values(out)
+
+    # -----------------------------------------------------------------------
+
+    def hamming(self):
+        """Return frames multiplied by a symmetric Hamming window.
+
+        self must have nchannels=1.
+
+        :return: (bytes) converted frames
+        :raises: ChannelIndexError: if nchannels != 1
+
+        """
+        if self._nchannels != 1:
+            raise ChannelIndexError(self._nchannels)
+        samples = self._unpack_samples()
+        # The window of a single sample is its center, which is 1.
+        if len(samples) < 2:
+            return self._frames
+
+        step = 2. * math.pi / (len(samples) - 1)
+        out = list()
+        for i, sample in enumerate(samples):
+            out.append(sample * (0.54 - (0.46 * math.cos(step * i))))
+
+        return self._pack_values(out)
+
+    # -----------------------------------------------------------------------
+
     def change_sampwidth(self, size):
         """Return frames with the given number of bytes.
 
@@ -462,6 +547,152 @@ class AudioFrames(object):
             return self._frames
 
         return self._re_sample(in_rate, out_rate)
+
+    # -----------------------------------------------------------------------
+
+    # Number of zero-crossings of the polyphase filter on each of its sides
+    _POLY_ZEROS = 10
+
+    # Shape of the Kaiser window which is applied to the polyphase filter
+    _POLY_BETA = 5.
+
+    # The polyphase filters which were already created. The coefficients depend
+    # on the rates only, and they are used for all the segments of an audio.
+    _POLY_FILTERS = dict()
+
+    # -----------------------------------------------------------------------
+
+    def resample_poly(self, in_rate, out_rate=16000):
+        """Return re-sampled frames, with a low-pass polyphase filter.
+
+        The frequencies higher than the half of the lowest rate can't be
+        represented by the re-sampled frames. They are removed by the filter,
+        while resample() adds them to the lower frequencies. This method is
+        then relevant for a spectral analysis.
+
+        The filter has no delay: the re-sampled frames are synchronized with
+        the original ones.
+        Samples are truncated in case of overflow. self must have nchannels=1.
+
+        :param in_rate: (int) The original sample rate of the audio frames
+        :param out_rate: (int) The desired sample rate to resample the audio frames to
+        :return: (bytes) the resampled audio frames.
+        :raises: ChannelIndexError: if nchannels != 1
+        :raises: FrameRateError: invalid given in_rate
+        :raises: FrameRateError: invalid given out_rate
+
+        """
+        if self._nchannels != 1:
+            raise ChannelIndexError(self._nchannels)
+        in_rate = int(in_rate)
+        out_rate = int(out_rate)
+        if in_rate < 8000:
+            raise FrameRateError(in_rate)
+        if out_rate < 8000:
+            raise FrameRateError(out_rate)
+        if len(self._frames) == 0:
+            return b""
+        if in_rate == out_rate:
+            return self._frames
+
+        gcd_rates = gcd(in_rate, out_rate)
+        up = out_rate // gcd_rates
+        down = in_rate // gcd_rates
+        coefficients = AudioFrames._get_poly_filter(up, down)
+        half_len = len(coefficients) // 2
+        samples = self._unpack_samples()
+        in_nsamples = len(samples)
+        out_nsamples = math.ceil(in_nsamples * up / down)
+
+        # The samples are virtually up-sampled by adding zeros between them.
+        # The filter is centered on the position of each re-sampled value. Only
+        # the original samples are relevant: there's one of them every "up"
+        # coefficients of the filter.
+        out = list()
+        for i in range(out_nsamples):
+            last_position = (i * down) + half_len
+            first_position = (i * down) - half_len
+            first_sample = max(0, math.ceil(first_position / up))
+            last_sample = min(in_nsamples - 1, last_position // up)
+
+            weights = coefficients[last_position - (first_sample * up)::-up]
+            out.append(AudioFrames._dot(samples[first_sample:last_sample + 1], weights))
+
+        return self._pack_values(out)
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _get_poly_filter(up, down):
+        """Return the coefficients of the polyphase filter of the given factors.
+
+        :param up: (int) Up-sampling factor
+        :param down: (int) Down-sampling factor
+        :return: (list of float) An odd number of coefficients
+
+        """
+        if (up, down) not in AudioFrames._POLY_FILTERS:
+            AudioFrames._POLY_FILTERS[(up, down)] = AudioFrames._create_poly_filter(up, down)
+
+        return AudioFrames._POLY_FILTERS[(up, down)]
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _create_poly_filter(up, down):
+        """Create the low-pass polyphase filter of the given factors.
+
+        It is the sinc function of the cutoff frequency, truncated by a Kaiser
+        window. The sum of the coefficients is "up", in order to compensate for
+        the zeros of the up-sampled signal.
+
+        :param up: (int) Up-sampling factor
+        :param down: (int) Down-sampling factor
+        :return: (list of float) An odd number of coefficients
+
+        """
+        cutoff = 1. / max(up, down)
+        half_len = AudioFrames._POLY_ZEROS * max(up, down)
+        highest = AudioFrames._bessel(AudioFrames._POLY_BETA)
+
+        coefficients = list()
+        for i in range(-half_len, half_len + 1):
+            angle = math.pi * cutoff * i
+            sinc = 1.
+            if i != 0:
+                sinc = math.sin(angle) / angle
+
+            position = i / half_len
+            shape = AudioFrames._POLY_BETA * math.sqrt(1. - (position * position))
+            window = AudioFrames._bessel(shape) / highest
+            coefficients.append(sinc * window)
+
+        gain = up / sum(coefficients)
+
+        return [coefficient * gain for coefficient in coefficients]
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _bessel(value):
+        """Return the modified Bessel function of the first kind, of order 0.
+
+        It is the sum of a series: the terms are added until they are too small
+        to change the result.
+
+        :param value: (float)
+        :return: (float)
+
+        """
+        total = 1.
+        term = 1.
+        rank = 1
+        while total + term != total:
+            term *= (value / (2. * rank)) ** 2
+            total += term
+            rank += 1
+
+        return total
 
     # -----------------------------------------------------------------------
 
@@ -704,7 +935,7 @@ class AudioFrames(object):
         return down
 
     # -----------------------------------------------------------------------
-    # New methods — complete the audioop API
+    # New in audioopy-1.2
     # -----------------------------------------------------------------------
 
     def add(self, other):
@@ -943,6 +1174,8 @@ class AudioFrames(object):
             r += 1
         return r
 
+    # -----------------------------------------------------------------------
+
     def lin2ulaw(self):
         """Encode 16-bit linear PCM samples to µ-law (G.711), 1 byte per sample.
 
@@ -968,6 +1201,8 @@ class AudioFrames(object):
             uval = 0x7F if seg >= 8 else (seg << 4) | ((pcm >> (seg + 3)) & 0x0F)
             result[i] = uval ^ mask
         return bytes(result)
+
+    # -----------------------------------------------------------------------
 
     def ulaw2lin(self, out_sampwidth=2):
         """Decode µ-law (G.711) bytes to linear PCM.
@@ -1030,6 +1265,8 @@ class AudioFrames(object):
                 aval = (seg << 4) | ((pcm >> seg) & 0x0F)
             result[i] = aval ^ mask
         return bytes(result)
+
+    # -----------------------------------------------------------------------
 
     def alaw2lin(self, out_sampwidth=2):
         """Decode a-law (G.711) bytes to linear PCM.
@@ -1117,6 +1354,8 @@ class AudioFrames(object):
             vpdiff += step >> 2
         return vpdiff
 
+    # -----------------------------------------------------------------------
+
     def lin2adpcm(self, state=None):
         """Encode 16-bit linear PCM to 4-bit IMA/DVI ADPCM.
 
@@ -1153,6 +1392,8 @@ class AudioFrames(object):
         if bufferstep:
             result[out_idx] = outputbuffer
         return bytes(result), (valpred, index)
+
+    # -----------------------------------------------------------------------
 
     def adpcm2lin(self, out_sampwidth=2, state=None):
         """Decode 4-bit IMA/DVI ADPCM bytes to linear PCM.
@@ -1209,6 +1450,38 @@ class AudioFrames(object):
         """
         n = len(samples)
         return struct.pack('<%d%s' % (n, _FMT_CHAR[self._sampwidth]), *samples)
+
+    # -----------------------------------------------------------------------
+
+    def _pack_values(self, values):
+        """Turn the given values into samples and pack them into bytes.
+
+        The decimals are removed, and the values are truncated in case of
+        overflow.
+
+        :param values: (sequence of int|float) a value for each sample
+        :return: (bytes)
+
+        """
+        val_min = self.get_minval(self._sampwidth)
+        val_max = self.get_maxval(self._sampwidth)
+
+        return self._pack_samples([max(val_min, min(val_max, int(value))) for value in values])
+
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _dot(values, others):
+        """Return the sum of the products of the values of two sequences.
+
+        The additional values of the longest sequence are ignored.
+
+        :param values: (sequence of int|float)
+        :param others: (sequence of int|float)
+        :return: (int|float)
+
+        """
+        return sum([value * other for value, other in zip(values, others)])
 
     # -----------------------------------------------------------------------
 
