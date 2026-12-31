@@ -113,8 +113,8 @@ def audioformat() -> None:
     else:
         formatter.set_framerate(audio.get_framerate())
 
-    if args.b:
-        formatter.set_sampwidth(args.b)
+    if args.s:
+        formatter.set_sampwidth(args.s)
     else:
         formatter.set_sampwidth(audio.get_sampwidth())
 
