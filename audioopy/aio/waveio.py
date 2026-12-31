@@ -40,6 +40,7 @@ import wave
 from ..audio import AudioPCM
 from ..audioconvert import AudioConverter
 from ..audioframes import AudioFrames
+from .sphereio import _SphereFile
 
 # ---------------------------------------------------------------------------
 # Fallback reader for IEEE 754 float WAV files (format tag 3)
@@ -343,6 +344,8 @@ class WaveIO(AudioPCM):
       information is lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
     - 32-bit and 64-bit float files are converted to 16 bits when they are
       read. The precision is lower, AND THE SAVED FILE IS A 16-BIT ONE.
+    - Uncompressed NIST SPHERE files with the extension of a WAV file can be
+      read, BUT THE SAVED FILE IS A REAL WAV ONE, NOT A SPHERE ONE.
 
     :example:
     >>> # Create an instance and open the WAV file
@@ -366,6 +369,7 @@ class WaveIO(AudioPCM):
 
         WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
         files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
+        A NIST SPHERE file can be opened too, but it will be SAVED AS A WAV ONE.
 
         :param filename (str) input file name.
         :raises: wave.Error: if the file cannot be opened.
@@ -384,13 +388,16 @@ class WaveIO(AudioPCM):
     # -----------------------------------------------------------------------
 
     @staticmethod
-    def _open_other_format(filename: str) -> _FloatWavFile:
+    def _open_other_format(filename: str) -> _FloatWavFile | _SphereFile:
         """Return the reader of a file which is not supported by the wave module.
 
         :param filename: (str) input file name.
         :raises: OSError: if the format is not supported.
 
         """
+        if _SphereFile.is_sphere(filename) is True:
+            return _SphereFile(filename)
+
         for reader in (_Int24WavFile, _LawWavFile):
             try:
                 return reader(filename)
@@ -406,7 +413,8 @@ class WaveIO(AudioPCM):
         """Write an audio content as a Waveform Audio File Format file.
 
         WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or
-        u-law file is SAVED AS A 16-BIT PCM ONE.
+        u-law file is SAVED AS A 16-BIT PCM ONE; a NIST SPHERE file is SAVED AS
+        A WAV ONE.
 
         :param filename (str) output filename.
         :raises: MixChannelError: the channels have not the same parameters

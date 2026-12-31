@@ -59,6 +59,7 @@ AudiooPy is a solution to replace 'audioop' which was part of Python standard li
 > - `get_sampwidth()` returns the new sample width: 4 for a 24-bit file, and 2 for a float, µ-law or A-law file.
 > - Once saved, the samples of a 24-bit file need a third more space, and the ones of a µ-law or A-law file need twice as much.
 > - **NIST SPHERE files can only be read, whatever their samples are.** Save the audio in another format, like WAV.
+> - **Some NIST SPHERE files have the extension `.wav`.** They can be opened, but **THE SAVED FILE IS A REAL WAV, NOT A SPHERE ONE.**
 > - **To keep the original file, always save the audio with another file name.**
 
 | File | Extensions | Opened | Saved |
@@ -66,7 +67,7 @@ AudiooPy is a solution to replace 'audioop' which was part of Python standard li
 | WAV | `.wav`, `.wave` | 8, 16, **24**, 32 bits, **float, µ-law, A-law** | 8, 16, 32 bits |
 | AIFF, AIFF-C (not compressed) | `.aif`, `.aiff`, `.aifc` | 8, 16, **24**, 32 bits | 8, 16, 32 bits |
 | AU | `.au`, `.snd` | 8, 16, 32 bits, **µ-law, A-law** | 8, 16, 32 bits |
-| NIST SPHERE (not compressed) | `.sph`, `.nist` | 8, 16, **24**, 32 bits, **µ-law, A-law** | **NO** |
+| NIST SPHERE (not compressed) | `.sph`, `.nist`, and `.wav`, `.wave` | 8, 16, **24**, 32 bits, **µ-law, A-law** | **NO** |
 
 ### Scientific and technical relevance
 
@@ -471,4 +472,5 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     * WAV and AIFF: the 24-bit files can be read. **WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.**
     * WAV and AU: the µ-law and A-law files can be read. **WARNING: they are converted to 16 bits, and SAVED AS 16-BIT PCM FILES.**
     * New class `SphereIO`: the uncompressed NIST SPHERE files can be read. **WARNING: they can't be saved as SPHERE files.**
+    * `WaveIO`: the NIST SPHERE files with the extension `.wav` can be read. **WARNING: they are SAVED AS REAL WAV FILES.**
   

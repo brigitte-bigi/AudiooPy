@@ -38,9 +38,11 @@ import os
 import struct
 import tempfile
 import unittest
+import wave
 
 import audioopy.aio
 from audioopy.aio.sphereio import SphereIO
+from audioopy.aio.waveio import WaveIO
 from audioopy.audioopyexc import AudioIOError
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
@@ -218,6 +220,46 @@ class TestSphereIO(unittest.TestCase):
         for content in (b"", b"NIST_1A\n", b"NIST_1A\n   abcd\n"):
             with self.assertRaises(AudioIOError):
                 self.open_content(content)
+
+    # -----------------------------------------------------------------------
+
+    def test_wav_extension(self):
+        # The extension of some SPHERE files is the one of the WAV files
+        for case in self.reference:
+            expected = self.pack(case, case["samples"])
+            for extension in ("wav", "WAV"):
+                audio = self.open_content(bytes.fromhex(case["content"]), extension)
+                self.assertIsInstance(audio, WaveIO)
+                self.assertEqual(case["sampwidth"], audio.get_sampwidth())
+                self.assertEqual(case["nchannels"], audio.get_nchannels())
+                self.assertEqual(case["framerate"], audio.get_framerate())
+                self.assertEqual(case["nframes"], audio.get_nframes())
+                self.assertEqual(expected, audio.read())
+
+    # -----------------------------------------------------------------------
+
+    def test_wav_extension_save(self):
+        # The saved file is a real WAV one, even if it replaces the opened one
+        for case in self.reference:
+            filename = os.path.join(self._directory.name, "replaced.wav")
+            with open(filename, "wb") as fp:
+                fp.write(bytes.fromhex(case["content"]))
+            audio = self.open_audio(filename)
+            audioopy.aio.save(filename, audio)
+            with wave.open(filename, "rb") as fp:
+                self.assertEqual(case["sampwidth"], fp.getsampwidth())
+                self.assertEqual(case["nframes"], fp.getnframes())
+            self.assertEqual(self.pack(case, case["samples"]), self.open_audio(filename).read())
+
+    # -----------------------------------------------------------------------
+
+    def test_wav_extension_not_supported(self):
+        # The error is the one of the SPHERE files
+        case = self.find_case("pcm", 16, "little")
+        content = self.change_header(case, b"-s3 pcm", b"-s26 pcm,embedded-shorten-v2.00")
+        with self.assertRaises(AudioIOError) as context:
+            self.open_content(content, "wav")
+        self.assertIn("embedded-shorten", str(context.exception))
 
     # -----------------------------------------------------------------------
 

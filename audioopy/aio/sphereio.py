@@ -109,6 +109,18 @@ class _SphereFile:
 
     # -----------------------------------------------------------------------
 
+    @staticmethod
+    def is_sphere(filename: str) -> bool:
+        """Return True if the file starts like a SPHERE one.
+
+        :param filename: (str) input file name
+
+        """
+        with open(filename, 'rb') as fp:
+            return fp.read(len(_SPHERE_MAGIC)) == _SPHERE_MAGIC
+
+    # -----------------------------------------------------------------------
+
     def _parse_header(self) -> None:
         """Assign the parameters of the audio from the header.
 
