@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -89,7 +89,7 @@ Or, you have a speech audio file, and you want to detect automatically speech se
 <p>Among others, it allows the followings:</p>
 
 <ul>
-<li>Audio reader/writer for wav -- based on Python standard library</li>
+<li>Audio reader/writer for wav, aiff and au files, and reader for NIST SPHERE files. <strong>See the warning about <a href="#supported-audio-files">24-bit, float, µ-law and A-law files</a></strong></li>
 <li>Manipulate raw audio data</li>
 <li>Audio mixer</li>
 <li>Channels extractor</li>
@@ -99,6 +99,92 @@ Or, you have a speech audio file, and you want to detect automatically speech se
 </ul>
 
 <p>AudiooPy is a solution to replace 'audioop' which was part of Python standard library and was unexpectedly removed in 3.13. See PEP 594 (dead batteries) for details. Actually, 'audioop' is one of the 19 removed libraries with no proposed alternative and no explanation.</p>
+
+<h3>Supported audio files</h3>
+
+<blockquote>
+  <p>[!WARNING]</p>
+  
+  <h2>THE FORMAT OF 24-BIT, FLOAT, µ-LAW AND A-LAW FILES IS CHANGED WHEN THEY ARE SAVED!</h2>
+  
+  <p><strong>AudiooPy can read these files, but it can't write them.</strong> The samples are converted when the file is opened, and the file is saved with the new format:</p>
+  
+  <table>
+  <thead>
+  <tr>
+    <th>Opened file</th>
+    <th>Samples in AudiooPy</th>
+    <th><strong>SAVED FILE</strong></th>
+    <th>Loss of information</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+    <td>WAV, AIFF, AU or SPHERE, 24 bits</td>
+    <td>32 bits</td>
+    <td><strong>32 BITS, NOT 24</strong></td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td>WAV, AU or SPHERE, µ-law or A-law</td>
+    <td>16 bits</td>
+    <td><strong>16 BITS PCM, NOT µ-LAW OR A-LAW</strong></td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td>WAV, float 32 or 64 bits</td>
+    <td>16 bits</td>
+    <td><strong>16 BITS, NOT FLOAT</strong></td>
+    <td><strong>YES</strong></td>
+  </tr>
+  </tbody>
+  </table>
+  
+  <ul>
+  <li><code>get_sampwidth()</code> returns the new sample width: 4 for a 24-bit file, and 2 for a float, µ-law or A-law file.</li>
+  <li>Once saved, the samples of a 24-bit file need a third more space, and the ones of a µ-law or A-law file need twice as much.</li>
+  <li><strong>NIST SPHERE files can only be read, whatever their samples are.</strong> Save the audio in another format, like WAV.</li>
+  <li><strong>Some NIST SPHERE files have the extension <code>.wav</code>.</strong> They can be opened, but <strong>THE SAVED FILE IS A REAL WAV, NOT A SPHERE ONE.</strong></li>
+  <li><strong>To keep the original file, always save the audio with another file name.</strong></li>
+  </ul>
+</blockquote>
+
+<table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Extensions</th>
+  <th>Opened</th>
+  <th>Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>WAV</td>
+  <td><code>.wav</code>, <code>.wave</code></td>
+  <td>8, 16, <strong>24</strong>, 32 bits, <strong>float, µ-law, A-law</strong></td>
+  <td>8, 16, 32 bits</td>
+</tr>
+<tr>
+  <td>AIFF, AIFF-C (not compressed)</td>
+  <td><code>.aif</code>, <code>.aiff</code>, <code>.aifc</code></td>
+  <td>8, 16, <strong>24</strong>, 32 bits</td>
+  <td>8, 16, 32 bits</td>
+</tr>
+<tr>
+  <td>AU</td>
+  <td><code>.au</code>, <code>.snd</code></td>
+  <td>8, 16, <strong>24</strong>, 32 bits, <strong>µ-law, A-law</strong></td>
+  <td>8, 16, 32 bits</td>
+</tr>
+<tr>
+  <td>NIST SPHERE (not compressed)</td>
+  <td><code>.sph</code>, <code>.nist</code>, and <code>.wav</code>, <code>.wave</code></td>
+  <td>8, 16, <strong>24</strong>, 32 bits, <strong>µ-law, A-law</strong></td>
+  <td><strong>NO</strong></td>
+</tr>
+</tbody>
+</table>
 
 <h3>Scientific and technical relevance</h3>
 
@@ -160,8 +246,8 @@ Replace only the import line — the rest of your code stays untouched:</p>
 
 <blockquote>
   <p><strong>Note on <code>ratecv</code>:</strong> state chaining across successive chunk calls is not
-  supported by this wrapper; the returned state is always <code>None</code>.  For
-  fine-grained control use <code>AudioFrames._ratecv()</code> directly.</p>
+  supported by this wrapper; the returned state is always <code>None</code>.
+  <code>AudioFrames._ratecv()</code> doesn't support it either.</p>
 </blockquote>
 
 <h4>Option 2 — Object-oriented API (migration table)</h4>
@@ -219,9 +305,9 @@ Abbreviations used: <code>f</code> = frames (bytes), <code>w</code> = sample wid
   <td style="text-align:left;"><code>AudioFrames(f, w).cross()</code></td>
 </tr>
 <tr>
-  <td style="text-align:left;"><code>findfactor(f, ref, w)</code></td>
+  <td style="text-align:left;"><code>findfactor(f, ref)</code></td>
   <td style="text-align:left;">find scale factor minimising rms(f − ref×F)</td>
-  <td style="text-align:left;"><code>AudioFrames(f, w).findfactor(AudioFrames(ref, w))</code></td>
+  <td style="text-align:left;"><code>AudioFrames(f, 2).findfactor(AudioFrames(ref, 2))</code></td>
 </tr>
 <tr>
   <td style="text-align:left;"><code>findfit(f, ref)</code></td>
@@ -313,7 +399,27 @@ Abbreviations used: <code>f</code> = frames (bytes), <code>w</code> = sample wid
 
 <blockquote>
   <p><strong>Note on <code>ratecv</code>:</strong> <code>resample()</code> is the high-level API and handles common rates automatically.
-  For fine-grained control (custom weights, state chaining) use <code>_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)</code> directly.</p>
+  For fine-grained control (custom weights) use <code>_ratecv(in_rate, out_rate, in_n, out_n, state, weightA, weightB)</code> directly.</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>Differences with <code>audioop</code>:</strong> some methods of <code>AudioFrames</code> don't return the same result as the original
+  function. The <code>audioopy.audioop</code> module does.</p>
+  
+  <ul>
+  <li><code>bias()</code>: samples are truncated in case of overflow, instead of wrapping around;</li>
+  <li><code>avg()</code> and <code>rms()</code>: the result is a float rounded to 2 digits, instead of an integer;</li>
+  <li><code>minmax()</code>: the result is <code>(0, 0)</code> if there are no frames;</li>
+  <li><code>findfactor()</code> and <code>findfit()</code>: the factor is <code>0.</code>, instead of <code>nan</code>, if all the samples of the reference are 0;</li>
+  <li><code>findfit()</code>: the result is <code>(0, 0.)</code>, instead of an error, if the reference is longer than the frames;</li>
+  <li><code>findfit()</code>: silences are ignored. The original function stops if the fragment starts with a silence;</li>
+  <li><code>findmax()</code>: a length of 0 raises a <code>ValueError</code>;</li>
+  <li><code>lin2ulaw()</code>, <code>lin2alaw()</code> and <code>lin2adpcm()</code>: only 16-bit samples are supported. Use <code>change_sampwidth(2)</code> first;</li>
+  <li><code>adpcm2lin()</code>: the result has only 16-bit samples;</li>
+  <li><code>lin2adpcm()</code> and <code>adpcm2lin()</code>: the first code of each byte is in the low bits, instead of the high ones;</li>
+  <li><code>resample()</code>: samples are averaged, instead of interpolated, from 32, 48, 96 or 192 kHz to 16 kHz;</li>
+  <li>errors are the ones of <code>audioopy.audioopyexc</code>, <code>IndexError</code> or <code>ValueError</code>, instead of <code>audioop.error</code>.</li>
+  </ul>
 </blockquote>
 
 <h3>Main advantages</h3>
@@ -581,14 +687,64 @@ raising <code>NotImplementedError</code>.</li>
 replacing the <code>aifc</code> and <code>sunau</code> standard library modules removed in Python 3.13.
 Supported formats: AIFF (big-endian PCM), AIFF-C (<code>NONE</code> and <code>sowt</code> variants),
 AU 8/16/32-bit PCM. The <code>AudioFactory</code> and <code>aio.open()</code> / <code>aio.save()</code> API are unchanged.</li>
-<li>WAV: float32 and float64 WAV files (IEEE 754, format tag 3) are now read transparently</li>
+<li>WAV: float32 and float64 WAV files (IEEE 754, format tag 3) are now read transparently
+instead of crashing. Samples are converted to int16 on the fly; no external dependency.</li>
 </ul></li>
 <li><p>Version 1.1:</p>
 
 <ul>
 <li>Bug correction in estimating the median for the volume. Allows to properly detect IPUs in
-any wav..
- instead of crashing. Samples are converted to int16 on the fly; no external dependency.</li>
+any wav.</li>
+</ul></li>
+<li><p>Version 1.2: (github branch develop)</p>
+
+<ul>
+<li>Extended AudioFrames with new methods (add, avgpp, maxpp, findfit, findmax, tomono, tostereo)</li>
+<li>Results are compared to the ones of <code>audioop</code> of Python 3.9 in the tests.</li>
+<li>Fixed AudioFrames:
+<ul>
+<li><code>lin2alaw()</code>: most of the samples were wrongly encoded;</li>
+<li><code>lin2ulaw()</code>: some of the negative samples were not encoded like <code>audioop</code> does;</li>
+<li><code>resample()</code>: the channels were mixed, and the interpolated samples were shifted;</li>
+<li><code>avgpp()</code> and <code>maxpp()</code>: the first sample was considered as an extremum if the signal was decreasing;</li>
+<li><code>findfit()</code>: the windows with a low volume were preferred, and the silences are ignored;</li>
+<li><code>mul()</code>, <code>tomono()</code> and <code>tostereo()</code>: results are rounded down;</li>
+<li><code>get_sample()</code>: a negative index raises an <code>IndexError</code>.</li>
+</ul></li>
+<li>Fixed <code>audioopy.audioop</code>:
+<ul>
+<li><code>bias()</code>: samples wrap around in case of overflow;</li>
+<li><code>avg()</code> and <code>rms()</code>: results are rounded down;</li>
+<li><code>findfactor()</code>: the width is optional, <code>audioop</code> has no such parameter;</li>
+<li><code>lin2adpcm()</code> and <code>adpcm2lin()</code>: the order of the codes is the one of <code>audioop</code>;</li>
+<li><code>lin2ulaw()</code>, <code>lin2alaw()</code>, <code>lin2adpcm()</code> and <code>adpcm2lin()</code>: 8-bit and 32-bit samples are supported;</li>
+<li><code>minmax()</code>, <code>findfactor()</code>, <code>findfit()</code> and <code>findmax()</code>: same results as <code>audioop</code> for empty or null data;</li>
+<li><code>lin2adpcm()</code> and <code>adpcm2lin()</code>: <code>TypeError</code> or <code>ValueError</code> is raised if the state is invalid;</li>
+<li><code>error</code> is raised if a parameter is invalid.</li>
+</ul></li>
+<li>Fixed the script <code>audioresample.py</code> for the stereo and the 32-bit files.</li>
+<li>WAV: the 8-bit, 16-bit and 32-bit files with an extensible format can be read with Python 3.9 to 3.11.</li>
+<li>Fixed <code>ChannelMixer</code>:
+<ul>
+<li><code>mix()</code>: results are rounded down, like <code>audioop</code> does;</li>
+<li><code>get_minmax()</code>: the minimum was never positive, and the maximum was never negative.</li>
+</ul></li>
+<li>Fixed <code>ChannelFormatter</code>: <code>add_frames()</code>, <code>append_frames()</code> and <code>remove_frames()</code> use the sample width of the current frames, even if <code>convert()</code> is not applied.</li>
+<li>Fixed <code>ChannelVolume</code>: the last window is kept if it is a silence which is not full, like <code>AudioVolume</code> does.</li>
+<li><code>audioopy.ipus</code>: <code>shift_start</code> and <code>shift_end</code> are now maximum durations. The slope of the volumes is followed to find where the speech really starts and stops: see <code>refine()</code>.</li>
+<li>Fixed <code>audioopy.ipus</code>:
+<ul>
+<li>the boundaries were shifted if the window had not an integer number of samples, like 10 ms at 22050 Hz;</li>
+<li><code>extract_tracks()</code>: the start of the last track is shifted like the other ones;</li>
+<li>there is no IPU in an empty channel, nor in a channel with only null samples;</li>
+<li><code>filter_silences_from_tracks()</code>: some silences were lost, and an <code>IndexError</code> was raised if all the tracks were short;</li>
+<li>the vagueness is never higher than the length of the window;</li>
+<li>the default minimum duration of a silence is 250 ms everywhere. It was 200 ms in the script <code>audioipus.py</code> and in <code>filter_silences()</code>.</li>
+</ul></li>
+<li>WAV, AIFF and AU: the 24-bit files can be read. <strong>WARNING: they are converted to 32 bits, and SAVED AS 32-BIT FILES.</strong></li>
+<li>WAV and AU: the µ-law and A-law files can be read. <strong>WARNING: they are converted to 16 bits, and SAVED AS 16-BIT PCM FILES.</strong></li>
+<li>New class <code>SphereIO</code>: the uncompressed NIST SPHERE files can be read. <strong>WARNING: they can't be saved as SPHERE files.</strong></li>
+<li><code>WaveIO</code>: the NIST SPHERE files with the extension <code>.wav</code> can be read. <strong>WARNING: they are SAVED AS REAL WAV FILES.</strong></li>
 </ul></li>
 </ul>
     </section>

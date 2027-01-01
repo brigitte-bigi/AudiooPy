@@ -34,10 +34,12 @@ def __init__(self, channel: Channel, win_len: float=0.01, vagueness: float=0.005
     """
     self._channel = None
     self._win_len = 0.01
+    self._vagueness = 0.0
     self.set_win_length(win_len)
     self._vagueness = min(float(vagueness), self._win_len)
     self.__volume_stats = None
     self.__silences = list()
+    self.__threshold = 0
     if channel is not None:
         self.set_channel(channel)
 ```
@@ -74,6 +76,7 @@ def set_win_length(self, w: float) -> None:
     """Set a new length of window and perform estimation of volume values.
 
         It cancels any previous estimation of volume and silence search.
+        The vagueness is reduced if it is higher than the new length.
 
         :param w: (float) between 0.001 and 0.05.
         :raises: ValueError: if w is not a float
@@ -86,6 +89,7 @@ def set_win_length(self, w: float) -> None:
         self._win_len = ChannelSilences.MAX_WIN_LEN
     else:
         self._win_len = ChannelSilences.MIN_WIN_LEN
+    self._vagueness = min(self._vagueness, self._win_len)
     if self._channel is not None:
         self.set_channel(self._channel)
 ```
@@ -93,6 +97,7 @@ def set_win_length(self, w: float) -> None:
 *Set a new length of window and perform estimation of volume values.*
 
 It cancels any previous estimation of volume and silence search.
+The vagueness is reduced if it is higher than the new length.
 
 ##### Parameters
 
@@ -160,6 +165,7 @@ def set_channel(self, channel: Channel) -> None:
     self._channel = channel
     self.__volume_stats = ChannelVolume(channel, self._win_len)
     self.__silences = list()
+    self.__threshold = 0
 ```
 
 *Set a channel, then reset all previous results.*
@@ -199,7 +205,7 @@ def set_silences(self, silences: list) -> None:
         raise TypeError('Expected a list, got {:s} instead'.format(str(type(silences))))
     for v in silences:
         if isinstance(v, (list, tuple)) is False:
-            raise TypeError('Expected a list or tuple, got {:s} instead'.format(v))
+            raise TypeError('Expected a list or tuple, got {} instead'.format(v))
         try:
             if len(v) != 2:
                 raise ValueError
@@ -236,16 +242,24 @@ def reset_silences(self) -> None:
 #### refine
 
 ```python
-def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: int=1):
+def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: int=1, max_dur: float=0.0) -> int:
     """Improve the precision of the given position of a silence.
+
+        The window of sound which is the closest to the silence is searched
+        around the position. But speech neither starts nor stops suddenly: its
+        first and last windows have a volume lower than the threshold. Then,
+        the slope of the volumes is followed from the window of sound to the
+        silence, during max_dur seconds at most.
 
         :param pos: (int) Initial position of the silence
         :param threshold: (int) rms threshold value for a silence
         :param win_length: (float) Windows duration to estimate the rms
-        :param direction: (int)
+        :param direction: (int) 1 for the end of a silence, -1 for its beginning
+        :param max_dur: (float) Maximum duration of the slope, in seconds
         :return: (int) updated position
 
         """
+    win_length = max(win_length, ChannelSilences.MIN_WIN_LEN)
     delta = int(self.__volume_stats.get_winlen() * self._channel.get_framerate())
     from_pos = max(pos - delta, 0)
     self._channel.seek(from_pos)
@@ -255,24 +269,33 @@ def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: i
     if direction == 1:
         for i, v in enumerate(vol_stats):
             if v > threshold:
-                return from_pos + i * int(win_length * self._channel.get_framerate())
+                new_pos = from_pos + i * int(win_length * self._channel.get_framerate())
+                return self.__follow_slope(new_pos, threshold, win_length, direction, max_dur)
     if direction == -1:
         i = len(vol_stats)
         for v in reversed(vol_stats):
             if v > threshold:
-                return from_pos + i * int(win_length * self._channel.get_framerate())
+                new_pos = from_pos + i * int(win_length * self._channel.get_framerate())
+                return self.__follow_slope(new_pos, threshold, win_length, direction, max_dur)
             i -= 1
     return pos
 ```
 
 *Improve the precision of the given position of a silence.*
 
+The window of sound which is the closest to the silence is searched
+around the position. But speech neither starts nor stops suddenly: its
+first and last windows have a volume lower than the threshold. Then,
+the slope of the volumes is followed from the window of sound to the
+silence, during max_dur seconds at most.
+
 ##### Parameters
 
 - **pos**: (*int*) Initial position of the silence
 - **threshold**: (*int*) rms threshold value for a silence
 - **win_length**: (*float*) Windows duration to estimate the rms
-- **direction**: (*int*)
+- **direction**: (*int*) 1 for the end of a silence, -1 for its beginning
+- **max_dur**: (*float*) Maximum duration of the slope, in seconds
 
 
 ##### Returns
@@ -282,12 +305,19 @@ def refine(self, pos: int, threshold: int, win_length: float=0.005, direction: i
 #### extract_tracks
 
 ```python
-def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur_end: float):
+def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur_end: float) -> list:
     """Return the tracks, deduced from the silences and track constrains.
 
+        Without silences, there is only one track: the whole channel. But there
+        is no track if the channel is empty or if all its samples are 0.
+
+        The boundaries are moved to the real beginning and the real end of the
+        speech: see refine(). The shift durations are the maximum ones. If a
+        shift duration is negative, the tracks are systematically reduced.
+
         :param min_track_dur: (float) The minimum duration for a track
-        :param shift_dur_start: (float) The time to remove to the start bound
-        :param shift_dur_end: (float) The time to add to the end boundary
+        :param shift_dur_start: (float) The maximum time to remove to the start bound
+        :param shift_dur_end: (float) The maximum time to add to the end boundary
         :return: list of tuples (from_pos,to_pos)
 
         Duration is in seconds.
@@ -297,31 +327,38 @@ def extract_tracks(self, min_track_dur: float, shift_dur_start: float, shift_dur
         return []
     tracks = list()
     if len(self.__silences) == 0:
-        tracks.append((0, self._channel.get_nframes()))
+        if self.__volume_stats.max() > 0:
+            tracks.append((0, self._channel.get_nframes()))
         return tracks
     delta = int(min_track_dur * self._channel.get_framerate())
-    shift_start = int(shift_dur_start * self._channel.get_framerate())
-    shift_end = int(shift_dur_end * self._channel.get_framerate())
     from_pos = 0
     for to_pos, next_from in self.__silences:
         if to_pos - from_pos >= delta:
-            shift_from_pos = max(from_pos - shift_start, 0)
-            shift_to_pos = min(to_pos + shift_end, self._channel.get_nframes())
+            shift_from_pos = self.__shift_bound(from_pos, shift_dur_start, direction=1)
+            shift_to_pos = self.__shift_bound(to_pos, shift_dur_end, direction=-1)
             tracks.append((int(shift_from_pos), int(shift_to_pos)))
         from_pos = next_from
     to_pos = self._channel.get_nframes()
     if to_pos - from_pos >= delta:
-        tracks.append((int(from_pos), int(to_pos)))
+        shift_from_pos = self.__shift_bound(from_pos, shift_dur_start, direction=1)
+        tracks.append((int(shift_from_pos), int(to_pos)))
     return tracks
 ```
 
 *Return the tracks, deduced from the silences and track constrains.*
 
+Without silences, there is only one track: the whole channel. But there
+is no track if the channel is empty or if all its samples are 0.
+
+The boundaries are moved to the real beginning and the real end of the
+speech: see refine(). The shift durations are the maximum ones. If a
+shift duration is negative, the tracks are systematically reduced.
+
 ##### Parameters
 
 - **min_track_dur**: (*float*) The minimum duration for a track
-- **shift_dur_start**: (*float*) The time to remove to the start bound
-- **shift_dur_end**: (*float*) The time to add to the end boundary
+- **shift_dur_start**: (*float*) The maximum time to remove to the start bound
+- **shift_dur_end**: (*float*) The maximum time to add to the end boundary
 
 
 ##### Returns
@@ -338,7 +375,7 @@ def fix_threshold_vol(self) -> int:
 
         This is an observation of the distribution of rms values.
 
-        :return: (int) volume value
+        :return: (int) volume value, at least 1
 
         """
     vmin = max(self.__volume_stats.min(), 0)
@@ -359,7 +396,7 @@ def fix_threshold_vol(self) -> int:
     logging.info('- rms mean={:.2f}'.format(vmean))
     logging.info('- rms median={:.2f}'.format(vmedian))
     logging.info('- rms coef. var={:.2f}'.format(vvar))
-    vcvar = 1.5 * (vvar / 10000.0)
+    vcvar = 1.5 * vvar
     if vmedian > vmean:
         median_index = 0.55 * len(volumes)
         threshold = int(volumes[int(median_index)])
@@ -374,7 +411,7 @@ def fix_threshold_vol(self) -> int:
     else:
         threshold = int(vmin) + int(vmean - vcvar)
         logging.info('Audio of expected quality. Threshold uses the normal estimator: {:d}'.format(threshold))
-    return threshold
+    return max(threshold, 1)
 ```
 
 *Fix automatically the threshold for optimizing tracks/silences search.*
@@ -383,7 +420,7 @@ This is an observation of the distribution of rms values.
 
 ##### Returns
 
-- (*int*) volume value
+- (*int*) volume value, at least 1
 
 #### search_silences
 
@@ -405,10 +442,11 @@ def search_silences(self, threshold: int=0) -> int:
         return 0
     if threshold == 0:
         threshold = self.fix_threshold_vol()
+    self.__threshold = threshold
     self.__silences = list()
     inside = False
     idx_begin = 0
-    nframes = self.__volume_stats.get_winlen() * self._channel.get_framerate()
+    nframes = int(self.__volume_stats.get_winlen() * self._channel.get_framerate())
     i = 0
     for v in self.__volume_stats:
         if v < threshold:
@@ -416,13 +454,13 @@ def search_silences(self, threshold: int=0) -> int:
                 idx_begin = i
                 inside = True
         elif inside is True:
-            from_pos = int(idx_begin * nframes)
-            to_pos = int((i - 1) * nframes)
+            from_pos = idx_begin * nframes
+            to_pos = (i - 1) * nframes
             self.__silences.append((from_pos, to_pos))
             inside = False
         i += 1
     if inside is True:
-        start_pos = int(idx_begin * self.__volume_stats.get_winlen() * self._channel.get_framerate())
+        start_pos = idx_begin * nframes
         end_pos = self._channel.get_nframes()
         self.__silences.append((start_pos, end_pos))
     self.__filter_silences(2.0 * self._win_len)
@@ -449,7 +487,7 @@ If threshold is set to 0, a value is automatically assigned.
 #### filter_silences
 
 ```python
-def filter_silences(self, threshold: int, min_sil_dur: float=0.2) -> int:
+def filter_silences(self, threshold: int, min_sil_dur: float=0.25) -> int:
     """Filter the current silences.
 
         :param threshold: (int) Expected minimum volume (rms value)
@@ -461,6 +499,7 @@ def filter_silences(self, threshold: int, min_sil_dur: float=0.2) -> int:
         return 0
     if threshold == 0:
         threshold = self.fix_threshold_vol()
+    self.__threshold = threshold
     adjusted = list()
     for from_pos, to_pos in self.__silences:
         adjusted_from = self.__adjust_bound(from_pos, threshold, direction=-1)
@@ -489,6 +528,9 @@ def filter_silences(self, threshold: int, min_sil_dur: float=0.2) -> int:
 def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
     """Filter the given silences to remove very small tracks.
 
+        A removed track is included in the silence around it. There is only
+        one silence, during the whole channel, if all the tracks are removed.
+
         :param min_track_dur: (float) Minimum duration of a track
 
         """
@@ -498,28 +540,71 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
     keep_tracks = list()
     for from_track, to_track in tracks:
         delta = float(to_track - from_track) / float(self._channel.get_framerate())
-        if delta > min_track_dur:
+        if delta >= min_track_dur:
             keep_tracks.append((from_track, to_track))
     filtered_sil = list()
-    if self.__silences[0][0] < keep_tracks[0][0]:
-        filtered_sil.append((self.__silences[0][0], self.__silences[0][1]))
-    prev_track_end = -1
+    prev_track_end = 0
     for from_track, to_track in keep_tracks:
-        if prev_track_end > -1:
+        if from_track > prev_track_end:
             filtered_sil.append((int(prev_track_end), int(from_track)))
         prev_track_end = to_track
     to_pos = self._channel.get_nframes()
-    to_track = tracks[-1][1]
-    if to_pos - to_track > 0:
-        filtered_sil.append((int(to_track), int(to_pos)))
+    if to_pos > prev_track_end:
+        filtered_sil.append((int(prev_track_end), int(to_pos)))
     self.__silences = filtered_sil
 ```
 
 *Filter the given silences to remove very small tracks.*
 
+A removed track is included in the silence around it. There is only
+one silence, during the whole channel, if all the tracks are removed.
+
 ##### Parameters
 
 - **min_track_dur**: (*float*) Minimum duration of a track
+
+
+
+### Private functions
+
+#### _filter_shifted_silences
+
+```python
+def _filter_shifted_silences(self, min_sil_dur: float, shift_dur_start: float, shift_dur_end: float) -> None:
+    """Remove the silences which are too short between the shifted tracks.
+
+        The boundaries of the silences are not changed: they are shifted by
+        extract_tracks(), with the same shift durations.
+
+        :param min_sil_dur: (float) Minimum silence duration in seconds
+        :param shift_dur_start: (float) The maximum time to remove to the start bound of a track
+        :param shift_dur_end: (float) The maximum time to add to the end boundary of a track
+
+        """
+    filtered_sil = list()
+    for from_pos, to_pos in self.__silences:
+        shift_from_pos = from_pos
+        shift_to_pos = to_pos
+        if from_pos > 0:
+            shift_from_pos = self.__shift_bound(from_pos, shift_dur_end, direction=-1)
+        if to_pos < self._channel.get_nframes():
+            shift_to_pos = self.__shift_bound(to_pos, shift_dur_start, direction=1)
+        duration = float(shift_to_pos - shift_from_pos) / float(self._channel.get_framerate())
+        if duration >= min_sil_dur:
+            filtered_sil.append((from_pos, to_pos))
+    self.__silences = filtered_sil
+```
+
+*Remove the silences which are too short between the shifted tracks.*
+
+The boundaries of the silences are not changed: they are shifted by
+extract_tracks(), with the same shift durations.
+
+##### Parameters
+
+- **min_sil_dur**: (*float*) Minimum silence duration in seconds
+- **shift_dur_start**: (*float*) The maximum time to remove to the start bound of a track
+- **shift_dur_end**: (*float*) The maximum time to add to the end boundary of a track
 
 
 
@@ -528,7 +613,7 @@ def filter_silences_from_tracks(self, min_track_dur: float=0.6) -> None:
 #### __filter_silences
 
 ```python
-def __filter_silences(self, min_sil_dur: float=0.2) -> None:
+def __filter_silences(self, min_sil_dur: float=0.25) -> None:
     """Filter the given silences.
 
         :param min_sil_dur: (float) Minimum silence duration in seconds
@@ -563,7 +648,8 @@ def __adjust_bound(self, pos: int, threshold: int, direction: int=0) -> int:
         :return: (int) estimated position
 
         """
-    if self._vagueness == self._win_len:
+    vagueness = max(self._vagueness, ChannelSilences.MIN_WIN_LEN)
+    if vagueness == self._win_len:
         return pos
     if direction not in (-1, 1):
         return pos
@@ -572,11 +658,11 @@ def __adjust_bound(self, pos: int, threshold: int, direction: int=0) -> int:
     self._channel.seek(start_pos)
     frames = self._channel.get_frames(int(delta * 3))
     c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
-    vol_stats = ChannelVolume(c, self._vagueness)
+    vol_stats = ChannelVolume(c, vagueness)
     new_pos = pos
     if direction == 1:
         for idx, v in enumerate(vol_stats):
-            shift = idx * int(self._vagueness * self._channel.get_framerate())
+            shift = idx * int(vagueness * self._channel.get_framerate())
             if v > threshold:
                 new_pos = start_pos + int(shift)
                 break
@@ -584,7 +670,7 @@ def __adjust_bound(self, pos: int, threshold: int, direction: int=0) -> int:
         idx = len(vol_stats)
         for v in reversed(vol_stats):
             if v >= threshold:
-                shift = idx * int(self._vagueness * self._channel.get_framerate())
+                shift = idx * int(vagueness * self._channel.get_framerate())
                 new_pos = start_pos + int(shift)
                 break
             idx -= 1
@@ -607,6 +693,155 @@ i.e. 6 before + 12 after the given position.
 
 - (*int*) estimated position
 
+#### __shift_bound
+
+```python
+def __shift_bound(self, pos: int, shift_dur: float, direction: int) -> int:
+    """Return the boundary of a track, moved into the silence.
+
+        :param pos: (int) Position of the boundary between a track and a silence
+        :param shift_dur: (float) Maximum duration, or systematic one if negative
+        :param direction: (int) 1 for the start of a track, -1 for its end
+        :return: (int) Position in the channel
+
+        """
+    shift = int(shift_dur * self._channel.get_framerate())
+    if shift > 0:
+        if self.__threshold == 0:
+            self.__threshold = self.fix_threshold_vol()
+        vagueness = max(self._vagueness, ChannelSilences.MIN_WIN_LEN)
+        new_pos = self.refine(pos, self.__threshold, vagueness, direction, shift_dur)
+        if direction == 1:
+            shift = min(max(pos - new_pos, 0), shift)
+        else:
+            shift = min(max(new_pos - pos, 0), shift)
+    if direction == 1:
+        return max(pos - shift, 0)
+    return min(pos + shift, self._channel.get_nframes())
+```
+
+*Return the boundary of a track, moved into the silence.*
+
+##### Parameters
+
+- **pos**: (*int*) Position of the boundary between a track and a silence
+- **shift_dur**: (*float*) Maximum duration, or systematic one if negative
+- **direction**: (*int*) 1 for the start of a track, -1 for its end
+
+
+##### Returns
+
+- (*int*) Position in the channel
+
+#### __follow_slope
+
+```python
+def __follow_slope(self, pos: int, threshold: int, win_length: float, direction: int, max_dur: float) -> int:
+    """Return the position where the speech really starts or stops.
+
+        From the window of sound to the silence, the volumes are followed while
+        they are falling or higher than the usual volume of the silence.
+
+        :param pos: (int) Boundary of the window of sound, on the side of the silence
+        :param threshold: (int) RMS threshold value for a silence
+        :param win_length: (float) Windows duration to estimate the rms
+        :param direction: (int) 1 for the end of a silence, -1 for its beginning
+        :param max_dur: (float) Maximum duration of the slope, in seconds
+        :return: (int) Position in the channel
+
+        """
+    nframes = int(win_length * self._channel.get_framerate())
+    nb_windows = round(max_dur * self._channel.get_framerate()) // nframes
+    if direction == 1:
+        nb_windows = min(nb_windows, pos // nframes)
+    if nb_windows <= 0:
+        return pos
+    if direction == 1:
+        self._channel.seek(pos - nb_windows * nframes)
+    else:
+        self._channel.seek(max(pos - nframes, 0))
+    frames = self._channel.get_frames((nb_windows + 1) * nframes)
+    c = Channel(self._channel.get_framerate(), self._channel.get_sampwidth(), frames)
+    volumes = ChannelVolume(c, win_length).volumes()
+    if direction == 1:
+        volumes.reverse()
+    floor = self.__silence_volume(pos, threshold, direction)
+    idx = 0
+    while idx + 1 < len(volumes):
+        if volumes[idx + 1] >= volumes[idx] and volumes[idx + 1] <= floor:
+            break
+        idx += 1
+    if idx > 0 and volumes[idx] <= floor:
+        idx -= 1
+    if direction == 1:
+        return pos - idx * nframes
+    return min(pos + idx * nframes, self._channel.get_nframes())
+```
+
+*Return the position where the speech really starts or stops.*
+
+From the window of sound to the silence, the volumes are followed while
+they are falling or higher than the usual volume of the silence.
+
+##### Parameters
+
+- **pos**: (*int*) Boundary of the window of sound, on the side of the silence
+- **threshold**: (*int*) RMS threshold value for a silence
+- **win_length**: (*float*) Windows duration to estimate the rms
+- **direction**: (*int*) 1 for the end of a silence, -1 for its beginning
+- **max_dur**: (*float*) Maximum duration of the slope, in seconds
+
+
+##### Returns
+
+- (*int*) Position in the channel
+
+#### __silence_volume
+
+```python
+def __silence_volume(self, pos: int, threshold: int, direction: int) -> float:
+    """Return the usual volume of the silence at the given position.
+
+        It is the median of the volumes from the position to the next window
+        of sound.
+
+        :param pos: (int) Position of a boundary of the silence
+        :param threshold: (int) RMS threshold value for a silence
+        :param direction: (int) 1 for the end of a silence, -1 for its beginning
+        :return: (float) Median, or the threshold if there is no window of silence
+
+        """
+    nframes = int(self.__volume_stats.get_winlen() * self._channel.get_framerate())
+    if direction == 1:
+        indexes = range(pos // nframes - 1, -1, -1)
+    else:
+        indexes = range((pos + nframes - 1) // nframes, len(self.__volume_stats))
+    silence = list()
+    for i in indexes:
+        if self.__volume_stats[i] >= threshold:
+            break
+        silence.append(self.__volume_stats[i])
+    if len(silence) == 0:
+        return threshold
+    return statistics.median(silence)
+```
+
+*Return the usual volume of the silence at the given position.*
+
+It is the median of the volumes from the position to the next window
+of sound.
+
+##### Parameters
+
+- **pos**: (*int*) Position of a boundary of the silence
+- **threshold**: (*int*) RMS threshold value for a silence
+- **direction**: (*int*) 1 for the end of a silence, -1 for its beginning
+
+
+##### Returns
+
+- (*float*) Median, or the threshold if there is no window of silence
+
 
 
 ### Overloads
@@ -614,7 +849,7 @@ i.e. 6 before + 12 after the given position.
 #### __len__
 
 ```python
-def __len__(self):
+def __len__(self) -> int:
     return len(self.__silences)
 ```
 
@@ -633,7 +868,7 @@ def __iter__(self):
 #### __getitem__
 
 ```python
-def __getitem__(self, i):
+def __getitem__(self, i: int) -> tuple:
     return self.__silences[i]
 ```
 
@@ -681,8 +916,8 @@ def __init__(self, channel: Channel, win_len: float=0.02):
     - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
     - _vol_threshold: Volume threshold for silence detection.
     - _auto_threshold: Automatically estimated volume threshold for silence detection.
-    - _shift_start: Start shift value.
-    - _shift_end: End shift value.
+    - _shift_start: Maximum shift value of the start of an IPU.
+    - _shift_end: Maximum shift value of the end of an IPU.
 
     :param channel: (Channel)
 
@@ -712,8 +947,8 @@ Fields:
 - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).
 - _vol_threshold: Volume threshold for silence detection.
 - _auto_threshold: Automatically estimated volume threshold for silence detection.
-- _shift_start: Start shift value.
-- _shift_end: End shift value.
+- _shift_start: Maximum shift value of the start of an IPU.
+- _shift_end: Maximum shift value of the end of an IPU.
 
 ##### Parameters
 
@@ -931,7 +1166,11 @@ Set to 0 to disable the maximum (default behaviour).
 
 ```python
 def set_shift_start(self, s: float) -> None:
-    """Fix the default minimum boundary shift value.
+    """Fix the maximum shift value of the start of an IPU.
+
+        The boundary is moved to the real beginning of the speech, during this
+        duration at most. With a negative value, the IPU is systematically
+        reduced.
 
         :param s: (float) Duration in seconds.
         :raises: ValueError: Invalid given s value.
@@ -942,7 +1181,11 @@ def set_shift_start(self, s: float) -> None:
         self._shift_start = s
 ```
 
-*Fix the default minimum boundary shift value.*
+*Fix the maximum shift value of the start of an IPU.*
+
+The boundary is moved to the real beginning of the speech, during this
+duration at most. With a negative value, the IPU is systematically
+reduced.
 
 ##### Parameters
 
@@ -957,7 +1200,11 @@ def set_shift_start(self, s: float) -> None:
 
 ```python
 def set_shift_end(self, s: float) -> None:
-    """Fix the default minimum boundary shift value.
+    """Fix the maximum shift value of the end of an IPU.
+
+        The boundary is moved to the real end of the speech, during this
+        duration at most. With a negative value, the IPU is systematically
+        reduced.
 
         :param s: (float) Duration in seconds.
 
@@ -967,7 +1214,11 @@ def set_shift_end(self, s: float) -> None:
         self._shift_end = s
 ```
 
-*Fix the default minimum boundary shift value.*
+*Fix the maximum shift value of the end of an IPU.*
+
+The boundary is moved to the real end of the speech, during this
+duration at most. With a negative value, the IPU is systematically
+reduced.
 
 ##### Parameters
 
@@ -1005,8 +1256,8 @@ def get_tracks(self, time_domain: bool=False) -> list:
             - the volume threshold
             - the minimum duration for a silence,
             - the minimum duration for a track,
-            - the duration to remove to the start boundary,
-            - the duration to add to the end boundary.
+            - the maximum duration to remove to the start boundary,
+            - the maximum duration to add to the end boundary.
 
         If max_ipu_dur > 0, any track that exceeds it triggers a re-segmentation
         pass (see __segment_with_max_constraint).
@@ -1029,8 +1280,8 @@ Using this method requires the following members to be fixed:
 - the volume threshold
 - the minimum duration for a silence,
 - the minimum duration for a track,
-- the duration to remove to the start boundary,
-- the duration to add to the end boundary.
+- the maximum duration to remove to the start boundary,
+- the maximum duration to add to the end boundary.
 
 If max_ipu_dur > 0, any track that exceeds it triggers a re-segmentation
 pass (see __segment_with_max_constraint).
@@ -1054,17 +1305,23 @@ pass (see __segment_with_max_constraint).
 def __one_pass(self, thr: int, min_sil_dur: float) -> list:
     """Filter silences and extract tracks for one min_sil_dur value.
 
+        The minimum duration is the one of the silences between the shifted
+        boundaries of the tracks.
+
         :param thr: (int) RMS threshold for silence boundary adjustment
         :param min_sil_dur: (float) Minimum silence duration for this pass
         :return: (list of tuples) (from_pos, to_pos) of each track
 
         """
-    msd = min_sil_dur + self._shift_start + self._shift_end
-    self.filter_silences(thr, msd)
+    self.filter_silences(thr, 0.0)
+    self._filter_shifted_silences(min_sil_dur, self._shift_start, self._shift_end)
     return self.extract_tracks(self._min_ipu_dur, self._shift_start, self._shift_end)
 ```
 
 *Filter silences and extract tracks for one min_sil_dur value.*
+
+The minimum duration is the one of the silences between the shifted
+boundaries of the tracks.
 
 ##### Parameters
 

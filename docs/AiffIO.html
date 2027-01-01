@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -64,6 +64,10 @@
 <p>Pure-Python implementation — no dependency on the removed aifc stdlib module.
 Supports uncompressed AIFF and AIFF-C (compression types NONE and sowt).
 PCM data is always stored as signed samples (8, 16, or 32 bits).</p>
+
+<p>WARNING: THE FORMAT OF THE 24-BIT FILES IS CHANGED IF THEY ARE SAVED.
+They are converted to 32 bits when they are read. No information is lost,
+BUT THE SAVED FILE IS A 32-BIT ONE.</p>
 
 <h5>Example</h5>
 
@@ -104,6 +108,9 @@ View Source
     <article class="docstring">
 <p><em>Open an AIFF or AIFF-C file.</em></p>
 
+<p>WARNING: 24-bit files are converted to 32 bits. They will be SAVED
+WITH THIS NEW SAMPLE WIDTH.</p>
+
 <h5>Parameters</h5>
 
 <ul>
@@ -124,6 +131,9 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Open an AIFF or AIFF-C file.</span>
 
+<span class="sd">        WARNING: 24-bit files are converted to 32 bits. They will be SAVED</span>
+<span class="sd">        WITH THIS NEW SAMPLE WIDTH.</span>
+
 <span class="sd">        :param filename: (str) input file name</span>
 <span class="sd">        :raises: OSError if the file is not valid uncompressed AIFF/AIFF-C</span>
 
@@ -139,10 +149,18 @@ View Source
     <article class="docstring">
 <p><em>Write audio content as an AIFF file.</em></p>
 
+<p>WARNING: a 24-bit file is SAVED AS A 32-BIT ONE.</p>
+
 <h5>Parameters</h5>
 
 <ul>
 <li><strong>filename</strong>: (<em>str</em>) output file name</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>MixChannelError</em>: the channels have not the same parameters</li>
 </ul>
 
     </article>
@@ -155,12 +173,15 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write audio content as an AIFF file.</span>
 
+<span class="sd">        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE.</span>
+
 <span class="sd">        :param filename: (str) output file name</span>
+<span class="sd">        :raises: MixChannelError: the channels have not the same parameters</span>
 
 <span class="sd">        """</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getnframes</span><span class="p">())</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">frames</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_aiff</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
@@ -171,12 +192,8 @@ View Source
             <span class="n">frames</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_aiff</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">verify_channels</span><span class="p">()</span>
         <span class="n">sw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
-        <span class="n">interleaved</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">''</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">())):</span>
-            <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">:</span>
-                <span class="n">interleaved</span> <span class="o">+=</span> <span class="n">ch</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">interleaved</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_interleave_channels</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">sw</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">interleaved</span> <span class="o">=</span> <span class="n">_byteswap</span><span class="p">(</span><span class="n">interleaved</span><span class="p">,</span> <span class="n">sw</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_aiff</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">interleaved</span><span class="p">)</span>

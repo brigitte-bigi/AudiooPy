@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -123,8 +123,8 @@ View Source
     <span class="n">pos</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="n">channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span> <span class="o">=</span> <span class="n">channel</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">win_len</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_winlen</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
     <span class="n">channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
 </code></pre></div>
@@ -194,11 +194,11 @@ View Source
     <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
     <span class="s1">'</span><span class="se">\n</span><span class="s1">        nb_frames = int(win_len * self._channel.get_framerate())</span><span class="se">\n</span><span class="s1">        nb_vols = int(self._channel.get_duration()/win_len) + 1</span><span class="se">\n</span><span class="s1">        previous_rms = 0</span><span class="se">\n</span><span class="s1">        for i in range(nb_vols):</span><span class="se">\n</span><span class="s1">            frames = self._channel.get_frames(nb_frames)</span><span class="se">\n</span><span class="s1">            a = AudioFrames(frames, self._channel.get_sampwidth(), 1)</span><span class="se">\n</span><span class="s1">            rms = a.rms()</span><span class="se">\n</span><span class="s1">            if rms &gt; 0:  # provide negative values of corrupted audio files</span><span class="se">\n</span><span class="s1">                self._volumes[i] = rms</span><span class="se">\n</span><span class="s1">            elif rms &lt; 0:</span><span class="se">\n</span><span class="s1">                self._volumes[i] = previous_rms</span><span class="se">\n</span><span class="s1">                logging.warning("Corrupted audio? The RMS shouldn</span><span class="se">\'</span><span class="s1">t be a negative value. Got </span><span class="si">{}</span><span class="s1">.".format(rms))</span><span class="se">\n</span><span class="s1">            previous_rms = rms</span><span class="se">\n</span><span class="s1">        '</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">set_winlen</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
     <span class="n">volumes</span> <span class="o">=</span> <span class="n">ChannelVolume</span><span class="o">.</span><span class="n">calculate_volumes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="n">volumes</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channel</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_win_len</span> <span class="o">=</span> <span class="n">win_len</span>
 </code></pre></div>
 
     </details>
@@ -281,7 +281,8 @@ View Source
 
 <span class="sd">        """</span>
     <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-    <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">nb_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">*</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()))</span>
+    <span class="n">nb_vols</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">nb_samples</span> <span class="o">/</span> <span class="n">nb_frames</span><span class="p">)</span>
     <span class="n">volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_vols</span>
     <span class="n">previous_rms</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nb_vols</span><span class="p">):</span>
@@ -294,8 +295,6 @@ View Source
             <span class="n">volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous_rms</span>
             <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Corrupted audio? The RMS shouldn't be a negative value but got </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">rms</span><span class="p">))</span>
         <span class="n">previous_rms</span> <span class="o">=</span> <span class="n">rms</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">volumes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">volumes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">volumes</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">volumes</span>
 </code></pre></div>
 
@@ -356,7 +355,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">)</span>
 </code></pre></div>
 

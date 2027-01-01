@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -93,12 +93,13 @@ View Source
     <article class="docstring">
 <p><em>Turn frames into samples.</em></p>
 
-<p>Unpack the data frames depending on their sample width.</p>
+<p>Unpack the data frames depending on their sample width. The samples
+are signed, whatever the sample width.</p>
 
 <h5>Parameters</h5>
 
 <ul>
-<li><strong>frames</strong>: (<em>str</em>) Audio frames</li>
+<li><strong>frames</strong>: (<em>bytes</em>) Audio frames</li>
 <li><strong>samples_width</strong>: (<em>int</em>)</li>
 <li><strong>nchannels</strong>: (<em>int</em>) number of channels in the frames</li>
 </ul>
@@ -111,12 +112,13 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">unpack_data</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">,</span> <span class="n">nchannels</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">unpack_data</span><span class="p">(</span><span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">nchannels</span><span class="p">:</span> <span class="nb">int</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Turn frames into samples.</span>
 
-<span class="sd">        Unpack the data frames depending on their sample width.</span>
+<span class="sd">        Unpack the data frames depending on their sample width. The samples</span>
+<span class="sd">        are signed, whatever the sample width.</span>
 
-<span class="sd">        :param frames: (str) Audio frames</span>
+<span class="sd">        :param frames: (bytes) Audio frames</span>
 <span class="sd">        :param samples_width: (int)</span>
 <span class="sd">        :param nchannels: (int) number of channels in the frames</span>
 
@@ -127,8 +129,7 @@ View Source
     <span class="k">elif</span> <span class="n">samples_width</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s1">'&lt;</span><span class="si">%u</span><span class="s1">h'</span> <span class="o">%</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">),</span> <span class="n">frames</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">samples_width</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="n">tmp_data</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s1">'</span><span class="si">%u</span><span class="s1">B'</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">),</span> <span class="n">frames</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="o">-</span> <span class="mi">128</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">tmp_data</span><span class="p">]</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s1">'</span><span class="si">%u</span><span class="s1">b'</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">),</span> <span class="n">frames</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">SampleWidthError</span><span class="p">(</span><span class="n">samples_width</span><span class="p">)</span>
     <span class="n">samples</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
@@ -147,6 +148,9 @@ View Source
 
     <article class="docstring">
 <p><em>Turn samples into frames.</em></p>
+
+<p>It is the opposite of unpack_data(): the samples are signed, whatever
+the sample width.</p>
 
 <h5>Parameters</h5>
 
@@ -170,8 +174,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">samples2frames</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">,</span> <span class="n">nchannels</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">samples2frames</span><span class="p">(</span><span class="n">samples</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">samples_width</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">nchannels</span><span class="p">:</span> <span class="nb">int</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Turn samples into frames.</span>
+
+<span class="sd">        It is the opposite of unpack_data(): the samples are signed, whatever</span>
+<span class="sd">        the sample width.</span>
 
 <span class="sd">        :param samples: (int[][]) samples list,</span>
 <span class="sd">        first index is the index of the channel, second is the index of the sample.</span>
@@ -202,6 +209,100 @@ View Source
                 <span class="n">frames</span> <span class="o">+=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'&lt;b'</span><span class="p">,</span> <span class="n">samples</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">frames</span>
     <span class="k">raise</span> <span class="n">SampleWidthError</span><span class="p">(</span><span class="n">samples_width</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>change_sign</h4>
+
+    <article class="docstring">
+<p><em>Turn signed 8-bit frames into unsigned ones, or the opposite.</em></p>
+
+<p>The 8-bit samples of a WAV file are unsigned: the silence is 128. All
+the other samples are signed: the silence is 0.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>frames</strong>: (<em>bytes</em>) Audio frames with a sample width of 1</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>bytes</em>) frames</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">change_sign</span><span class="p">(</span><span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Turn signed 8-bit frames into unsigned ones, or the opposite.</span>
+
+<span class="sd">        The 8-bit samples of a WAV file are unsigned: the silence is 128. All</span>
+<span class="sd">        the other samples are signed: the silence is 0.</span>
+
+<span class="sd">        :param frames: (bytes) Audio frames with a sample width of 1</span>
+<span class="sd">        :return: (bytes) frames</span>
+
+<span class="sd">        """</span>
+    <span class="k">return</span> <span class="n">frames</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">AudioConverter</span><span class="o">.</span><span class="n">_CHANGE_SIGN</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>frames24to32</h4>
+
+    <article class="docstring">
+<p><em>Turn 24-bit frames into 32-bit ones.</em></p>
+
+<p>Each sample is multiplied by 256, so the conversion is lossless. The
+bytes of an incomplete sample at the end are ignored.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>frames</strong>: (<em>bytes</em>) Little-endian frames with 3 bytes per sample</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>bytes</em>) Little-endian frames with 4 bytes per sample</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">frames24to32</span><span class="p">(</span><span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Turn 24-bit frames into 32-bit ones.</span>
+
+<span class="sd">        Each sample is multiplied by 256, so the conversion is lossless. The</span>
+<span class="sd">        bytes of an incomplete sample at the end are ignored.</span>
+
+<span class="sd">        :param frames: (bytes) Little-endian frames with 3 bytes per sample</span>
+<span class="sd">        :return: (bytes) Little-endian frames with 4 bytes per sample</span>
+
+<span class="sd">        """</span>
+    <span class="n">nb_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">//</span> <span class="mi">3</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">nb_samples</span> <span class="o">*</span> <span class="mi">3</span>
+    <span class="n">converted</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="n">nb_samples</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">converted</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">end</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">converted</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="n">end</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">converted</span><span class="p">[</span><span class="mi">3</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="n">end</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">converted</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
@@ -238,7 +339,7 @@ is based on pitch comparisons.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">hz2mel</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">hz2mel</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the equivalent value in a mel scale, from a frequency value.</span>
 
 <span class="sd">        Mel is a unit of pitch proposed by Stevens, Volkmann and Newmann in</span>
@@ -282,7 +383,7 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">mel2hz</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mel2hz</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the equivalent value in frequency, from a mel value.</span>
 
 <span class="sd">        :param value: (int) the value in mel to convert</span>
@@ -325,7 +426,7 @@ Doubling of the value leads to an increase of 6.02dB.</p>
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">amp2db</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">amp2db</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the equivalent value in a dB scale, from an amplitude value.</span>
 
 <span class="sd">        Decibels express a power ratio, not an amount. They tell how many times</span>

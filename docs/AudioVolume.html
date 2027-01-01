@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -87,7 +87,7 @@ window of 10ms.</p>
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">,</span> <span class="n">win_len</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">:</span> <span class="n">AudioPCM</span><span class="p">,</span> <span class="n">win_len</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create an AudioVolume instance.</span>
 
 <span class="sd">    :param audio: (AudioPCM) The audio to work on.</span>
@@ -97,15 +97,11 @@ View Source
     <span class="nb">super</span><span class="p">(</span><span class="n">AudioVolume</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">win_len</span><span class="p">)</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
     <span class="n">audio</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-    <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win_len</span> <span class="o">*</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-    <span class="n">nb_vols</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">audio</span><span class="o">.</span><span class="n">get_duration</span><span class="p">()</span> <span class="o">/</span> <span class="n">win_len</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_vols</span>
-    <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">nb_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_winlen</span><span class="p">()</span> <span class="o">*</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
     <span class="k">while</span> <span class="n">audio</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">():</span>
         <span class="n">frames</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">nb_frames</span><span class="p">)</span>
         <span class="n">a</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_nchannels</span><span class="p">())</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
-        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_volumes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">rms</span><span class="p">())</span>
     <span class="n">audio</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_rms</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">rms</span><span class="p">()</span>
 </code></pre></div>

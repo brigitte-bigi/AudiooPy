@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+
+        <head>
+            
+            <title>AudiooPy doc</title>
+
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+            <meta name="description" content="Python Class Documentation of SphereIO. Opening NIST SPHERE files." />
+
+            <link rel="logo icon" href="./statics/audioopy32x32.ico" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/wexa.css" type="text/css" media="screen" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/print.css" type="text/css" media="print" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/layout.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/menu.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/code.css" type="text/css" />
+            <link rel="stylesheet" href="./whakerexa/wexa_statics/css.min/extras/book.css" type="text/css" />
+            <link rel="stylesheet" href="./statics/clamming.css" type="text/css" />
+
+       </head>
+       
+       <body>
+        <header>
+
+            <a role="button" class="skip" href="#main-content" aria-label="Go to main content">
+                Go to main content
+            </a>
+            <nav class="nav-wexa top" aria-label="Accessibility">
+                <button id="btn-contrast" class="menuitem accessibility print-off" aria-label="Contrast" aria-pressed="false" onclick="window.Wexa.accessibility.switchContrastScheme()"></button>
+                <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
+            </nav>
+        
+    <h1>AudiooPy 1.2</h1>
+        <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    </header>
+    <nav id="nav-book" class="book-toc" aria-label="Table of contents">
+    <h1>AudiooPy 1.2</h1>
+    <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
+        <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
+    <ul>
+<li><a role="button" tabindex="0" id="nav-prev-module" aria-disabled="true"> &crarr; Prev. Module</a></li>
+<li><a role="button" tabindex="0" id="nav-prev-class" href="AuIO.html" class="wexa-link" data-target="_self"> &uarr; Prev. Class</a></li>
+<li><a role="button" tabindex="0" id="nav-index" href="index.html" class="wexa-link" data-target="_self"> &#8962; Index</a></li>
+<li><a role="button" tabindex="0" id="nav-next-class" aria-disabled="true"> &darr; Next Class</a></li>
+<li><a role="button" tabindex="0" id="nav-next-module" href="audioopy.html" class="wexa-link" data-target="_self"> &rdsh; Next Module</a></li>
+    </ul>
+    <h2>Table of Contents</h2>
+    <ul id="toc"></ul>
+    <hr>
+    <p><small>Automatically created</small></p><p><small>by <a class="external-link" href="https://github.com/brigitte-bigi/ClammingPy">ClammingPy</a></small></p>
+</nav>
+    <main id="main-content">
+    <section id="#audioopy.aio" class="chapter nonumber">    <h1>Module audioopy.aio</h1>
+<section id="#SphereIO">
+<h2>Class SphereIO</h2>
+
+<section>
+<h3 id="#description_SphereIO">Description</h3>
+    <article class="docstring">
+<p><em>Opening NIST SPHERE files.</em></p>
+
+<p>Supports uncompressed files with 8-bit, 16-bit, 24-bit and 32-bit linear
+PCM, u-law and A-law. The compressed files (shorten) are not supported.</p>
+
+<p>WARNING: THE SPHERE FILES CAN ONLY BE READ. THEY CAN'T BE SAVED AS SPHERE.
+The audio can be saved in another format, like WAV.</p>
+
+<p>WARNING: THE SAMPLES OF THE FOLLOWING FILES ARE CONVERTED.</p>
+
+<ul>
+<li>24-bit samples are converted to 32 bits, without any loss.</li>
+<li>u-law and A-law codes are decoded to 16 bits, without any loss.</li>
+</ul>
+
+<h5>Example</h5>
+
+<div class="highlight"><pre><span></span><code> <span class="o">&gt;&gt;&gt;</span> <span class="n">sphere_io</span> <span class="o">=</span> <span class="n">SphereIO</span><span class="p">()</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">sphere_io</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"input.sph"</span><span class="p">)</span>
+ <span class="o">&gt;&gt;&gt;</span> <span class="n">audioopy</span><span class="o">.</span><span class="n">aio</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"output.wav"</span><span class="p">,</span> <span class="n">sphere_io</span><span class="p">)</span>
+</code></pre></div>
+
+    </article>
+</section>
+<section>
+<h3 id="#constructor_SphereIO">Constructor</h3>
+<h4>__init__</h4>
+
+    <article class="docstring">
+<p><em>Create a SphereIO instance.</em></p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create a SphereIO instance."""</span>
+    <span class="nb">super</span><span class="p">(</span><span class="n">SphereIO</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#public_fct_SphereIO">Public functions</h3>
+<h4>open</h4>
+
+    <article class="docstring">
+<p><em>Open a NIST SPHERE file.</em></p>
+
+<p>WARNING: 24-bit samples are converted to 32 bits; u-law and A-law
+codes are decoded to 16 bits.</p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) input file name</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>OSError</em>: if the file is not a valid uncompressed SPHERE one</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Open a NIST SPHERE file.</span>
+
+<span class="sd">        WARNING: 24-bit samples are converted to 32 bits; u-law and A-law</span>
+<span class="sd">        codes are decoded to 16 bits.</span>
+
+<span class="sd">        :param filename: (str) input file name</span>
+<span class="sd">        :raises: OSError: if the file is not a valid uncompressed SPHERE one</span>
+
+<span class="sd">        """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">_SphereFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>save</h4>
+
+    <article class="docstring">
+<p><em>Raise an error: the SPHERE files can only be read.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) output file name</li>
+</ul>
+
+<h5>Raises</h5>
+
+<p>NotImplementedError</p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise an error: the SPHERE files can only be read.</span>
+
+<span class="sd">        :param filename: (str) output file name</span>
+<span class="sd">        :raises: NotImplementedError</span>
+
+<span class="sd">        """</span>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'SphereIO does not support save(). Use another format, like WAV.'</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+<h4>save_fragment</h4>
+
+    <article class="docstring">
+<p><em>Raise an error: the SPHERE files can only be read.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) output file name</li>
+<li><strong>frames</strong>: (<em>bytes</em>) PCM frames to write</li>
+</ul>
+
+<h5>Raises</h5>
+
+<p>NotImplementedError</p>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise an error: the SPHERE files can only be read.</span>
+
+<span class="sd">        :param filename: (str) output file name</span>
+<span class="sd">        :param frames: (bytes) PCM frames to write</span>
+<span class="sd">        :raises: NotImplementedError</span>
+
+<span class="sd">        """</span>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s1">'SphereIO does not support save_fragment(). Use another format, like WAV.'</span><span class="p">)</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+</section>    </section>    </main>
+    
+            <footer>
+                <p class="copyright">Copyright (C) 2024-2026  Brigitte Bigi, CNRS, Laboratoire Parole et Langage, Aix-en-Provence, France</p>
+                <p class="copyright">Powered by <a href="https://brigitte-bigi.github.io/Whakerexa/">Whakerexa</a></p>
+            </footer>
+        
+    
+    <script>
+        /**
+         * Start what this page has of its own: its table of contents, and the
+         * links that carry the theme and the accessibility choices to the page
+         * they open.
+         *
+         * @param {Object} wexa - The framework and the extras the loader was asked for.
+         * @returns {void}
+         */
+        function bootPage(wexa) {
+            const book = new wexa.Book("main-content");
+            book.fillTable(false);
+
+            const wexaLinks = [];
+            document.querySelectorAll('a.wexa-link[id]').forEach(function (a) { wexaLinks.push(a.id); });
+            wexa.links.handleLinksWithParameters(wexaLinks);
+        }
+    </script>
+
+    <script src="./whakerexa/wexa_statics/js/wexa.loader.js"
+            data-base="./whakerexa/wexa_statics/"
+            data-extras="js/extras/book.js"></script>
+
+</body>
+</html>

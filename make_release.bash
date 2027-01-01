@@ -14,6 +14,9 @@ PACKAGE_NAME=`pwd`/${PROGRAM_NAME}-${PROGRAM_VERSION}.zip
 
 echo "Create release for AudiooPy-"$PROGRAM_VERSION
 
+echo "Create wheel"
+python -m build
+
 echo "Create documentation"
 python makedoc.py
 
@@ -33,9 +36,6 @@ echo "Create 'zip' archive" $PACKAGE_NAME
       popd
       echo "  The file" $PACKAGE_NAME "has been created."
   fi
-
-echo "Create wheel"
-python -m build
 
 # transfert to pypi.org:
 # .venv/bin/twine upload -r pypi dist/audioopy-0.X-py3-none-any.whl

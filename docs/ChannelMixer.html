@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -113,7 +113,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the channel of a given index.</span>
 
 <span class="sd">        :param idx: (int) the index of the channel to return</span>
@@ -145,7 +145,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">append_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">append_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">factor</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Append a channel and the corresponding factor for a mix.</span>
 
 <span class="sd">        :param channel: (Channel object) the channel to append</span>
@@ -171,7 +171,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Checking the conformity of the channels."""</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">MixChannelError</span>
@@ -214,7 +214,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attenuator</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">mix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attenuator</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Channel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Mix the channels of the list in one.</span>
 
 <span class="sd">        :param attenuator: (float) the factor to apply to each sample calculated</span>
@@ -254,7 +254,7 @@ View Source
 <h5>Returns</h5>
 
 <ul>
-<li>the tuple(minvalue, maxvalue)</li>
+<li>the tuple(minvalue, maxvalue), or (0, 0) if there are no samples</li>
 </ul>
 
     </article>
@@ -264,26 +264,25 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_minmax</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_minmax</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a tuple with the minimum and the maximum samples values.</span>
 
-<span class="sd">        :return: the tuple (minvalue, maxvalue)</span>
+<span class="sd">        :return: the tuple (minvalue, maxvalue), or (0, 0) if there are no samples</span>
 
 <span class="sd">        """</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">check_channels</span><span class="p">()</span>
     <span class="n">sampwidth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
-    <span class="n">minval</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">maxval</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">sampsum</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()),</span> <span class="n">sampwidth</span><span class="p">):</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">ChannelMixer</span><span class="o">.</span><span class="n">_sample_calculator</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">sampsum</span> <span class="o">=</span> <span class="n">long</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="k">except</span><span class="p">:</span>
             <span class="n">sampsum</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="n">maxval</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">sampsum</span><span class="p">,</span> <span class="n">maxval</span><span class="p">)</span>
-        <span class="n">minval</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">sampsum</span><span class="p">,</span> <span class="n">minval</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">minval</span><span class="p">,</span> <span class="n">maxval</span><span class="p">)</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sampsum</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
 </code></pre></div>
 
     </details>
@@ -302,7 +301,7 @@ by appending silence at the end.</p>
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">norm_length</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">norm_length</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Normalize the number of frames of all the channels,</span>
 <span class="sd">        by appending silence at the end.</span>
 
@@ -313,7 +312,7 @@ View Source
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">)):</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">nframes</span><span class="p">:</span>
             <span class="n">fragment</span> <span class="o">=</span> <span class="n">ChannelFrames</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span>
-            <span class="n">fragment</span><span class="o">.</span><span class="n">append_silence</span><span class="p">(</span><span class="n">nframes</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">())</span>
+            <span class="n">fragment</span><span class="o">.</span><span class="n">append_silence</span><span class="p">(</span><span class="n">nframes</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">(),</span> <span class="n">fragment</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span>
 </code></pre></div>
 
@@ -328,6 +327,8 @@ View Source
     <article class="docstring">
 <p><em>Return the sample value, applying a factor and an attenuator.</em></p>
 
+<p>The value is rounded down to the nearest integer, like audioop does.</p>
+
 <h5>Parameters</h5>
 
 <ul>
@@ -341,7 +342,7 @@ View Source
 <h5>Returns</h5>
 
 <ul>
-<li>(<em>float</em>) the value of the sample calculated</li>
+<li>(<em>int</em>) the value of the sample calculated</li>
 </ul>
 
     </article>
@@ -352,8 +353,10 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_sample_calculator</span><span class="p">(</span><span class="n">channels</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="n">factors</span><span class="p">,</span> <span class="n">attenuator</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sample_calculator</span><span class="p">(</span><span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">factors</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">attenuator</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the sample value, applying a factor and an attenuator.</span>
+
+<span class="sd">        The value is rounded down to the nearest integer, like audioop does.</span>
 
 <span class="sd">        :param channels: (Channel[]) the list of channels</span>
 <span class="sd">        :param pos: (int) the position of the sample to calculate</span>
@@ -361,22 +364,22 @@ View Source
 <span class="sd">        :param factors: (float[]) the list of factors to apply to each sample of a channel (1 channel = 1 factor)</span>
 <span class="sd">        :param attenuator: (float) a factor to apply to each sum of samples</span>
 
-<span class="sd">        :return: (float) the value of the sample calculated</span>
+<span class="sd">        :return: (int) the value of the sample calculated</span>
 
 <span class="sd">        """</span>
-    <span class="n">minval</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ChannelFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_minval</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">))</span>
-    <span class="n">maxval</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ChannelFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_maxval</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">))</span>
+    <span class="n">minval</span> <span class="o">=</span> <span class="n">ChannelFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_minval</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">)</span>
+    <span class="n">maxval</span> <span class="o">=</span> <span class="n">ChannelFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_maxval</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">)</span>
     <span class="n">sampsum</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">factor</span><span class="p">,</span> <span class="n">channel</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">channels</span><span class="p">):</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()[</span><span class="n">pos</span><span class="p">:</span><span class="n">pos</span> <span class="o">+</span> <span class="n">sampwidth</span><span class="p">]</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">AudioConverter</span><span class="p">()</span><span class="o">.</span><span class="n">unpack_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">sampsum</span> <span class="o">+=</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">factor</span> <span class="o">*</span> <span class="n">attenuator</span>
+        <span class="n">sample</span> <span class="o">=</span> <span class="n">AudioFrames</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">get_sample</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">sampsum</span> <span class="o">+=</span> <span class="n">sample</span> <span class="o">*</span> <span class="n">factor</span> <span class="o">*</span> <span class="n">attenuator</span>
+    <span class="n">sampsum</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">sampsum</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">sampsum</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">sampsum</span><span class="p">,</span> <span class="n">minval</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">sampsum</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">sampsum</span><span class="p">,</span> <span class="n">maxval</span><span class="p">)</span>
-    <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="mi">0</span>
 </code></pre></div>
 
     </details>

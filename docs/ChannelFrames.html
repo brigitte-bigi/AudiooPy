@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -83,7 +83,7 @@
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="sa">b</span><span class="s1">''</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="o">=</span><span class="sa">b</span><span class="s1">''</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create a ChannelFrames instance.</span>
 
 <span class="sd">    :param frames: (str) Frames that must be MONO ONLY.</span>
@@ -116,7 +116,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the frames</span>
 
 <span class="sd">        :return: (str) the frames</span>
@@ -146,7 +146,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_frames</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Set the frames.</span>
 
 <span class="sd">        :param frames: (str) the frames to set</span>
@@ -167,6 +167,13 @@ View Source
 
 <ul>
 <li><strong>nframes</strong>: (<em>int</em>) the number of frames of silence to append</li>
+<li><strong>sampwidth</strong>: (<em>int</em>) sample width of the frames. (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>bool</em>) False if there's no frame to append</li>
 </ul>
 
     </article>
@@ -176,16 +183,19 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">append_silence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nframes</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">append_silence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nframes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Create n frames of silence and append it to the frames.</span>
 
 <span class="sd">        :param nframes: (int) the number of frames of silence to append</span>
+<span class="sd">        :param sampwidth: (int) sample width of the frames.</span>
+<span class="sd">        (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)</span>
+<span class="sd">        :return: (bool) False if there's no frame to append</span>
 
 <span class="sd">        """</span>
     <span class="n">nframes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">nframes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">+=</span> <span class="sa">b</span><span class="s1">' </span><span class="se">\x00</span><span class="s1">'</span> <span class="o">*</span> <span class="n">nframes</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">+=</span> <span class="sa">b</span><span class="s1">'</span><span class="se">\x00</span><span class="s1">'</span> <span class="o">*</span> <span class="p">(</span><span class="n">nframes</span> <span class="o">*</span> <span class="n">sampwidth</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span>
 </code></pre></div>
 
@@ -200,7 +210,14 @@ View Source
 <h5>Parameters</h5>
 
 <ul>
-<li><strong>nframes</strong>: (<em>int</em>) the number of frames of silence to append</li>
+<li><strong>nframes</strong>: (<em>int</em>) the number of frames of silence to prepend</li>
+<li><strong>sampwidth</strong>: (<em>int</em>) sample width of the frames. (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)</li>
+</ul>
+
+<h5>Returns</h5>
+
+<ul>
+<li>(<em>bool</em>) False if there's no frame to prepend</li>
 </ul>
 
     </article>
@@ -210,16 +227,19 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepend_silence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nframes</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepend_silence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nframes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Create n frames of silence and prepend it to the frames.</span>
 
-<span class="sd">        :param nframes: (int) the number of frames of silence to append</span>
+<span class="sd">        :param nframes: (int) the number of frames of silence to prepend</span>
+<span class="sd">        :param sampwidth: (int) sample width of the frames.</span>
+<span class="sd">        (1 for 8 bits, 2 for 16 bits, 4 for 32 bits)</span>
+<span class="sd">        :return: (bool) False if there's no frame to prepend</span>
 
 <span class="sd">        """</span>
     <span class="n">nframes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">nframes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">nframes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">' </span><span class="se">\x00</span><span class="s1">'</span> <span class="o">*</span> <span class="n">nframes</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'</span><span class="se">\x00</span><span class="s1">'</span> <span class="o">*</span> <span class="p">(</span><span class="n">nframes</span> <span class="o">*</span> <span class="n">sampwidth</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span>
     <span class="k">return</span> <span class="kc">True</span>
 </code></pre></div>
 
@@ -246,7 +266,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">newrate</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">newrate</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Resample the frames with a new frame rate.</span>
 
 <span class="sd">        :param sampwidth: (int) sample width of the frames.</span>
@@ -281,7 +301,7 @@ View Source
     <summary>
 View Source
     </summary>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">change_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">,</span> <span class="n">newsampwidth</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">change_sampwidth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">newsampwidth</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Change the number of bytes used to encode the frames.</span>
 
 <span class="sd">        :param sampwidth: (int) current sample width of the frames.</span>
@@ -305,7 +325,7 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_minval</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">signed</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_minval</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">signed</span><span class="p">:</span> <span class="nb">bool</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">AudioFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_minval</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">signed</span><span class="p">)</span>
 </code></pre></div>
 
@@ -319,7 +339,7 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_maxval</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">signed</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_maxval</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">signed</span><span class="p">:</span> <span class="nb">bool</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">AudioFrames</span><span class="p">()</span><span class="o">.</span><span class="n">get_maxval</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">signed</span><span class="p">)</span>
 </code></pre></div>
 

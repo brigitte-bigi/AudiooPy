@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -98,8 +98,8 @@ bounded by silent pauses.</p>
 <li><em>max</em>ipu_dur: Maximum duration for an IPU (0 = no maximum).</li>
 <li><em>vol</em>threshold: Volume threshold for silence detection.</li>
 <li><em>auto</em>threshold: Automatically estimated volume threshold for silence detection.</li>
-<li><em>shift</em>start: Start shift value.</li>
-<li><em>shift</em>end: End shift value.</li>
+<li><em>shift</em>start: Maximum shift value of the start of an IPU.</li>
+<li><em>shift</em>end: Maximum shift value of the end of an IPU.</li>
 </ul>
 
 <h5>Parameters</h5>
@@ -131,8 +131,8 @@ View Source
 <span class="sd">    - _max_ipu_dur: Maximum duration for an IPU (0 = no maximum).</span>
 <span class="sd">    - _vol_threshold: Volume threshold for silence detection.</span>
 <span class="sd">    - _auto_threshold: Automatically estimated volume threshold for silence detection.</span>
-<span class="sd">    - _shift_start: Start shift value.</span>
-<span class="sd">    - _shift_end: End shift value.</span>
+<span class="sd">    - _shift_start: Maximum shift value of the start of an IPU.</span>
+<span class="sd">    - _shift_end: Maximum shift value of the end of an IPU.</span>
 
 <span class="sd">    :param channel: (Channel)</span>
 
@@ -481,7 +481,11 @@ View Source
 <h4>set_shift_start</h4>
 
     <article class="docstring">
-<p><em>Fix the default minimum boundary shift value.</em></p>
+<p><em>Fix the maximum shift value of the start of an IPU.</em></p>
+
+<p>The boundary is moved to the real beginning of the speech, during this
+duration at most. With a negative value, the IPU is systematically
+reduced.</p>
 
 <h5>Parameters</h5>
 
@@ -503,7 +507,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_shift_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Fix the default minimum boundary shift value.</span>
+<span class="w">    </span><span class="sd">"""Fix the maximum shift value of the start of an IPU.</span>
+
+<span class="sd">        The boundary is moved to the real beginning of the speech, during this</span>
+<span class="sd">        duration at most. With a negative value, the IPU is systematically</span>
+<span class="sd">        reduced.</span>
 
 <span class="sd">        :param s: (float) Duration in seconds.</span>
 <span class="sd">        :raises: ValueError: Invalid given s value.</span>
@@ -520,7 +528,11 @@ View Source
 <h4>set_shift_end</h4>
 
     <article class="docstring">
-<p><em>Fix the default minimum boundary shift value.</em></p>
+<p><em>Fix the maximum shift value of the end of an IPU.</em></p>
+
+<p>The boundary is moved to the real end of the speech, during this
+duration at most. With a negative value, the IPU is systematically
+reduced.</p>
 
 <h5>Parameters</h5>
 
@@ -536,7 +548,11 @@ View Source
 View Source
     </summary>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_shift_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Fix the default minimum boundary shift value.</span>
+<span class="w">    </span><span class="sd">"""Fix the maximum shift value of the end of an IPU.</span>
+
+<span class="sd">        The boundary is moved to the real end of the speech, during this</span>
+<span class="sd">        duration at most. With a negative value, the IPU is systematically</span>
+<span class="sd">        reduced.</span>
 
 <span class="sd">        :param s: (float) Duration in seconds.</span>
 
@@ -600,8 +616,8 @@ View Source
 - the volume threshold
 - the minimum duration for a silence,
 - the minimum duration for a track,
-- the duration to remove to the start boundary,
-- the duration to add to the end boundary.</p>
+- the maximum duration to remove to the start boundary,
+- the maximum duration to add to the end boundary.</p>
 
 <p>If max<em>ipu</em>dur &gt; 0, any track that exceeds it triggers a re-segmentation
 pass (see _<em>segment<em>with</em>max</em>constraint).</p>
@@ -632,8 +648,8 @@ View Source
 <span class="sd">            - the volume threshold</span>
 <span class="sd">            - the minimum duration for a silence,</span>
 <span class="sd">            - the minimum duration for a track,</span>
-<span class="sd">            - the duration to remove to the start boundary,</span>
-<span class="sd">            - the duration to add to the end boundary.</span>
+<span class="sd">            - the maximum duration to remove to the start boundary,</span>
+<span class="sd">            - the maximum duration to add to the end boundary.</span>
 
 <span class="sd">        If max_ipu_dur &gt; 0, any track that exceeds it triggers a re-segmentation</span>
 <span class="sd">        pass (see __segment_with_max_constraint).</span>
@@ -661,6 +677,9 @@ View Source
     <article class="docstring">
 <p><em>Filter silences and extract tracks for one min<em>sil</em>dur value.</em></p>
 
+<p>The minimum duration is the one of the silences between the shifted
+boundaries of the tracks.</p>
+
 <h5>Parameters</h5>
 
 <ul>
@@ -684,13 +703,16 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__one_pass</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thr</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">min_sil_dur</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Filter silences and extract tracks for one min_sil_dur value.</span>
 
+<span class="sd">        The minimum duration is the one of the silences between the shifted</span>
+<span class="sd">        boundaries of the tracks.</span>
+
 <span class="sd">        :param thr: (int) RMS threshold for silence boundary adjustment</span>
 <span class="sd">        :param min_sil_dur: (float) Minimum silence duration for this pass</span>
 <span class="sd">        :return: (list of tuples) (from_pos, to_pos) of each track</span>
 
 <span class="sd">        """</span>
-    <span class="n">msd</span> <span class="o">=</span> <span class="n">min_sil_dur</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="n">msd</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">filter_silences</span><span class="p">(</span><span class="n">thr</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_filter_shifted_silences</span><span class="p">(</span><span class="n">min_sil_dur</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span><span class="p">)</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_tracks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_ipu_dur</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shift_end</span><span class="p">)</span>
 </code></pre></div>
 

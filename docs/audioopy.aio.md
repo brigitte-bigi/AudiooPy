@@ -15,6 +15,17 @@ standard for storing an audio bitstream on PCs. It is an application of
 the Resource Interchange File Format (RIFF) bitstream format method for
 storing data in "chunks".
 
+WARNING: THE FORMAT OF THE FOLLOWING FILES IS CHANGED IF THEY ARE SAVED.
+
+- 24-bit files are converted to 32 bits when they are read. No information
+is lost, BUT THE SAVED FILE IS A 32-BIT ONE.
+- A-law and u-law files are decoded to 16 bits when they are read. No
+information is lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
+- 32-bit and 64-bit float files are converted to 16 bits when they are
+read. The precision is lower, AND THE SAVED FILE IS A 16-BIT ONE.
+- Uncompressed NIST SPHERE files with the extension of a WAV file can be
+read, BUT THE SAVED FILE IS A REAL WAV ONE, NOT A SPHERE ONE.
+
 ##### Example
 
     >>> # Create an instance and open the WAV file
@@ -49,17 +60,30 @@ def __init__(self):
 def open(self, filename: str) -> None:
     """Get an audio from a Waveform Audio File Format file.
 
+        WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
+        files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
+        A NIST SPHERE file can be opened too, but it will be SAVED AS A WAV ONE.
+
         :param filename (str) input file name.
         :raises: wave.Error: if the file cannot be opened.
 
         """
     try:
         self._audio_fp = wave.open(filename, 'r')
+        if self._audio_fp.getsampwidth() == 1:
+            self._audio_fp = _UnsignedWavFile(self._audio_fp)
+        elif self._audio_fp.getsampwidth() == 3:
+            self._audio_fp.close()
+            self._audio_fp = _IntWavFile(filename)
     except wave.Error:
-        self._audio_fp = _FloatWavFile(filename)
+        self._audio_fp = self._open_other_format(filename)
 ```
 
 *Get an audio from a Waveform Audio File Format file.*
+
+WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
+files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
+A NIST SPHERE file can be opened too, but it will be SAVED AS A WAV ONE.
 
 ##### Parameters
 
@@ -76,45 +100,38 @@ filename(*str*) input file name.
 def save(self, filename: str) -> None:
     """Write an audio content as a Waveform Audio File Format file.
 
+        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or
+        u-law file is SAVED AS A 16-BIT PCM ONE; a NIST SPHERE file is SAVED AS
+        A WAV ONE.
+
         :param filename (str) output filename.
+        :raises: MixChannelError: the channels have not the same parameters
 
         """
     if self._audio_fp is not None:
         self.rewind()
-        frames = self._audio_fp.readframes(self._audio_fp.getnframes())
+        frames = self.read()
         self.save_fragment(filename, frames)
     elif len(self._channels) == 1:
-        channel = self._channels[0]
-        f = wave.Wave_write(filename)
-        f.setnchannels(1)
-        f.setsampwidth(channel.get_sampwidth())
-        f.setframerate(channel.get_framerate())
-        try:
-            f.writeframes(channel.get_frames())
-        finally:
-            f.close()
+        self.save_fragment(filename, self._channels[0].get_frames())
     else:
-        self.verify_channels()
-        sw = self._channels[0].get_sampwidth()
-        frames = b''
-        for _ in range(0, self._channels[0].get_nframes() * sw, sw):
-            for j in range(len(self._channels)):
-                frames += self._channels[j].get_frames(sw)
-        f = wave.Wave_write(filename)
-        f.setnchannels(len(self._channels))
-        f.setsampwidth(self._channels[0].get_sampwidth())
-        f.setframerate(self._channels[0].get_framerate())
-        try:
-            f.writeframes(frames)
-        finally:
-            f.close()
+        self.save_fragment(filename, self._interleave_channels())
 ```
 
 *Write an audio content as a Waveform Audio File Format file.*
 
+WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or
+u-law file is SAVED AS A 16-BIT PCM ONE; a NIST SPHERE file is SAVED AS
+A WAV ONE.
+
 ##### Parameters
 
 filename(*str*) output filename.
+
+
+##### Raises
+
+- *MixChannelError*: the channels have not the same parameters
 
 #### save_fragment
 
@@ -122,10 +139,14 @@ filename(*str*) output filename.
 def save_fragment(self, filename: str, frames: bytes) -> None:
     """Write an audio content as a Waveform Audio File Format file.
 
+        The samples of the given frames are signed, whatever the sample width.
+
         :param filename: (str) output filename.
         :param frames: (bytes) the frames to write
 
         """
+    if self.get_sampwidth() == 1:
+        frames = AudioConverter.change_sign(frames)
     f = wave.Wave_write(filename)
     f.setnchannels(self.get_nchannels())
     f.setsampwidth(self.get_sampwidth())
@@ -138,10 +159,48 @@ def save_fragment(self, filename: str, frames: bytes) -> None:
 
 *Write an audio content as a Waveform Audio File Format file.*
 
+The samples of the given frames are signed, whatever the sample width.
+
 ##### Parameters
 
 - **filename**: (*str*) output filename.
 - **frames**: (*bytes*) the frames to write
+
+
+
+### Private functions
+
+#### _open_other_format
+
+```python
+@staticmethod
+def _open_other_format(filename: str) -> _FloatWavFile | _SphereFile:
+    """Return the reader of a file which is not supported by the wave module.
+
+        :param filename: (str) input file name.
+        :raises: OSError: if the format is not supported.
+
+        """
+    if _SphereFile.is_sphere(filename) is True:
+        return _SphereFile(filename)
+    for reader in (_IntWavFile, _LawWavFile):
+        try:
+            return reader(filename)
+        except OSError:
+            continue
+    return _FloatWavFile(filename)
+```
+
+*Return the reader of a file which is not supported by the wave module.*
+
+##### Parameters
+
+- **filename**: (*str*) input file name.
+
+
+##### Raises
+
+- *OSError*: if the format is not supported.
 
 
 
@@ -154,6 +213,10 @@ def save_fragment(self, filename: str, frames: bytes) -> None:
 Pure-Python implementation — no dependency on the removed aifc stdlib module.
 Supports uncompressed AIFF and AIFF-C (compression types NONE and sowt).
 PCM data is always stored as signed samples (8, 16, or 32 bits).
+
+WARNING: THE FORMAT OF THE 24-BIT FILES IS CHANGED IF THEY ARE SAVED.
+They are converted to 32 bits when they are read. No information is lost,
+BUT THE SAVED FILE IS A 32-BIT ONE.
 
 ##### Example
 
@@ -184,6 +247,9 @@ def __init__(self):
 def open(self, filename: str) -> None:
     """Open an AIFF or AIFF-C file.
 
+        WARNING: 24-bit files are converted to 32 bits. They will be SAVED
+        WITH THIS NEW SAMPLE WIDTH.
+
         :param filename: (str) input file name
         :raises: OSError if the file is not valid uncompressed AIFF/AIFF-C
 
@@ -192,6 +258,9 @@ def open(self, filename: str) -> None:
 ```
 
 *Open an AIFF or AIFF-C file.*
+
+WARNING: 24-bit files are converted to 32 bits. They will be SAVED
+WITH THIS NEW SAMPLE WIDTH.
 
 ##### Parameters
 
@@ -208,12 +277,15 @@ OSError if the file is not valid uncompressed AIFF/AIFF-C
 def save(self, filename: str) -> None:
     """Write audio content as an AIFF file.
 
+        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE.
+
         :param filename: (str) output file name
+        :raises: MixChannelError: the channels have not the same parameters
 
         """
     if self._audio_fp is not None:
         self.rewind()
-        frames = self._audio_fp.readframes(self._audio_fp.getnframes())
+        frames = self.read()
         if self._audio_fp.getsampwidth() > 1:
             frames = _byteswap(frames, self._audio_fp.getsampwidth())
         self._write_aiff(filename, frames)
@@ -224,12 +296,8 @@ def save(self, filename: str) -> None:
             frames = _byteswap(frames, channel.get_sampwidth())
         self._write_aiff(filename, frames)
     else:
-        self.verify_channels()
         sw = self._channels[0].get_sampwidth()
-        interleaved = b''
-        for _ in range(int(self._channels[0].get_nframes())):
-            for ch in self._channels:
-                interleaved += ch.get_frames(1)
+        interleaved = self._interleave_channels()
         if sw > 1:
             interleaved = _byteswap(interleaved, sw)
         self._write_aiff(filename, interleaved)
@@ -237,9 +305,16 @@ def save(self, filename: str) -> None:
 
 *Write audio content as an AIFF file.*
 
+WARNING: a 24-bit file is SAVED AS A 32-BIT ONE.
+
 ##### Parameters
 
 - **filename**: (*str*) output file name
+
+
+##### Raises
+
+- *MixChannelError*: the channels have not the same parameters
 
 #### save_fragment
 
@@ -316,6 +391,14 @@ def _write_aiff(self, filename: str, be_frames: bytes) -> None:
 
 Pure-Python implementation — no dependency on the removed sunau stdlib module.
 Supports uncompressed AU files with 8-bit, 16-bit, and 32-bit linear PCM.
+The 24-bit, u-law and A-law files can only be read.
+
+WARNING: THE FORMAT OF THE FOLLOWING FILES IS CHANGED IF THEY ARE SAVED.
+
+- 24-bit files are converted to 32 bits when they are read. No information
+is lost, BUT THE SAVED FILE IS A 32-BIT ONE.
+- u-law and A-law files are decoded to 16 bits when they are read. No
+information is lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.
 
 ##### Example
 
@@ -346,6 +429,9 @@ def __init__(self):
 def open(self, filename: str) -> None:
     """Open an AU or SND file.
 
+        WARNING: 24-bit files are converted to 32 bits, and u-law and A-law
+        files are decoded to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
+
         :param filename: (str) input file name
         :raises: OSError if the file is not valid uncompressed AU
 
@@ -354,6 +440,9 @@ def open(self, filename: str) -> None:
 ```
 
 *Open an AU or SND file.*
+
+WARNING: 24-bit files are converted to 32 bits, and u-law and A-law
+files are decoded to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
 
 ##### Parameters
 
@@ -370,12 +459,16 @@ OSError if the file is not valid uncompressed AU
 def save(self, filename: str) -> None:
     """Write audio content as an AU file.
 
+        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE, and a u-law or A-law
+        file is SAVED AS A 16-BIT PCM ONE.
+
         :param filename: (str) output file name
+        :raises: MixChannelError: the channels have not the same parameters
 
         """
     if self._audio_fp is not None:
         self.rewind()
-        frames = self._audio_fp.readframes(self._audio_fp.getnframes())
+        frames = self.read()
         if self._audio_fp.getsampwidth() > 1:
             frames = _byteswap(frames, self._audio_fp.getsampwidth())
         self._write_au(filename, frames)
@@ -386,12 +479,8 @@ def save(self, filename: str) -> None:
             frames = _byteswap(frames, channel.get_sampwidth())
         self._write_au(filename, frames)
     else:
-        self.verify_channels()
         sw = self._channels[0].get_sampwidth()
-        interleaved = b''
-        for _ in range(int(self._channels[0].get_nframes())):
-            for ch in self._channels:
-                interleaved += ch.get_frames(1)
+        interleaved = self._interleave_channels()
         if sw > 1:
             interleaved = _byteswap(interleaved, sw)
         self._write_au(filename, interleaved)
@@ -399,9 +488,17 @@ def save(self, filename: str) -> None:
 
 *Write audio content as an AU file.*
 
+WARNING: a 24-bit file is SAVED AS A 32-BIT ONE, and a u-law or A-law
+file is SAVED AS A 16-BIT PCM ONE.
+
 ##### Parameters
 
 - **filename**: (*str*) output file name
+
+
+##### Raises
+
+- *MixChannelError*: the channels have not the same parameters
 
 #### save_fragment
 
@@ -463,6 +560,128 @@ def _write_au(self, filename: str, be_frames: bytes) -> None:
 
 - **filename**: (*str*) output file name
 - **be_frames**: (*bytes*) PCM data in big-endian byte order
+
+
+
+## Class `SphereIO`
+
+### Description
+
+*Opening NIST SPHERE files.*
+
+Supports uncompressed files with 8-bit, 16-bit, 24-bit and 32-bit linear
+PCM, u-law and A-law. The compressed files (shorten) are not supported.
+
+WARNING: THE SPHERE FILES CAN ONLY BE READ. THEY CAN'T BE SAVED AS SPHERE.
+The audio can be saved in another format, like WAV.
+
+WARNING: THE SAMPLES OF THE FOLLOWING FILES ARE CONVERTED.
+
+- 24-bit samples are converted to 32 bits, without any loss.
+- u-law and A-law codes are decoded to 16 bits, without any loss.
+
+##### Example
+
+    >>> sphere_io = SphereIO()
+    >>> sphere_io.open("input.sph")
+    >>> audioopy.aio.save("output.wav", sphere_io)
+
+
+### Constructor
+
+#### __init__
+
+```python
+def __init__(self):
+    """Create a SphereIO instance."""
+    super(SphereIO, self).__init__()
+```
+
+*Create a SphereIO instance.*
+
+
+
+### Public functions
+
+#### open
+
+```python
+def open(self, filename: str) -> None:
+    """Open a NIST SPHERE file.
+
+        WARNING: 24-bit samples are converted to 32 bits; u-law and A-law
+        codes are decoded to 16 bits.
+
+        :param filename: (str) input file name
+        :raises: OSError: if the file is not a valid uncompressed SPHERE one
+
+        """
+    self._audio_fp = _SphereFile(filename)
+```
+
+*Open a NIST SPHERE file.*
+
+WARNING: 24-bit samples are converted to 32 bits; u-law and A-law
+codes are decoded to 16 bits.
+
+##### Parameters
+
+- **filename**: (*str*) input file name
+
+
+##### Raises
+
+- *OSError*: if the file is not a valid uncompressed SPHERE one
+
+#### save
+
+```python
+def save(self, filename: str) -> None:
+    """Raise an error: the SPHERE files can only be read.
+
+        :param filename: (str) output file name
+        :raises: NotImplementedError
+
+        """
+    raise NotImplementedError('SphereIO does not support save(). Use another format, like WAV.')
+```
+
+*Raise an error: the SPHERE files can only be read.*
+
+##### Parameters
+
+- **filename**: (*str*) output file name
+
+
+##### Raises
+
+NotImplementedError
+
+#### save_fragment
+
+```python
+def save_fragment(self, filename: str, frames: bytes) -> None:
+    """Raise an error: the SPHERE files can only be read.
+
+        :param filename: (str) output file name
+        :param frames: (bytes) PCM frames to write
+        :raises: NotImplementedError
+
+        """
+    raise NotImplementedError('SphereIO does not support save_fragment(). Use another format, like WAV.')
+```
+
+*Raise an error: the SPHERE files can only be read.*
+
+##### Parameters
+
+- **filename**: (*str*) output file name
+- **frames**: (*bytes*) PCM frames to write
+
+
+##### Raises
+
+NotImplementedError
 
 
 

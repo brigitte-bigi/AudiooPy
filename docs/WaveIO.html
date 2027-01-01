@@ -31,12 +31,12 @@
                 <button id="btn-color" class="menuitem accessibility print-off" aria-label="Color" aria-pressed="false" onclick="window.Wexa.accessibility.switchColorScheme()"></button>
             </nav>
         
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
         <p><img class="small-logo" src="./statics/audioopy.png" alt="Software logo"/></p>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     </header>
     <nav id="nav-book" class="book-toc" aria-label="Table of contents">
-    <h1>AudiooPy 1.1</h1>
+    <h1>AudiooPy 1.2</h1>
     <img class="small-logo center" src="./statics/audioopy.png" alt=""/>
         <p><a class="external-link" href="https://sourceforge.net/projects/audioopy/">https://sourceforge.net/projects/audioopy/</a></p>
     <ul>
@@ -67,6 +67,19 @@ Waveform Audio File Format is a Microsoft and IBM audio file format
 standard for storing an audio bitstream on PCs. It is an application of
 the Resource Interchange File Format (RIFF) bitstream format method for
 storing data in "chunks".</p>
+
+<p>WARNING: THE FORMAT OF THE FOLLOWING FILES IS CHANGED IF THEY ARE SAVED.</p>
+
+<ul>
+<li>24-bit files are converted to 32 bits when they are read. No information
+is lost, BUT THE SAVED FILE IS A 32-BIT ONE.</li>
+<li>A-law and u-law files are decoded to 16 bits when they are read. No
+information is lost, BUT THE SAVED FILE IS A 16-BIT PCM ONE.</li>
+<li>32-bit and 64-bit float files are converted to 16 bits when they are
+read. The precision is lower, AND THE SAVED FILE IS A 16-BIT ONE.</li>
+<li>Uncompressed NIST SPHERE files with the extension of a WAV file can be
+read, BUT THE SAVED FILE IS A REAL WAV ONE, NOT A SPHERE ONE.</li>
+</ul>
 
 <h5>Example</h5>
 
@@ -112,6 +125,10 @@ View Source
     <article class="docstring">
 <p><em>Get an audio from a Waveform Audio File Format file.</em></p>
 
+<p>WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law
+files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.
+A NIST SPHERE file can be opened too, but it will be SAVED AS A WAV ONE.</p>
+
 <h5>Parameters</h5>
 
 <p>filename(<em>str</em>) input file name.</p>
@@ -132,14 +149,23 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get an audio from a Waveform Audio File Format file.</span>
 
+<span class="sd">        WARNING: 24-bit files are converted to 32 bits; float, A-law and u-law</span>
+<span class="sd">        files are converted to 16 bits. They will be SAVED WITH THIS NEW FORMAT.</span>
+<span class="sd">        A NIST SPHERE file can be opened too, but it will be SAVED AS A WAV ONE.</span>
+
 <span class="sd">        :param filename (str) input file name.</span>
 <span class="sd">        :raises: wave.Error: if the file cannot be opened.</span>
 
 <span class="sd">        """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">_UnsignedWavFile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">_IntWavFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">wave</span><span class="o">.</span><span class="n">Error</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="n">_FloatWavFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_open_other_format</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
@@ -150,9 +176,19 @@ View Source
     <article class="docstring">
 <p><em>Write an audio content as a Waveform Audio File Format file.</em></p>
 
+<p>WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or
+u-law file is SAVED AS A 16-BIT PCM ONE; a NIST SPHERE file is SAVED AS
+A WAV ONE.</p>
+
 <h5>Parameters</h5>
 
 <p>filename(<em>str</em>) output filename.</p>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>MixChannelError</em>: the channels have not the same parameters</li>
+</ul>
 
     </article>
 
@@ -164,38 +200,22 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write an audio content as a Waveform Audio File Format file.</span>
 
+<span class="sd">        WARNING: a 24-bit file is SAVED AS A 32-BIT ONE; a float, A-law or</span>
+<span class="sd">        u-law file is SAVED AS A 16-BIT PCM ONE; a NIST SPHERE file is SAVED AS</span>
+<span class="sd">        A WAV ONE.</span>
+
 <span class="sd">        :param filename (str) output filename.</span>
+<span class="sd">        :raises: MixChannelError: the channels have not the same parameters</span>
 
 <span class="sd">        """</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">rewind</span><span class="p">()</span>
-        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_audio_fp</span><span class="o">.</span><span class="n">getnframes</span><span class="p">())</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_fragment</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="n">channel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">f</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">Wave_write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setnchannels</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setsampwidth</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setframerate</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">f</span><span class="o">.</span><span class="n">writeframes</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span>
-        <span class="k">finally</span><span class="p">:</span>
-            <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save_fragment</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_frames</span><span class="p">())</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">verify_channels</span><span class="p">()</span>
-        <span class="n">sw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span>
-        <span class="n">frames</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">''</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_nframes</span><span class="p">()</span> <span class="o">*</span> <span class="n">sw</span><span class="p">,</span> <span class="n">sw</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">)):</span>
-                <span class="n">frames</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">get_frames</span><span class="p">(</span><span class="n">sw</span><span class="p">)</span>
-        <span class="n">f</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">Wave_write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setnchannels</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">))</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setsampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">setframerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">())</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">f</span><span class="o">.</span><span class="n">writeframes</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-        <span class="k">finally</span><span class="p">:</span>
-            <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save_fragment</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_interleave_channels</span><span class="p">())</span>
 </code></pre></div>
 
     </details>
@@ -205,6 +225,8 @@ View Source
 
     <article class="docstring">
 <p><em>Write an audio content as a Waveform Audio File Format file.</em></p>
+
+<p>The samples of the given frames are signed, whatever the sample width.</p>
 
 <h5>Parameters</h5>
 
@@ -223,10 +245,14 @@ View Source
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_fragment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write an audio content as a Waveform Audio File Format file.</span>
 
+<span class="sd">        The samples of the given frames are signed, whatever the sample width.</span>
+
 <span class="sd">        :param filename: (str) output filename.</span>
 <span class="sd">        :param frames: (bytes) the frames to write</span>
 
 <span class="sd">        """</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="n">AudioConverter</span><span class="o">.</span><span class="n">change_sign</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">Wave_write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
     <span class="n">f</span><span class="o">.</span><span class="n">setnchannels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_nchannels</span><span class="p">())</span>
     <span class="n">f</span><span class="o">.</span><span class="n">setsampwidth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">())</span>
@@ -235,6 +261,54 @@ View Source
         <span class="n">f</span><span class="o">.</span><span class="n">writeframes</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
     <span class="k">finally</span><span class="p">:</span>
         <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+
+    </details>
+
+
+</section>
+<section>
+<h3 id="#private_fct_WaveIO">Private functions</h3>
+<h4>_open_other_format</h4>
+
+    <article class="docstring">
+<p><em>Return the reader of a file which is not supported by the wave module.</em></p>
+
+<h5>Parameters</h5>
+
+<ul>
+<li><strong>filename</strong>: (<em>str</em>) input file name.</li>
+</ul>
+
+<h5>Raises</h5>
+
+<ul>
+<li><em>OSError</em>: if the format is not supported.</li>
+</ul>
+
+    </article>
+
+
+    <details>
+    <summary>
+View Source
+    </summary>
+<div class="highlight"><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_open_other_format</span><span class="p">(</span><span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_FloatWavFile</span> <span class="o">|</span> <span class="n">_SphereFile</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the reader of a file which is not supported by the wave module.</span>
+
+<span class="sd">        :param filename: (str) input file name.</span>
+<span class="sd">        :raises: OSError: if the format is not supported.</span>
+
+<span class="sd">        """</span>
+    <span class="k">if</span> <span class="n">_SphereFile</span><span class="o">.</span><span class="n">is_sphere</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_SphereFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="p">(</span><span class="n">_IntWavFile</span><span class="p">,</span> <span class="n">_LawWavFile</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">reader</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="k">continue</span>
+    <span class="k">return</span> <span class="n">_FloatWavFile</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
 </code></pre></div>
 
     </details>
